@@ -29,7 +29,7 @@
 
 ### 操作
 
-手机用左侧摇杆走路，滑动右侧调整视角。靠近目标时准星会高亮，轻点画面可互动。用 **Guide** 可以单手前往当前目标，**Run** 配合移动可冲刺。键盘用 **WASD** 移动、方向键左右转向、**Shift** 冲刺、**E** 互动或引导。
+手机用左侧摇杆走路，滑动右侧调整视角。靠近目标后对准它，轻点画面中心即可互动。准星下方显示下一步方向和剩余步行距离。点 **Guide** 可沿地面标记自动走到目标，点 **Stop guide** 随时接管。按住 **Run** 并推动摇杆可冲刺。键盘用 **WASD** 移动、方向键左右转向、**Shift** 冲刺、**E** 互动、开启或停止引导。
 
 在 **Settings** 中可选择视角灵敏度。启用 **Reduced motion** 会固定视野角并关闭镜头起伏和场景粒子。**Overview** 提供可点击地面行走的俯视界面。
 
@@ -57,7 +57,7 @@ npm run preview
 | `npm run test:runtime` | 用真实状态机走完 400 关的 2,121 条路径，核对续玩、结算、解锁及各布局的 3D 避障和目标可达性 |
 | `npm run check:content` | 台本、英文例句、分支长度和 NPC 录音覆盖 |
 | `npm run check:types` | TypeScript 与 Cocos 类型 |
-| `npm run test:browser` | 在 Chromium 中加载全部关卡，核对语音资源，并验证 3D 视角和触屏移动、A1 全流程、C2 第 15 轮续玩、咖啡点单交付和俯视模式 |
+| `npm run test:browser` | 在 Chromium 中加载全部关卡，核对语音资源，并验证触屏移动、路线引导和取消、准星交互、A1 通关、C2 第 15 轮续玩、咖啡点单交付和俯视模式 |
 
 浏览器测试需先运行 `npx playwright install chromium`，并保持 `npm run preview` 运行。可以用 `EQG_CHROME` 指定本机 Chromium 或 Chrome 路径。测试通过模拟麦克风转写提交回答，并加载和播放实际 NPC 录音。
 

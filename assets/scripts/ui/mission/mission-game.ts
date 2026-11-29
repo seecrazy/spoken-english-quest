@@ -87,10 +87,12 @@ export class MissionGame {
         reduced: options.reducedMotion, sensitivity: options.settings.lookSensitivity ?? 'normal',
         sound: options.settings.sound, guideList: true,
         canWalk: () => this.live && !this.completed && !this.recording,
+        canInteract: (spot) => this.session.target !== spot.id || Boolean(this.actionLabel()),
         moved: (tile) => this.moveFirstPerson(tile),
         interact: (spot) => {
-          if (this.session.target === spot.id && this.actionLabel()) this.commit(spot.id);
-          else { this.destination = spot; this.arrive(); }
+          if (this.session.target === spot.id) return this.commit(spot.id, false);
+          this.destination = spot;
+          return this.arrive();
         },
       });
     } else {
@@ -106,7 +108,7 @@ export class MissionGame {
     if (!this.live) return;
     const elapsed = Math.min(dt, 0.06);
     this.clock += elapsed;
-    this.firstPerson?.update(dt, this.options.talking() ? this.session.target : undefined, this.recording === 'listening');
+    this.firstPerson?.update(dt, this.options.talking() ? this.session.target : undefined, Boolean(this.recording));
     this.world?.speakAt(this.session.target, this.options.talking(), this.recording === 'listening');
     const motion = !this.options.reducedMotion;
     if (this.completed) {
@@ -237,23 +239,25 @@ export class MissionGame {
     }
   }
 
-  private arrive(): void {
+  private arrive(): boolean {
     const spot = this.destination;
     this.destination = undefined;
     this.world?.cursor();
-    if (spot && this.session.interact(spot.id)) {
+    const accepted = Boolean(spot && this.session.interact(spot.id));
+    if (accepted) {
       this.note = this.session.reply.note;
       this.speak();
     }
     this.save();
     this.render();
+    return accepted;
   }
 
-  private commit(target: Hotspot['id']): void {
-    if (this.recording || !this.session.interact(target, true)) return;
+  private commit(target: Hotspot['id'], feedback = true): boolean {
+    if (this.recording || !this.session.interact(target, true)) return false;
     this.note = this.session.reply.note;
     this.speak();
-    this.firstPerson?.feedback(target);
+    if (feedback) this.firstPerson?.feedback(target);
     if (this.cafe) {
       this.rejected = target === 'friend' && !this.session.stars;
       if (this.rejected) this.world?.rejectDelivery();
@@ -261,6 +265,7 @@ export class MissionGame {
     }
     this.save();
     this.render();
+    return true;
   }
 
   private save(): void {

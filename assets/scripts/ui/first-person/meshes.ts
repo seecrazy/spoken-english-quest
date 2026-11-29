@@ -125,14 +125,19 @@ export class RoomMaterials {
     return material;
   }
 
-  model(parent: Node, name: string, mesh: SolidMesh, material = this.neutral): Node {
+  shareMesh(shape: SolidMesh): Mesh {
+    const mesh = shape.build();
+    this.owned.push(mesh);
+    return mesh;
+  }
+
+  model(parent: Node, name: string, mesh: SolidMesh | Mesh, material = this.neutral): Node {
     const node = new Node(name);
     node.layer = parent.layer;
     parent.addChild(node);
     const renderer = node.addComponent(MeshRenderer);
-    renderer.mesh = mesh.build();
+    renderer.mesh = mesh instanceof Mesh ? mesh : this.shareMesh(mesh);
     renderer.setSharedMaterial(material, 0);
-    this.owned.push(renderer.mesh);
     return node;
   }
 

@@ -9,7 +9,7 @@ const RAD = Math.PI / 180;
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 export const tileAt = ({ x, y }: Tile): Tile => ({ x: Math.round(x), y: Math.round(y) });
-export const angleDelta = (from: number, to: number): number => ((to - from + 540) % 360) - 180;
+export const angleDelta = (from: number, to: number): number => (((to - from + 180) % 360 + 360) % 360) - 180;
 export const bearing = (from: Tile, to: Tile): number => Math.atan2(to.x - from.x, from.y - to.y) / RAD;
 
 export const LOOK_RATES = { slow: 0.105, normal: 0.168, fast: 0.245 } as const;
@@ -17,6 +17,16 @@ export type LookSensitivity = keyof typeof LOOK_RATES;
 export interface WalkInput { side: number; forward: number; sprint: boolean }
 export interface WalkStep { moved: number; sprint: boolean }
 export interface ViewFeedback { eye: number; lateral: number; fov: number }
+export interface Aim { yaw: number; pitch: number }
+
+export function routeLength(from: Tile, steps: readonly Tile[]): number {
+  let metres = 0;
+  for (const step of steps) {
+    metres += Math.hypot(step.x - from.x, step.y - from.y) * TILE_METRES;
+    from = step;
+  }
+  return metres;
+}
 
 export function viewFeedback(time: number, stride: number, effort: number, sprint: boolean, impact: number, reduced: boolean): ViewFeedback {
   if (reduced) return { eye: EYE_HEIGHT, lateral: 0, fov: BASE_FOV };
@@ -47,6 +57,7 @@ export class FirstPersonTravel<S extends Tile> {
   private trail: Tile[] = [];
   private destination?: S;
   private anchor?: Tile;
+  private preview?: { from: Tile; target: S; path: Tile[] | null };
   private readonly grid: WalkingGrid;
 
   constructor(grid: WalkingGrid, start: Tile, face?: Tile) {
@@ -56,6 +67,9 @@ export class FirstPersonTravel<S extends Tile> {
   }
 
   get guided(): boolean { return this.destination !== undefined; }
+  get guidedTarget(): S | undefined { return this.destination; }
+  get nextWaypoint(): Tile | undefined { return this.anchor ?? this.trail[0]; }
+  get waypoints(): readonly Tile[] { return this.trail; }
 
   look(dx: number, dy: number, rate: LookSensitivity): void {
     this.yaw = ((this.yaw + dx * LOOK_RATES[rate]) % 360 + 360) % 360;
@@ -68,23 +82,31 @@ export class FirstPersonTravel<S extends Tile> {
     this.anchor = undefined;
   }
 
-  guide(target: S): boolean {
+  pathTo(target: S): readonly Tile[] | null {
     const at = tileAt(this.position);
-    const steps = route(this.grid, at, target, true);
+    if (this.preview?.target !== target || !sameTile(this.preview.from, at)) {
+      this.preview = { from: at, target, path: route(this.grid, at, target, true) };
+    }
+    return this.preview.path;
+  }
+
+  guide(target: S): boolean {
+    const steps = this.pathTo(target);
     if (!steps) return false;
-    this.trail = steps;
+    const at = tileAt(this.position);
+    this.trail = [...steps];
     this.destination = target;
     this.anchor = Math.hypot(at.x - this.position.x, at.y - this.position.y) > 0.1 ? at : undefined;
     return true;
   }
 
-  focus(spots: readonly S[]): S | undefined {
+  focus(spots: readonly S[], aim: Aim = this): S | undefined {
     let result: S | undefined;
     let best = 21;
     const at = tileAt(this.position);
-    if (Math.abs(this.pitch) > 23) return result;
+    if (Math.abs(aim.pitch) > 27) return result;
     for (const spot of spots) {
-      const difference = Math.abs(angleDelta(this.yaw, bearing(this.position, spot)));
+      const difference = Math.abs(angleDelta(aim.yaw, bearing(this.position, spot)));
       if (distance(at, spot) === 1 && difference < best && Math.hypot(spot.x - this.position.x, spot.y - this.position.y) <= 1.62) {
         result = spot;
         best = difference;
@@ -103,12 +125,13 @@ export class FirstPersonTravel<S extends Tile> {
       const angle = this.yaw * RAD, sine = Math.sin(angle), cosine = Math.cos(angle);
       this.translate((sine * input.forward + cosine * input.side) * scale, (-cosine * input.forward + sine * input.side) * scale, moved);
     } else if (this.destination) {
-      const next = this.anchor ?? this.trail[0];
+      const next = this.nextWaypoint;
       if (next) {
-        this.turnToward(next, elapsed, reduced);
+        const angle = this.turnToward(next, elapsed, reduced);
         const dx = next.x - from.x, dy = next.y - from.y;
         const span = Math.hypot(dx, dy);
-        const stride = elapsed * 2.85;
+        const alignment = clamp((72 - angle) / 44, 0, 1);
+        const stride = elapsed * 2.85 * alignment;
         if (span <= stride) {
           this.translate(dx, dy, moved);
           if (this.anchor) this.anchor = undefined;
@@ -117,8 +140,7 @@ export class FirstPersonTravel<S extends Tile> {
           this.translate(dx / span * stride, dy / span * stride, moved);
         }
       } else {
-        this.turnToward(this.destination, elapsed, reduced);
-        if (Math.abs(angleDelta(this.yaw, bearing(this.position, this.destination))) <= 8) {
+        if (this.turnToward(this.destination, elapsed, reduced) <= 5) {
           const target = this.destination;
           this.stop();
           arrived(target);
@@ -128,11 +150,12 @@ export class FirstPersonTravel<S extends Tile> {
     return { moved: Math.hypot(this.position.x - from.x, this.position.y - from.y), sprint: size > 0.12 && input.sprint };
   }
 
-  private turnToward(tile: Tile, dt: number, reduced: boolean): void {
+  private turnToward(tile: Tile, dt: number, reduced: boolean): number {
     const delta = angleDelta(this.yaw, bearing(this.position, tile));
     const step = dt * (reduced ? 118 : 205);
     this.yaw = (this.yaw + clamp(delta, -step, step) + 360) % 360;
     this.pitch += (-2 - this.pitch) * Math.min(1, dt * 5);
+    return Math.max(0, Math.abs(delta) - step);
   }
 
   private translate(dx: number, dy: number, moved: (tile: Tile) => void): void {

@@ -1,6 +1,6 @@
 import { Camera, Color, DirectionalLight, FogInfo, Graphics, Input, input, KeyCode, Label, Layers, Node, PointLight, Rect, screen, UITransform, Vec3 } from 'cc';
 import type { EventKeyboard, EventTouch, Scene } from 'cc';
-import { angleDelta, BASE_FOV, bearing, FirstPersonTravel, TILE_METRES as M, viewFeedback } from '../../domain/mission/first-person';
+import { angleDelta, BASE_FOV, bearing, FirstPersonTravel, routeLength, TILE_METRES as M, viewFeedback } from '../../domain/mission/first-person';
 import type { LookSensitivity } from '../../domain/mission/first-person';
 import type { Tile, WalkingGrid } from '../../domain/mission/maps';
 import { button, card, color, frame, text } from '../draw';
@@ -23,8 +23,9 @@ export interface StageOptions<T extends string> {
   sound: boolean;
   guideList?: boolean;
   canWalk(): boolean;
+  canInteract?(spot: StageSpot<T>): boolean;
   moved(tile: Tile): void;
-  interact(spot: StageSpot<T>): void;
+  interact(spot: StageSpot<T>): void | boolean;
 }
 
 interface Place<T extends string> {
@@ -52,6 +53,8 @@ export class FirstPersonStage<T extends string> {
   private readonly venue: (typeof venues)[string];
   private readonly dust: Node[];
   private readonly sparks: Node[];
+  private readonly routeMarks: Node[];
+  private readonly waypoint: Node;
   private readonly lamp: PointLight;
   private readonly aim: Node;
   private readonly lock: Node;
@@ -72,7 +75,7 @@ export class FirstPersonStage<T extends string> {
   private readonly previousFog: boolean;
   private readonly oldFog: { color: Color; start: number; end: number; type: number };
   private readonly keys = new Set<KeyCode>();
-  private readonly touches = new Map<number, { moving: boolean; x: number; y: number; distance: number }>();
+  private readonly touches = new Map<number, { moving: boolean; x: number; y: number; distance: number; aim?: T }>();
   private stick: Tile = { x: 0, y: 0 };
   private guidance?: T;
   private focused?: StageSpot<T>;
@@ -162,11 +165,20 @@ export class FirstPersonStage<T extends string> {
     if (theme === 'shop' || theme === 'market') {
       this.goods = this.materials.model(this.order, 'Paid shopping order', shopOrder(theme === 'market'));
     }
-    this.steam = Array.from({ length: 3 }, (_, index) => this.particle(this.order, 'Steam ' + index, '#E4DFC0', 0.05));
+    this.steam = this.particles(this.order, 'Steam', '#E4DFC0', 0.05, 3);
     this.order.active = false;
-    this.dust = Array.from({ length: 9 }, (_, index) => this.particle(this.world, `Air mote ${index}`, '#F1D2A0', 0.014));
-    this.sparks = Array.from({ length: 6 }, (_, index) => this.particle(this.world, `Contact particle ${index}`, '#FCE0A0', 0.033));
-    this.sparks.forEach((dot) => { dot.active = false; });
+    this.dust = this.particles(this.world, 'Air mote', '#F1D2A0', 0.014, 9);
+    this.sparks = this.particles(this.world, 'Contact particle', '#FCE0A0', 0.033, 6);
+    const step = new SolidMesh();
+    step.cylinder([0, 0.016, 0], [0.22, 0.026, 0.22], '#3C6250');
+    step.cylinder([0, 0.036, 0], [0.13, 0.019, 0.13], '#C7E2A6');
+    const sharedStep = this.materials.shareMesh(step);
+    this.routeMarks = Array.from({ length: 6 }, (_, index) => this.materials.model(this.world, `Guide step ${index + 1}`, sharedStep));
+    const sign = new SolidMesh();
+    sign.box([0, 0.02, 0], [0.22, 0.072, 0.078], '#244A42');
+    sign.box([0, 0.025, 0.036], [0.165, 0.032, 0.023], '#D4E891');
+    sign.box([0, -0.036, 0], [0.07, 0.056, 0.065], '#D4E891');
+    this.waypoint = this.materials.model(this.world, 'Objective beacon', sign);
 
     this.aim = this.reticle(false, height);
     this.lock = this.reticle(true, height);
@@ -263,10 +275,15 @@ export class FirstPersonStage<T extends string> {
     return { spot, model, marker, actor, door };
   }
 
-  private particle(parent: Node, name: string, shade: string, size: number): Node {
+  private particles(parent: Node, name: string, shade: string, size: number, count: number): Node[] {
     const geometry = new SolidMesh();
     geometry.box([0, 0, 0], [size, size, size], shade, 36);
-    return this.materials.model(parent, name, geometry);
+    const mesh = this.materials.shareMesh(geometry);
+    return Array.from({ length: count }, (_, index) => {
+      const node = this.materials.model(parent, `${name} ${index}`, mesh);
+      node.active = false;
+      return node;
+    });
   }
 
   private resize(): void {
@@ -345,7 +362,8 @@ export class FirstPersonStage<T extends string> {
     this.sound.unlock();
     const point = this.local(event);
     const moving = point.x < -96 && point.y < -25 && ![...this.touches.values()].some((touch) => touch.moving);
-    this.touches.set(id, { moving, x: point.x, y: point.y, distance: 0 });
+    const aim = !moving && Math.abs(point.x) < 87 && Math.abs(point.y) < 73 ? this.focused?.id : undefined;
+    this.touches.set(id, { moving, x: point.x, y: point.y, distance: 0, aim });
   }
 
   private touchMove(event: EventTouch): void {
@@ -355,12 +373,14 @@ export class FirstPersonStage<T extends string> {
     if (!touch) return;
     const point = this.local(event);
     const dx = point.x - touch.x, dy = point.y - touch.y;
-    touch.distance += Math.hypot(dx, dy);
     if (touch.moving) {
       const length = Math.max(48, Math.hypot(dx, dy));
       this.stick = { x: dx / length, y: dy / length };
       this.stickKnob.setPosition(this.stick.x * 31, this.stick.y * 31);
     } else {
+      const motion = Math.hypot(dx, dy);
+      if (!touch.distance && motion < 8) return;
+      touch.distance += motion;
       touch.x = point.x;
       touch.y = point.y;
       if (Math.abs(dx) + Math.abs(dy) < 0.1) return;
@@ -374,7 +394,7 @@ export class FirstPersonStage<T extends string> {
     if (id === null) return;
     const touch = this.touches.get(id);
     this.touchCancel(event);
-    if (touch && !touch.moving && touch.distance < 12 && this.focused && this.options.canWalk()) this.use(this.focused);
+    if (touch && !touch.distance && touch.aim === this.focused?.id && this.focused && this.options.canWalk()) this.use(this.focused);
   }
 
   private touchCancel(event: EventTouch): void {
@@ -388,20 +408,25 @@ export class FirstPersonStage<T extends string> {
   }
 
   private use(spot: StageSpot<T>): void {
+    this.travel.stop();
+    if (this.options.canInteract?.(spot) === false) return;
     this.sound.unlock();
-    this.feedback(spot.id);
-    this.options.interact(spot);
+    if (this.options.interact(spot) !== false && !this.disposed) this.feedback(spot.id);
   }
 
   private assistAction(useFocus = false): void {
     if (!this.options.canWalk()) return;
+    if (this.travel.guided) {
+      this.travel.stop();
+      return;
+    }
     const spot = this.options.spots.find(({ id }) => id === this.guidance);
     if (this.focused && (useFocus || !spot || this.focused.id === spot.id)) { this.use(this.focused); return; }
     if (spot) this.go(spot);
   }
 
   private go(spot: StageSpot<T>): void {
-    if (!this.options.canWalk()) return;
+    if (!this.options.canWalk() || this.options.canInteract?.(spot) === false) return;
     this.sound.unlock();
     if (this.list) this.toggleList();
     this.travel.guide(spot);
@@ -435,7 +460,10 @@ export class FirstPersonStage<T extends string> {
       sprint: this.sprintTouch || keys.has(KeyCode.SHIFT_LEFT) || keys.has(KeyCode.SHIFT_RIGHT),
     } : empty;
     const turn = Number(keys.has(KeyCode.ARROW_RIGHT)) - Number(keys.has(KeyCode.ARROW_LEFT));
-    if (turn) this.travel.look(turn * elapsed * 520, 0, this.options.sensitivity);
+    if (turn && this.options.canWalk()) {
+      this.travel.stop();
+      this.travel.look(turn * elapsed * 520, 0, this.options.sensitivity);
+    }
     const movement = this.options.canWalk()
       ? this.travel.step(elapsed, input, this.options.moved, (spot) => this.use(spot), this.options.reduced)
       : { moved: 0, sprint: false };
@@ -457,26 +485,45 @@ export class FirstPersonStage<T extends string> {
       position.y * M + Math.sin(theta) * feedback.lateral);
     this.camera.node.setRotationFromEuler(this.pitch, -this.yaw, 0);
     const walkingEnabled = this.options.canWalk();
-    this.focused = walkingEnabled ? this.travel.focus(this.options.spots) : undefined;
+    this.focused = walkingEnabled && !this.travel.guided
+      ? this.travel.focus(this.options.spots, { yaw: this.yaw, pitch: this.pitch }) : undefined;
     const framed = feedback.fov - (this.focused && !this.options.reduced && !movement.sprint ? 1.35 : 0);
     this.camera.fov += (framed - this.camera.fov) * Math.min(1, elapsed * 10);
     this.aim.active = walkingEnabled && !this.focused;
     this.lock.active = Boolean(this.focused);
-    const goal = this.options.spots.find(({ id }) => id === this.guidance);
-    const turned = goal ? angleDelta(yaw, bearing(position, goal)) : 0;
-    const tip = this.focused ? this.focused.label : this.travel.guided ? 'Following route…'
-      : goal ? (Math.abs(turned) < 19 ? '↑  ' : turned < 0 ? '‹  ' : '›  ') + goal.label : 'Look around';
-    if (this.message.string !== tip) this.message.string = tip;
-    const nearby = this.focused && (!goal || this.focused.id === goal.id) ? this.focused : undefined;
-    const action = nearby ? `Interact · ${nearby.label}` : goal ? `Guide · ${goal.label}` : 'Guide';
-    if (this.guide.string !== action) this.guide.string = action;
-    this.assist.active = Boolean((this.focused || goal) && this.options.canWalk());
-    this.targetPlate.active = walkingEnabled && !this.focused;
-    this.stickControl.active = walkingEnabled;
-    this.sprintButton.active = walkingEnabled;
+    this.updateGuidance(walkingEnabled);
     this.updateModels(elapsed, speaking, impact);
-    this.sound.mix(position, yaw, { x: this.options.grid.cols * 0.54, y: 2.9 }, Boolean(speaking) || recording);
+    this.sound.mix(position, this.yaw, { x: this.options.grid.cols * 0.54, y: 2.9 }, Boolean(speaking) || recording);
     this.resize();
+  }
+
+  private updateGuidance(walking: boolean): void {
+    const { position, guidedTarget, nextWaypoint, waypoints } = this.travel;
+    const goal = guidedTarget ?? this.options.spots.find((spot) => spot.id === this.guidance && this.options.canInteract?.(spot) !== false);
+    const route = walking && goal ? guidedTarget ? waypoints : this.travel.pathTo(goal) : undefined;
+    const turned = goal ? angleDelta(this.yaw, bearing(position, nextWaypoint ?? route?.[0] ?? goal)) : 0;
+    const mark = Math.abs(turned) < 20 ? '↑' : Math.abs(turned) > 150 ? '↶' : turned < 0 ? '‹' : '›';
+    const distance = route?.length ? `  ·  ${Math.max(1, Math.round(routeLength(position, route)))} m` : '';
+    const tip = this.focused?.label ?? (goal ? `${mark}  ${goal.label}${distance}` : 'Look around');
+    if (this.message.string !== tip) this.message.string = tip;
+    const nearby = this.focused && (!goal || this.focused.id === goal.id) && this.options.canInteract?.(this.focused) !== false ? this.focused : undefined;
+    const action = guidedTarget ? 'Stop guide' : nearby ? `Interact · ${nearby.label}` : goal ? `Guide · ${goal.label}` : 'Guide';
+    if (this.guide.string !== action) this.guide.string = action;
+    this.assist.active = Boolean((nearby || goal) && walking);
+    this.targetPlate.active = walking && !this.focused;
+    this.stickControl.active = walking;
+    this.sprintButton.active = walking;
+    this.waypoint.active = Boolean(walking && goal && this.focused?.id !== goal?.id);
+    if (goal && this.waypoint.active) {
+      const vertical = (goal.actor || goal.door ? 1.89 : 1.30) + (this.options.reduced ? 0 : Math.sin(this.time * 3) * 0.038);
+      this.waypoint.setPosition(goal.x * M, vertical, goal.y * M - (goal.counterOffset ?? 0));
+      this.waypoint.setRotationFromEuler(0, -this.yaw, 0);
+    }
+    this.routeMarks.forEach((dot, index) => {
+      const tile = guidedTarget && walking && index < (this.thin ? 3 : 6) ? waypoints[index] : undefined;
+      dot.active = Boolean(tile);
+      if (tile) dot.setPosition(tile.x * M, 0, tile.y * M);
+    });
   }
 
   private updateModels(dt: number, speaking: T | undefined, impact: number): void {
@@ -506,8 +553,10 @@ export class FirstPersonStage<T extends string> {
         1.05 + (i % 4) * 0.41 + Math.sin(this.time * 0.7 + i * 1.8) * 0.15,
         (1.7 + i * 1.68 % (this.options.grid.rows - 2)) * M);
     });
+    const steaming = animated && this.order.active && !this.cold.active && !this.goods;
     this.steam.forEach((dot, i) => {
-      dot.active = animated && this.order.active && !this.cold.active && !this.goods;
+      dot.active = steaming;
+      if (!steaming) return;
       const lift = (this.time * 0.71 + i / 3) % 1;
       dot.setPosition(Math.sin(lift * 4.2 + i) * 0.022, 0.28 + lift * 0.22, i * 0.019);
       const size = 0.7 * (1 - lift) + 0.12;

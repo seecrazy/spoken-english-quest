@@ -221,6 +221,21 @@ test('A1 first-person mobile play supports look, movement, six microphone replie
     await tap(page, 'Guide', true);
     await target(page, 'Find Lily');
     await tap(page, 'Guide', true);
+    await target(page, 'Stop guide');
+    await page.waitForFunction(() => {
+      const { director, Label, MeshRenderer } = window.questTest;
+      const scene = director.getScene();
+      const showsDistance = scene.getComponentsInChildren(Label)
+        .some(({ node, string }) => node.activeInHierarchy && /·\s+\d+ m$/.test(string));
+      return showsDistance && scene.getComponentsInChildren(MeshRenderer)
+        .some(({ node }) => node.name.startsWith('Guide step ') && node.activeInHierarchy);
+    });
+    await tap(page, 'Stop guide');
+    const stopped = await pose(page);
+    await page.waitForTimeout(300);
+    const rested = await pose(page);
+    assert.ok(Math.hypot(stopped.x - rested.x, stopped.z - rested.z) < 0.04);
+    await tap(page, 'Guide', true);
     for (const [index, example] of answers.entries()) {
       await target(page, `Turn ${index + 1} / 6`);
       await target(page, 'Tap to speak');
@@ -298,6 +313,18 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     await tap(page, 'Speaking practice');
     await target(page, 'Guide · Counter');
     await tap(page, 'Guide', true);
+    const [focusX, focusY] = await target(page, 'Focus reticle', true);
+    await target(page, 'Tap to speak');
+    assert.equal(await page.evaluate(() => {
+      const { director, Label } = window.questTest;
+      return director.getScene().getComponentsInChildren(Label)
+        .some(({ node, string }) => node.activeInHierarchy && string === 'Interact · Counter');
+    }), false);
+    const vibrations = await page.evaluate(() => window.hapticCount);
+    await page.touchscreen.tap(focusX + 90, focusY);
+    await page.touchscreen.tap(focusX, focusY);
+    assert.equal(await page.evaluate(() => window.hapticCount), vibrations);
+    await target(page, 'Tap to speak');
     await speak(page, 'Could I get a small iced latte?', 425);
     await speak(page, 'Yes, a small iced latte.', 425);
     await target(page, 'The pickup light is on');
@@ -313,8 +340,11 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     assert.equal(held, true);
     await tap(page, 'Guide', true);
     await target(page, 'Hand over cup');
-    await tap(page, 'Hand over cup');
+    const beforeDelivery = await page.evaluate(() => window.hapticCount);
+    const [recipientX, recipientY] = await target(page, 'Focus reticle', true);
+    await page.touchscreen.tap(recipientX, recipientY);
     await target(page, 'Mission complete');
+    assert.equal(await page.evaluate(() => window.hapticCount), beforeDelivery + 1);
     assert.equal(await page.evaluate(() => {
       const { director, MeshRenderer } = window.questTest;
       return director.getScene().getComponentsInChildren(MeshRenderer)

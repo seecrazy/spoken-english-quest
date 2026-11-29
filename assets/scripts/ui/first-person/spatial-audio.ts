@@ -12,6 +12,7 @@ export function touchFeedback(): void {
 }
 
 type Sound = Footing | 'room' | 'outside' | 'contact';
+const STEP_RATES = [0.94, 1.04, 0.98, 1.07];
 
 export class SpatialAudio {
   private ctx?: AudioContext;
@@ -22,6 +23,9 @@ export class SpatialAudio {
   private ambienceType: Sound;
   private buffers = new Map<Sound, AudioBuffer>();
   private unavailable = false;
+  private lastGain = -1;
+  private lastPan = -2;
+  private stepIndex = 0;
 
   constructor(private readonly enabled: boolean, outside: boolean) {
     this.ambienceType = outside ? 'outside' : 'room';
@@ -64,21 +68,31 @@ export class SpatialAudio {
     const { gain, pan } = spatialMix(position, yaw, source);
     const now = this.ctx.currentTime;
     const gainValue = (0.025 + gain * 0.22) * (speaking ? 0.25 : 1);
-    if (typeof this.amp.gain.setTargetAtTime === 'function') this.amp.gain.setTargetAtTime(gainValue, now, 0.13);
-    else this.amp.gain.value = gainValue;
-    if (this.stereo && typeof this.stereo.pan.setTargetAtTime === 'function') this.stereo.pan.setTargetAtTime(pan, now, 0.09);
-    else if (this.stereo) this.stereo.pan.value = pan;
-    else this.nativePan?.setPosition?.(pan, 0, -1);
+    if (Math.abs(gainValue - this.lastGain) > 0.0025) {
+      this.lastGain = gainValue;
+      if (typeof this.amp.gain.setTargetAtTime === 'function') this.amp.gain.setTargetAtTime(gainValue, now, 0.13);
+      else this.amp.gain.value = gainValue;
+    }
+    if (Math.abs(pan - this.lastPan) > 0.025) {
+      this.lastPan = pan;
+      if (this.stereo && typeof this.stereo.pan.setTargetAtTime === 'function') this.stereo.pan.setTargetAtTime(pan, now, 0.09);
+      else if (this.stereo) this.stereo.pan.value = pan;
+      else this.nativePan?.setPosition?.(pan, 0, -1);
+    }
   }
 
-  footfall(material: Footing): void { this.play(material, 0.27); }
+  footfall(material: Footing): void {
+    const index = this.stepIndex++ % STEP_RATES.length;
+    this.play(material, index % 2 ? 0.25 : 0.28, STEP_RATES[index]);
+  }
   contact(): void { this.play('contact', 0.33); }
 
-  private play(key: Sound, volume: number): void {
+  private play(key: Sound, volume: number, rate = 1): void {
     if (!this.ctx) return;
     const source = this.ctx.createBufferSource();
     const audio = this.ctx.createGain();
     source.buffer = this.sound(key);
+    if (source.playbackRate) source.playbackRate.value = rate;
     audio.gain.value = volume;
     source.connect(audio);
     audio.connect(this.ctx.destination);
@@ -91,10 +105,12 @@ export class SpatialAudio {
     if (cached) return cached;
     const ambient = key === 'room' || key === 'outside';
     const rate = 22050;
-    const buffer = this.ctx!.createBuffer(1, Math.floor(rate * (ambient ? 3 : 0.27)), rate);
+    const length = Math.floor(rate * (ambient ? 4 : 0.27));
+    const fade = ambient ? Math.floor(rate * 0.18) : 0;
+    const buffer = this.ctx!.createBuffer(1, length, rate);
     const data = buffer.getChannelData(0);
     let seed = (key.charCodeAt(0) * 97 + 37) % 65521, filtered = 0;
-    for (let i = 0; i < data.length; i++) {
+    for (let i = 0; i < length + fade; i++) {
       seed = (seed * 16807) % 2147483647;
       const noise = seed / 1073741823.5 - 1, time = i / rate;
       filtered += (noise - filtered) * (key === 'grass' || key === 'outside' ? 0.12 : 0.32);
@@ -108,8 +124,11 @@ export class SpatialAudio {
             : key === 'grass' ? (filtered * 0.42 + noise * 0.11)
               : key === 'contact' ? (tone(498) * 0.22 + tone(741) * 0.15 + filtered * 0.16)
                 : tone(112) * 0.26 + filtered * 0.48) * attack * decay;
-      const seam = ambient ? Math.min(1, time * 7, (data.length - i) / (rate / 7)) : 1;
-      data[i] = sample * seam;
+      if (i < length) data[i] = sample;
+      else {
+        const offset = i - length, blend = offset / fade;
+        data[offset] = sample * (1 - blend) + data[offset] * blend;
+      }
     }
     this.buffers.set(key, buffer);
     return buffer;
@@ -123,6 +142,8 @@ export class SpatialAudio {
     this.amp = undefined;
     this.stereo = undefined;
     this.nativePan = undefined;
+    this.lastGain = -1;
+    this.lastPan = -2;
     this.buffers.clear();
   }
 }

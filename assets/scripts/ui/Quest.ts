@@ -105,7 +105,9 @@ export class Quest extends Component {
 
   update(dt: number): void {
     if (this.mission) { this.mission.update(dt); return; }
-    this.field?.update(dt, this.audio.playing, this.phase === 'recording');
+    const micActive = this.phase === 'recording' || (this.field instanceof FirstPersonField &&
+      (this.phase === 'starting' || this.phase === 'judging'));
+    this.field?.update(dt, this.audio.playing, micActive);
   }
 
   private reducedMotion(): boolean {
