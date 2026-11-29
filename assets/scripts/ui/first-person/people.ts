@@ -1,126 +1,215 @@
 import { Node } from 'cc';
+import { ART } from './forms';
+import type { Point3 } from './forms';
 import { SolidMesh } from './meshes';
 import type { RoomMaterials } from './meshes';
 
-type Outfit = [string, string, string, string];
+type Haircut = 'crop' | 'part' | 'sweep' | 'bob' | 'bun' | 'coils';
+type Uniform = 'apron' | 'jacket' | 'coat';
+type Outfit = [skin: string, hair: string, cloth: string, trim: string, cut: Haircut, uniform: Uniform];
 const outfits: Record<string, Outfit> = {
-  Lily: ['#E7AC88', '#412B26', '#3E7760', '#F0C997'],
-  Avery: ['#AA765C', '#382434', '#996174', '#D8AF9C'],
-  Tom: ['#E0AE90', '#4F3C33', '#527D8D', '#E7C59B'],
-  Morgan: ['#8E573F', '#302F33', '#346678', '#CAD9CA'],
-  Maya: ['#D7986C', '#493136', '#B88549', '#EDCAA0'],
-  Sam: ['#DDA785', '#4A3C45', '#4D7684', '#C8D4BC'],
-  Alex: ['#C99478', '#47342A', '#61794E', '#D0B68A'],
-  Priya: ['#A96849', '#362634', '#856776', '#DAAB7D'],
-  Jordan: ['#C38763', '#422C29', '#577269', '#D5BD9A'],
+  Lily: ['#F2B591', '#503128', '#346E62', '#E2AB79', 'bob', 'apron'],
+  Avery: ['#C28C68', '#35242E', '#80586B', '#D4AA9C', 'coils', 'jacket'],
+  Tom: ['#E9B799', '#5A4234', '#4D7786', '#C8D5D0', 'part', 'jacket'],
+  Morgan: ['#AB7257', '#2D2B2E', '#376878', '#C1D5C9', 'crop', 'apron'],
+  Maya: ['#DDA57D', '#503334', '#A97945', '#E3BF99', 'sweep', 'coat'],
+  Sam: ['#E6AD87', '#4F3940', '#426979', '#BECCC1', 'crop', 'jacket'],
+  Alex: ['#D49E7C', '#49352B', '#687550', '#D6C59F', 'sweep', 'coat'],
+  Priya: ['#BA7F5C', '#382730', '#755C72', '#D7A47E', 'bun', 'jacket'],
+  Jordan: ['#CB9071', '#47312B', '#546D64', '#D1BBA0', 'part', 'coat'],
 };
-const ivory = '#EDDBB9', dark = '#30333A', brass = '#DEB47E';
+const anatomy = ART.person;
+const trouser = '#3E454E', leather = '#35373C', ivory = '#FBF0DA', hardware = '#D1A774';
+const cupPaper = '#E9D8BB', icedPlastic = '#A9C9C2';
 
-export function buildActor(room: RoomMaterials, root: Node, name: string): { node: Node; mouth: Node; head: Node } {
-  const [skin, hair, clothes, trim] = outfits[name] ?? outfits.Tom;
+function joint(mesh: SolidMesh, from: Point3, to: Point3, near: number, far: number, tint: string, depth = 0.96): void {
+  mesh.span(from, to, [[0, near * 0.79, near * 0.79 * depth], [0.14, near, near * depth],
+    [0.87, far, far * depth], [1, far * 0.87, far * 0.87 * depth]], tint);
+}
+
+function uniform(mesh: SolidMesh, skin: string, cloth: string, trim: string, style: Uniform): void {
+  const handY = 0.728;
+  for (const side of [-1, 1]) {
+    const x = side * 0.123;
+    mesh.loft([x, 0, 0], [[0, 0.160, 0.277, 0.056], [0.026, 0.184, 0.300, 0.056],
+      [0.071, 0.184, 0.294, 0.056], [0.138, 0.147, 0.192, 0.012]], leather, 'block');
+    const knee: Point3 = [side * 0.116, anatomy.knee, 0.014];
+    joint(mesh, [side * 0.107, anatomy.hip, -0.008], [knee[0], knee[1] - 0.028, knee[2]], 0.219, 0.160, trouser);
+    joint(mesh, [knee[0], knee[1] + 0.018, knee[2]], [x, anatomy.ankle - 0.03, -0.011], 0.157, 0.125, trouser);
+    const elbow: Point3 = [side * 0.255, 0.930, 0.026];
+    const wrist: Point3 = [side * 0.278, handY + 0.038, 0.104];
+    joint(mesh, [side * 0.194, anatomy.shoulder, -0.018], [elbow[0], elbow[1] - 0.036, elbow[2]], 0.190, 0.128, cloth);
+    joint(mesh, [elbow[0], elbow[1] + 0.026, elbow[2]], wrist, 0.129, 0.088, cloth);
+    mesh.span([wrist[0], handY + 0.065, 0.096], [wrist[0], handY + 0.024, 0.112],
+      [[0, 0.103, 0.102], [1, 0.091, 0.087]], trim, 8);
+    mesh.loft([wrist[0], handY, 0.12],
+      [[-0.044, 0.063, 0.051], [-0.021, 0.09, 0.064, 0.008], [0.016, 0.085, 0.067], [0.065, 0.071, 0.061, -0.012]], skin, 'block');
+  }
+
+  mesh.loft([0, 0, 0], [[0.728, 0.348, 0.222], [0.768, 0.405, 0.239], [0.887, 0.359, 0.215]], trouser, 'block');
+  mesh.loft([0, 0, 0], [[0.792, 0.365, 0.231], [anatomy.waist, 0.344, 0.225],
+    [1.075, 0.425, 0.286], [anatomy.shoulder, 0.464, 0.262], [1.199, 0.281, 0.212]], cloth, 'block');
+  mesh.loft([0, 0, 0], [[1.165, 0.136, 0.126], [1.259, 0.147, 0.131]], skin);
+  if (style === 'apron') {
+    mesh.loft([0, 0, 0.12], [[0.742, 0.34, 0.057], [0.878, 0.34, 0.066], [1.063, 0.246, 0.074], [1.102, 0.21, 0.055]], trim, 'block');
+    for (const side of [-1, 1]) mesh.bevel([side * 0.09, 1.126, 0.132], [0.037, 0.12, 0.031], leather, ART.join);
+    return;
+  }
+  mesh.loft([0, 0, 0.128], [[0.867, 0.04, 0.024], [1.096, 0.125, 0.042], [1.171, 0.209, 0.031]], trim, 'block');
+  for (const side of [-1, 1]) {
+    mesh.span([side * 0.104, 1.167, 0.127], [side * 0.048, 1.041, 0.161],
+      [[0, 0.045, 0.030], [0.52, 0.072, 0.030], [1, 0.016, 0.023]], cloth, 4);
+  }
+  if (style === 'coat') mesh.bevel([0.124, 0.956, 0.126], [0.105, 0.048, 0.024], trim, ART.join);
+}
+
+function hairstyle(mesh: SolidMesh, hair: string, cut: Haircut): void {
+  const deep = cut === 'bob' || cut === 'bun' || cut === 'coils';
+  mesh.loft([0, 0, 0], [[deep ? 0.23 : 0.291, deep ? 0.363 : 0.344, deep ? 0.285 : 0.282, -0.09],
+    [0.357, 0.370, 0.317, -0.037], [0.399, 0.326, 0.277, -0.021],
+    [0.427, 0.238, 0.205, -0.027], [anatomy.head, 0.111, 0.114, -0.043]], hair, 'soft', 14);
+  if (cut === 'crop') {
+    mesh.loft([0, 0, 0.064], [[0.346, 0.297, 0.169], [0.392, 0.286, 0.151], [0.411, 0.182, 0.106]], hair, 'block');
+  } else {
+    mesh.span([-0.158, 0.308, 0.084], [0.128, 0.373, 0.097],
+      [[0, 0.040, 0.050], [0.28, 0.110, 0.118], [0.71, 0.118, 0.117], [1, 0.048, 0.059]], hair);
+  }
+  if (cut === 'bob' || cut === 'coils') {
+    for (const side of [-1, 1]) {
+      mesh.loft([side * 0.14, 0, -0.055], [[0.108, 0.084, 0.091, -0.035], [0.157, 0.135, 0.159],
+        [0.258, 0.133, 0.226], [0.326, 0.104, 0.187]], hair);
+    }
+  }
+  if (cut === 'coils') {
+    mesh.loft([-0.042, 0.054, -0.076], [[0.278, 0.262, 0.19], [0.326, 0.289, 0.219], [0.368, 0.23, 0.17], [0.383, 0.12, 0.12]], hair);
+  }
+  if (cut === 'bun') {
+    mesh.loft([0, 0, -0.18], [[0.246, 0.074, 0.071], [0.277, 0.146, 0.128], [0.342, 0.153, 0.15], [0.369, 0.085, 0.087]], hair);
+  }
+  if (cut === 'sweep') mesh.span([0.02, 0.336, -0.121], [0.091, 0.112, -0.175],
+    [[0, 0.095, 0.10], [0.36, 0.148, 0.13], [0.78, 0.114, 0.112], [1, 0.061, 0.058]], hair);
+}
+
+function faceModel(skin: string, hair: string, cut: Haircut): SolidMesh {
+  const mesh = new SolidMesh();
+  mesh.loft([0, 0, 0], [[anatomy.chin, 0.142, 0.139, 0.039], [0.048, 0.234, 0.231, 0.024],
+    [0.130, 0.295, 0.283, 0.013], [0.220, 0.322, 0.311], [0.300, 0.310, 0.313],
+    [anatomy.hairline, 0.283, 0.279, -0.007], [0.411, 0.206, 0.210, -0.012]], skin, 'soft', 16);
+  const eye = anatomy.eye, eyeY = anatomy.brow - 0.028;
+  for (const side of [-1, 1]) {
+    const x = side * eye;
+    mesh.ball([side * 0.155, 0.162, -0.006], [0.063, 0.095, 0.065], skin);
+    mesh.ball([x, eyeY, 0.146], [eye + 0.006, 0.034, 0.024], '#925B48');
+    mesh.ball([x, eyeY - 0.003, 0.155], [eye, 0.026, 0.018], ivory);
+    mesh.ball([x, eyeY, 0.163], [0.022, 0.025, 0.012], '#312826');
+    mesh.ball([x - 0.004, eyeY + 0.005, 0.168], [0.007, 0.007, 0.005], '#F9EAD8');
+    mesh.bevel([x, anatomy.brow + 0.005, 0.145], [0.056, 0.013, 0.016], hair, 0.004);
+  }
+  mesh.loft([0, 0, 0.133], [[anatomy.noseBase, 0.057, 0.043, 0.014], [0.15, 0.054, 0.064, 0.021],
+    [0.194, 0.034, 0.034, 0.016], [0.222, 0.025, 0.022]], skin, 'soft');
+  hairstyle(mesh, hair, cut);
+  return mesh;
+}
+
+export function buildActor(room: RoomMaterials, root: Node, name: string): { node: Node; mouth: Node; head: Node; grip: Node } {
+  const [skin, hair, clothes, trim, cut, style] = outfits[name] ?? outfits.Tom;
   const node = new Node(name);
   root.addChild(node);
   node.layer = root.layer;
   const body = new SolidMesh();
-  for (const side of [-1, 1]) {
-    body.ball([side * 0.12, 0.09, 0.048], [0.217, 0.18, 0.33], dark);
-    body.ball([side * 0.119, 0.39, 0], [0.205, 0.64, 0.215], '#4A4D54');
-    body.ball([side * 0.266, 1.039, 0], [0.18, 0.42, 0.22], clothes);
-    body.ball([side * 0.297, 0.78, 0.02], [0.155, 0.31, 0.17], clothes);
-    body.ball([side * 0.30, 0.635, 0.04], [0.114, 0.146, 0.145], skin);
-  }
-  body.ball([0, 0.76, 0], [0.50, 0.40, 0.31], clothes);
-  body.ball([0, 1.035, 0], [0.525, 0.49, 0.32], clothes);
-  body.box([0, 1.116, 0.152], [0.195, 0.235, 0.04], trim);
-  body.cylinder([0, 1.294, 0], [0.14, 0.18, 0.14], skin);
-  body.box([0.142, 1.125, 0.153], [0.103, 0.044, 0.032], brass);
-  for (let i = 0; i < 3; i++) body.ball([0, 0.79 + i * 0.077, 0.165], [0.035, 0.035, 0.029], trim);
+  uniform(body, skin, clothes, trim, style);
   room.model(node, 'Tailored uniform', body, room.character);
 
-  const face = new SolidMesh();
-  face.ball([0, 0.145, 0], [0.325, 0.388, 0.316], skin);
-  face.ball([0, 0.264, -0.024], [0.343, 0.22, 0.315], hair);
-  const swept = name === 'Avery' || name === 'Maya' || name === 'Lily' || name === 'Priya';
-  for (const side of [-1, 1]) {
-    face.ball([side * 0.152, 0.124, 0.001], [0.061, 0.1, 0.08], skin);
-    face.ball([side * 0.131, swept ? 0.148 : 0.22, -0.039], [0.127, swept ? 0.326 : 0.184, 0.183], hair);
-    face.ball([side * 0.065, 0.161, 0.128], [0.070, 0.047, 0.033], ivory);
-    face.ball([side * 0.059, 0.161, 0.146], [0.033, 0.038, 0.021], '#352B26');
-    face.ball([side * 0.057, 0.169, 0.155], [0.011, 0.012, 0.009], '#FFFFFF');
-    face.ball([side * 0.064, 0.202, 0.126], [0.078, 0.018, 0.017], hair);
-  }
-  face.ball([0, 0.128, 0.156], [0.073, 0.075, 0.082], skin);
-  face.ball([-0.06, 0.258, 0.091], [0.165, 0.089, 0.112], hair);
-  if (name === 'Jordan') face.ball([0, 0.034, 0.078], [0.16, 0.068, 0.16], hair);
-  if (name === 'Sam') face.box([0, 0.171, 0.153], [0.205, 0.012, 0.025], '#614B45');
-  const head = room.model(node, 'Face and hair', face, room.character);
-  head.setPosition(0, 1.264, 0);
+  const head = room.model(node, 'Face and hair', faceModel(skin, hair, cut), room.character);
+  head.setPosition(0, anatomy.height - anatomy.head, 0);
   const lips = new SolidMesh();
-  lips.ball([0, 0, 0], [0.065, 0.027, 0.021], '#743C38');
+  lips.ball([0, 0, 0], [0.063, 0.026, 0.024], '#773F3B');
   const mouth = room.model(head, 'Speech mouth', lips);
-  mouth.setPosition(0, 0.063, 0.147);
-  return { node, mouth, head };
+  mouth.setPosition(0, 0.081, 0.151);
+  const grip = new Node('Cup grip');
+  grip.layer = node.layer;
+  node.addChild(grip);
+  grip.setPosition(-0.279, 0.695, 0.189);
+  return { node, mouth, head, grip };
 }
 
-export function buildHand(room: RoomMaterials, camera: Node): { arm: Node; clipboard: Node; cup: Node; icedCup: Node; bag: Node } {
+export function notebook(mesh: SolidMesh, x: number, y: number, z: number, size = 1): void {
+  mesh.bevel([x, y, z], [0.175 * size, 0.023 * size, 0.249 * size], '#754D3C', ART.join * size);
+  mesh.bevel([x, y + 0.015 * size, z + 0.007 * size], [0.157 * size, 0.014 * size, 0.213 * size], '#EBDBAD', 0.005 * size);
+  mesh.bevel([x, y + 0.025 * size, z - 0.087 * size], [0.074 * size, 0.016 * size, 0.037 * size], hardware, 0.005 * size);
+}
+
+export function buildHand(room: RoomMaterials, camera: Node, theme: string): { arm: Node; clipboard: Node; cup: Node; icedCup: Node; bag: Node } {
   const arm = new Node('First-person hands');
   arm.layer = camera.layer;
   camera.addChild(arm);
-  const grip = new SolidMesh();
-  grip.ball([0.052, -0.127, 0.12], [0.115, 0.071, 0.31], '#A65946');
-  grip.ball([0.026, -0.095, 0.027], [0.11, 0.064, 0.14], '#CE956D');
-  grip.box([0.047, -0.117, 0.077], [0.112, 0.075, 0.041], '#BF7858');
+  const hand = new SolidMesh();
+  joint(hand, [0.115, -0.174, 0.249], [0.042, -0.101, 0.063], 0.137, 0.091, '#875243');
+  joint(hand, [0.053, -0.111, 0.103], [0.04, -0.1, 0.059], 0.099, 0.088, '#D2AA82');
+  joint(hand, [0.042, -0.1, 0.067], [0.016, -0.076, -0.01], 0.078, 0.101, '#D79C78', 0.64);
   for (let i = 0; i < 4; i++) {
-    grip.ball([0.008 + i * 0.022, -0.064, -0.024 - i * 0.005], [0.026, 0.049, 0.074], '#DBA27A');
+    const x = -0.016 + i * 0.02;
+    joint(hand, [x, -0.086, 0.011], [x - 0.006, -0.059, -0.039 + i * 0.007], 0.025, 0.019, '#DDA581');
   }
-  grip.ball([-0.034, -0.061, 0.016], [0.048, 0.058, 0.075], '#D59A72');
-  room.model(arm, 'Hand and jacket cuff', grip);
+  joint(hand, [-0.018, -0.08, 0.037], [-0.053, -0.053, -0.012], 0.040, 0.025, '#E2A987');
+  room.model(arm, 'Hand and jacket cuff', hand);
 
   const board = new SolidMesh();
-  board.box([0, 0.011, -0.077], [0.174, 0.023, 0.234], '#8E6049');
-  board.box([0, 0.027, -0.077], [0.15, 0.009, 0.194], '#F1DDAC');
-  board.box([0, 0.037, -0.166], [0.066, 0.015, 0.023], brass);
-  for (let i = 0; i < 4; i++) board.box([-.012 + i * .006, 0.033, -0.138 + i * 0.033], [0.101 - i * 0.011, 0.003, 0.004], '#938267');
+  notebook(board, 0, 0, -0.073);
   const clipboard = room.model(arm, 'Field notebook', board);
-  clipboard.setPosition(0, -0.035, -0.02);
-  clipboard.setRotationFromEuler(-27, -7, -9);
+  clipboard.setPosition(0, -0.038, -0.02);
+  clipboard.setRotationFromEuler(-25, -7, -9);
   const cup = room.model(arm, 'Coffee in hand', cupModel());
-  cup.setPosition(0.015, -0.014, -0.068);
-  cup.setScale(0.49, 0.49, 0.49);
-  cup.active = false;
   const icedCup = room.model(arm, 'Iced coffee in hand', cupModel(true));
-  icedCup.setPosition(0.015, -0.014, -0.068);
-  icedCup.setScale(0.49, 0.49, 0.49);
-  icedCup.active = false;
-  const parcel = new SolidMesh();
-  parcel.box([0, 0.041, -0.075], [0.132, 0.127, 0.16], '#B78456');
-  parcel.box([0, 0.055, -0.075], [0.03, 0.13, 0.166], '#DED098');
-  const bag = room.model(arm, 'Parcel in hand', parcel);
-  bag.active = false;
+  const bag = room.model(arm, 'Parcel in hand', theme === 'shop' || theme === 'market' ? shopOrder(theme === 'market') : parcelModel());
+  for (const item of [cup, icedCup, bag]) {
+    item.setPosition(0.012, -0.092, -0.064);
+    item.active = false;
+  }
   return { arm, clipboard, cup, icedCup, bag };
 }
 
 export function cupModel(iced = false): SolidMesh {
   const mesh = new SolidMesh();
-  mesh.cylinder([0, 0.124, 0], [0.151, 0.244, 0.151], iced ? '#ADC7B7' : '#EED9AB');
-  mesh.cylinder([0, 0.13, 0], [0.159, 0.105, 0.159], iced ? '#4D8C86' : '#AF6B50');
-  mesh.cylinder([0, 0.247, 0], [0.171, 0.035, 0.171], iced ? '#C5DED0' : '#513B35');
+  mesh.loft([0, 0, 0], [[0, 0.073, 0.073], [0.012, 0.085, 0.085], [0.151, 0.111, 0.111], [0.162, 0.113, 0.113]],
+    iced ? icedPlastic : cupPaper, 'ellipse', 16);
+  mesh.loft([0, 0, 0], [[0.050, 0.096, 0.096], [0.107, 0.108, 0.108]], iced ? '#417E78' : '#A7654A', 'ellipse', 16);
+  const lid = iced ? '#CFDED1' : '#51423B';
+  mesh.loft([0, 0, 0], [[0.156, 0.121, 0.121], [0.166, 0.128, 0.128], [0.177, 0.115, 0.115]], lid, 'ellipse', 16);
+  if (iced) {
+    mesh.loft([0, 0, 0], [[0.176, 0.115, 0.115], [0.185, 0.097, 0.097]], lid, 'ellipse', 16);
+    mesh.span([-0.019, 0.178, -0.01], [-0.032, 0.228, -0.022], [[0, 0.012, 0.012], [1, 0.012, 0.012]], '#3C6250', 8);
+  } else {
+    mesh.rim([0, 0.180, 0], 0.115, 0.019, 0.012, lid, 16, 0.035);
+    mesh.cylinder([0, 0.176, 0.035], [0.018, 0.004, 0.018], '#2D2B29');
+  }
+  return mesh;
+}
+
+function parcelModel(): SolidMesh {
+  const mesh = new SolidMesh();
+  mesh.bevel([0, 0.073, 0], [0.16, 0.146, 0.128], '#B8875B', ART.join);
+  mesh.box([0, 0.147, 0], [0.043, 0.009, 0.123], '#DBB77D');
   return mesh;
 }
 
 export function shopOrder(produce: boolean): SolidMesh {
+  if (!produce) {
+    const mesh = new SolidMesh();
+    mesh.loft([0, 0, 0], [[0, 0.073, 0.073], [0.012, 0.087, 0.087], [0.198, 0.087, 0.087],
+      [0.229, 0.049, 0.049], [0.245, 0.041, 0.041]], '#9DBFB5');
+    mesh.loft([0, 0, 0], [[0.086, 0.091, 0.091], [0.163, 0.091, 0.091]], '#D9D9AB');
+    mesh.loft([0, 0, 0], [[0.235, 0.049, 0.049], [0.257, 0.049, 0.049], [0.261, 0.043, 0.043]], '#508572');
+    return mesh;
+  }
   const mesh = new SolidMesh();
-  if (produce) {
-    mesh.box([0, 0.13, 0], [0.24, 0.26, 0.21], '#BE8154');
-    for (const side of [-1, 1]) {
-      mesh.box([side * 0.078, 0.29, 0], [0.024, 0.12, 0.025], '#D9AF79');
-      mesh.ball([side * 0.044, 0.265, 0.038], [0.105, 0.122, 0.092], side < 0 ? '#93A85B' : '#BE6B46');
-    }
-    mesh.box([0, 0.34, 0], [0.18, 0.025, 0.031], '#D9AF79');
-  } else {
-    mesh.cylinder([0, 0.155, 0], [0.125, 0.31, 0.125], '#9BCCC5');
-    mesh.cylinder([0, 0.17, 0], [0.132, 0.079, 0.132], '#D4DEAD');
-    mesh.cylinder([0, 0.334, 0], [0.076, 0.065, 0.076], '#76AC8E');
+  mesh.loft([0, 0, 0], [[0, 0.171, 0.13], [0.025, 0.19, 0.145], [0.167, 0.218, 0.153]], '#BD895C', 'block');
+  mesh.bevel([0, 0.168, 0], [0.204, 0.012, 0.132], '#906346', 0.004);
+  for (const side of [-1, 1]) {
+    const z = side * 0.05;
+    mesh.bevel([0, 0.225, z], [0.111, 0.014, 0.021], '#D3A670', 0.004);
+    for (const end of [-1, 1]) mesh.span([end * 0.071, 0.155, z], [end * 0.047, 0.225, z],
+      [[0, 0.014, 0.021], [1, 0.014, 0.021]], '#D3A670', 6);
   }
   return mesh;
 }

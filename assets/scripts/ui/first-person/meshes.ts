@@ -2,8 +2,9 @@ import { Color, Material, Mesh, MeshRenderer, Node, primitives, resources, Textu
 import type { Asset } from 'cc';
 import { TILE_METRES as M } from '../../domain/mission/first-person';
 import type { Tile, WalkingGrid } from '../../domain/mission/maps';
+import { ART, axisBetween, bevelBox, lip, profile } from './forms';
+import type { Point3 as XYZ, Ring, Section } from './forms';
 
-type XYZ = readonly [number, number, number];
 const cube = primitives.box({ width: 1, height: 1, length: 1 });
 const round = primitives.sphere(0.5, { segments: 10 });
 const column = primitives.cylinder(0.5, 0.5, 1, { radialSegments: 10, heightSegments: 1 });
@@ -44,18 +45,36 @@ export class SolidMesh {
   box(at: XYZ, size: XYZ, color: string, yaw = 0): void { this.add(cube, at, size, color, yaw); }
   ball(at: XYZ, size: XYZ, color: string): void { this.add(round, at, size, color, 0); }
   cylinder(at: XYZ, size: XYZ, color: string, yaw = 0): void { this.add(column, at, size, color, yaw); }
+  bevel(at: XYZ, size: XYZ, color: string, edge = ART.edge, yaw = 0): void {
+    this.add(bevelBox(size, edge), at, [1, 1, 1], color, yaw);
+  }
+  loft(at: XYZ, rings: readonly Ring[], color: string, section: Section = 'ellipse', sides = 12): void {
+    this.add(profile(rings, section, sides), at, [1, 1, 1], color, 0);
+  }
+  span(from: XYZ, to: XYZ, rings: readonly Ring[], color: string, sides = 10): void {
+    const { length, rotate } = axisBetween(from, to);
+    if (!length) return;
+    this.add(profile(rings, 'ellipse', sides), from, [1, length, 1], color, 0, rotate);
+  }
+  rim(at: XYZ, outer: number, inner: number, depth: number, color: string, sides = 12, openingOffset = 0): void {
+    this.add(lip(outer, inner, depth, sides, openingOffset), at, [1, 1, 1], color, 0);
+  }
 
-  private add(source: primitives.IGeometry, at: XYZ, size: XYZ, hex: string, yaw: number): void {
+  private add(source: primitives.IGeometry, at: XYZ, size: XYZ, hex: string, yaw: number, rotate?: (v: XYZ) => XYZ): void {
     const angle = yaw * Math.PI / 180;
     const sine = Math.sin(angle), cosine = Math.cos(angle);
     const offset = this.vertices.length / 3;
     const color = tint(hex);
     for (let i = 0; i < source.positions.length; i += 3) {
-      const px = source.positions[i] * size[0], pz = source.positions[i + 2] * size[2];
+      let px = source.positions[i] * size[0], py = source.positions[i + 1] * size[1], pz = source.positions[i + 2] * size[2];
+      if (rotate) [px, py, pz] = rotate([px, py, pz]);
       const x = at[0] + px * cosine + pz * sine, z = at[2] - px * sine + pz * cosine;
-      this.vertices.push(x, at[1] + source.positions[i + 1] * size[1], z);
+      this.vertices.push(x, at[1] + py, z);
       const n = source.normals!;
-      const nx = n[i] * cosine + n[i + 2] * sine, ny = n[i + 1], nz = -n[i] * sine + n[i + 2] * cosine;
+      let a = n[i] / size[0], b = n[i + 1] / size[1], c = n[i + 2] / size[2];
+      const length = Math.hypot(a, b, c) || 1;
+      if (rotate) [a, b, c] = rotate([a, b, c]);
+      const nx = (a * cosine + c * sine) / length, ny = b / length, nz = (-a * sine + c * cosine) / length;
       this.normals.push(nx, ny, nz);
       const light = 0.79 + Math.max(0, ny * 0.61 - nx * 0.34 + nz * 0.23) * 0.23
         - Math.max(0, -ny) * 0.17;

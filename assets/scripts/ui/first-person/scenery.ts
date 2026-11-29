@@ -1,5 +1,7 @@
 import { TILE_METRES as M } from '../../domain/mission/first-person';
 import type { Box, WalkingGrid } from '../../domain/mission/maps';
+import { ART } from './forms';
+import type { Point3 } from './forms';
 import { SolidMesh } from './meshes';
 
 export type Footing = 'wood' | 'metal' | 'grass' | 'stone';
@@ -23,199 +25,280 @@ export const venues: Record<string, Venue> = {
   music: { wall: '#C7A5A9', trim: '#473951', floor: '#AA858E', furnishing: '#674659', haze: '#AA95AF', footing: 'wood' },
 };
 
-const gold = '#D6A86A', glass = '#6B999A', paper = '#EBD5A4', wood = '#8D654B';
-const light = '#F7D5A2', dark = '#293937', soil = '#625645';
-const words: Record<string, string> = {
-  cafe: 'WILLOW CAFE', airport: 'DEPARTURES', clinic: 'CLINIC', hotel: 'CHECK IN', mall: 'GALLERIA',
-  shop: 'GENERAL STORE', restaurant: 'DINING ROOM', campus: 'CAMPUS', office: 'OFFICE',
-  meeting: 'MEETING ROOM', home: 'WELCOME', music: 'STUDIO',
-};
-const glyph: Record<string, string> = {
-  A: '25755', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755',
-  I: '72227', K: '55655', L: '44447', M: '57755', N: '57775', O: '25552', P: '65644',
-  R: '65655', S: '34617', T: '72222', U: '55557', W: '55775', ' ': '00000',
-};
+const U = ART.unit;
+const paper = '#E5D1AB', wood = '#8D654D', brass = '#BD9868', metal = '#364744';
+const glass = '#8BA8A5', soil = '#574936', lamp = '#F7DEA4';
 
-function wallSign(mesh: SolidMesh, name: string, x: number, y: number, z: number, trim: string): void {
-  const px = Math.min(0.094, 1.12 / name.length);
-  const width = (name.length * 4 + 5) * px;
-  mesh.box([x, y, z], [width, px * 8.8, 0.15], trim);
-  mesh.box([x, y - px * 3.72, z + 0.08], [width * 0.91, 0.016, 0.019], gold);
-  for (let letter = 0; letter < name.length; letter++) {
-    const codes = glyph[name[letter]] ?? glyph[' '];
-    for (let row = 0; row < 5; row++) for (let column = 0; column < 3; column++) {
-      if (Number(codes[row]) & (4 >> column)) {
-        mesh.box([x + (letter * 4 + column - (name.length * 4 - 2) * 0.5) * px, y + (2 - row) * px, z + 0.091],
-          [px * 0.94, px * 0.94, 0.027], light);
-      }
+function espressoMachine(mesh: SolidMesh, x: number, y: number, z: number): void {
+  mesh.bevel([x, y + 0.036, z], [U * 2.4, 0.072, U * 1.43], metal);
+  mesh.bevel([x, y + 0.151, z - 0.12], [U * 2.34, 0.225, U * 0.73], '#677773');
+  mesh.bevel([x, y + 0.298, z - 0.012], [U * 2.56, 0.11, U * 1.35], '#D7AB7B');
+  mesh.bevel([x, y + 0.306, z + 0.186], [U * 2.15, 0.059, 0.054], '#987B61', ART.join);
+  for (const side of [-1, 1]) {
+    const group = x + side * 0.193;
+    mesh.cylinder([group, y + 0.227, z + 0.095], [0.134, 0.073, 0.134], metal);
+    mesh.span([group, y + 0.221, z + 0.122], [group + side * 0.032, y + 0.215, z + 0.273],
+      [[0, 0.036, 0.037], [1, 0.047, 0.046]], '#6A493A', 8);
+  }
+}
+
+function casework(mesh: SolidMesh, x: number, z: number, w: number, d: number, theme: string, venue: Venue): void {
+  const height = ART.counter, plinth = U * 0.26, top = U * 0.28;
+  mesh.box([x, plinth / 2, z - 0.04], [w - 0.14, plinth, d - 0.13], metal);
+  mesh.bevel([x, (height - top + plinth) / 2, z], [w - 0.09, height - top - plinth, d - 0.06], venue.furnishing);
+  mesh.bevel([x, height - top / 2, z], [w + 0.054, top, d + 0.079], theme === 'office' ? wood : paper);
+  const bays = Math.max(1, Math.round(w / (M * 1.3)));
+  for (let i = 0; i < bays; i++) {
+    const bodyWidth = (w - U * 0.38) / bays;
+    const center = x - w / 2 + U * 0.19 + (i + 0.5) * bodyWidth;
+    mesh.bevel([center, 0.51, z + d / 2 - U * 0.045], [bodyWidth - U * 0.08, U * 1.92, U * 0.16],
+      venue.trim, ART.join);
+  }
+}
+
+function table(mesh: SolidMesh, x: number, z: number, w: number, d: number, venue: Venue): number {
+  const height = U * 2.24, top = U * 0.23, foot = U * 0.19;
+  for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    const px = x + a * (w * 0.5 - U * 0.39), pz = z + b * (d * 0.5 - U * 0.45);
+    mesh.loft([px, 0, pz], [[0, foot, foot], [height * 0.18, foot, foot],
+      [height - top + 0.012, U * 0.32, U * 0.32]], venue.trim, 'block');
+  }
+  mesh.box([x, height - top - U * 0.12, z], [w - U * 0.49, U * 0.3, d - U * 0.55], venue.trim);
+  mesh.bevel([x, height - top / 2, z], [w, top, d], wood);
+  return height;
+}
+
+function shelving(mesh: SolidMesh, x: number, z: number, w: number, d: number, theme: string, venue: Venue): void {
+  const height = U * (theme === 'shop' ? 4.25 : 3.72), depth = Math.min(d, U * 2.2);
+  mesh.bevel([x, U * 0.103, z], [w, U * 0.206, depth], venue.trim, ART.join);
+  mesh.box([x, height / 2, z - depth / 2 + ART.join], [w - U * 0.12, height, U * 0.13], venue.trim);
+  const sections = Math.max(1, Math.ceil(w / (M * 1.1)));
+  for (let section = 0; section <= sections; section++) {
+    const px = x + (section / sections - 0.5) * (w - U * 0.19);
+    mesh.bevel([px, height / 2, z], [U * 0.21, height, depth], venue.furnishing, ART.join);
+  }
+  for (let i = 0; i < 4; i++) {
+    const y = U * 0.21 + i * (height - U * 0.26) / 3;
+    mesh.bevel([x, y, z], [w, U * 0.16, depth], wood, ART.join);
+    if (i === 3) continue;
+    for (let section = 0; section < sections; section++) {
+      const middle = x + ((section + 0.5) / sections - 0.5) * w;
+      const group = Math.min(0.66, w / sections * 0.7);
+      mesh.bevel([middle - group * 0.23, y + 0.17, z - 0.048], [group * 0.4, 0.286, 0.238], i % 2 ? '#A8765B' : '#A9A781', ART.join);
+      mesh.bevel([middle + group * 0.22, y + 0.20, z - 0.07], [group * 0.31, 0.345, 0.22], i % 2 ? '#D7C39E' : '#79978B', ART.join);
     }
   }
+}
+
+function masonry(mesh: SolidMesh, x: number, z: number, w: number, d: number, rows: number, color: string, side = false): void {
+  const joints = U * 0.027;
+  const run = side ? d : w, depth = side ? w : d;
+  for (let row = 0; row < rows; row++) {
+    for (let left = -run / 2 - row % 2 * M / 2; left < run / 2; left += M) {
+      const start = Math.max(-run / 2, left), end = Math.min(run / 2, left + M);
+      if (end - start <= joints) continue;
+      const offset = (start + end) / 2, length = end - start - joints, y = (row + 0.5) * U;
+      mesh.bevel(side ? [x, y, z + offset] : [x + offset, y, z],
+        side ? [depth, U - joints, length] : [length, U - joints, depth], color, ART.join);
+    }
+  }
+  mesh.bevel([x, rows * U + 0.074, z], [w + U * 0.22, 0.148, d + U * 0.28], paper);
+}
+
+function streetFront(mesh: SolidMesh, x: number, z: number, w: number, d: number, venue: Venue, index: number): void {
+  const face = z + d / 2, height = U * 8;
+  mesh.bevel([x, height / 2, z], [w, height, d], venue.wall);
+  masonry(mesh, x, face + 0.014, w, U * 0.18, 2, '#A18770');
+  for (const side of [-1, 1]) {
+    masonry(mesh, x + side * w / 2, z - U * 0.18, U * 0.22, d - U * 0.48, 2, '#A18770', true);
+    mesh.bevel([x + side * (w / 2 - U * 0.07), height / 2, face - U * 0.31],
+      [U * 0.21, height, U * 0.24], venue.trim, ART.join);
+  }
+  mesh.bevel([x, height - U * 0.1, z], [w + U * 0.48, U * 0.37, d + U * 0.48], venue.trim);
+  const count = Math.max(1, Math.floor(w / (M * 1.06)));
+  for (let i = 0; i < count; i++) {
+    const px = x + ((i + 0.5) / count - 0.5) * w;
+    windowFrame(mesh, px, U * 3.0, face - 0.012, Math.min(w / count * 0.75, M), U * 3.2, venue.trim);
+  }
+  mesh.bevel([x, U * 6.92, face + U * 0.6], [w * 0.8, U * 0.37, U * 1.35], index % 2 ? '#5E7476' : '#8E5141');
+  for (const side of [-1, 1]) mesh.span([x + side * w * 0.31, U * 5.85, face],
+    [x + side * w * 0.31, U * 6.78, face + U * 1.08], [[0, 0.047, 0.05], [1, 0.047, 0.05]], metal, 6);
 }
 
 function furniture(mesh: SolidMesh, block: Box, theme: string, venue: Venue, index: number): void {
   const x = (block.x + (block.w - 1) / 2) * M, z = (block.y + (block.h - 1) / 2) * M;
-  const w = block.w * M - 0.17;
-  const d = block.h === 1 && block.w > 5 && (theme === 'cafe' || theme === 'airport') ? 0.88 : block.h * M - 0.17;
-  if ((theme === 'cafe' || theme === 'airport') && block.w > 5 && block.h > 1) {
-    const back = z - d * 0.34;
-    mesh.box([x, 0.52, back], [w, 1.04, 0.58], venue.furnishing);
-    mesh.box([x, 1.07, back], [w + 0.08, 0.13, 0.67], paper);
-    for (let i = 0; i < block.w; i++) {
-      const part = x - w * 0.48 + (i + 0.5) * w * 0.96 / block.w;
-      mesh.box([part, 0.52, back + 0.31], [0.65, 0.66, 0.084], venue.trim);
-      mesh.box([part, 0.71, back + 0.37], [0.25, 0.035, 0.044], gold);
-      mesh.cylinder([part, 1.22, back + 0.012], [0.17, 0.17, 0.17],
-        ['#CE9F71', '#9AA695', '#E8C293'][i % 3]);
-    }
+  const w = block.w * M - U * 0.48, d = block.h * M - U * 0.48;
+  if (theme === 'street') {
+    streetFront(mesh, x, z, w, d, venue, index);
     return;
   }
-  if (venue.open && theme === 'street') {
-    mesh.box([x, 1.37, z], [w, 2.74, d], venue.wall);
-    mesh.box([x, 2.77, z], [w + 0.18, 0.14, d + 0.14], venue.trim);
-    mesh.box([x, 0.1, z], [w + 0.12, 0.2, d + 0.12], soil);
-    for (const side of [-1, 1]) {
-      mesh.box([x + side * w * 0.5, 1.38, z], [0.045, 1.4, d * 0.68], wood);
-      mesh.box([x + side * (w * 0.5 + 0.03), 1.47, z], [0.05, 0.8, d * 0.48], glass);
-      mesh.box([x + side * (w * 0.5 + 0.14), 2.21, z], [0.4, 0.11, d * 0.8], index % 2 ? '#857591' : '#AB634B');
-    }
+  if ((theme === 'cafe' || theme === 'airport') && block.w > 5) {
+    const back = block.h > 1;
+    const counterZ = back ? z - d * 0.32 : z;
+    casework(mesh, x, counterZ, w, U * (back ? 2.1 : 2.54), theme, venue);
+    if (theme === 'cafe' && !back) espressoMachine(mesh, x - w * 0.26, ART.counter, counterZ + 0.01);
     return;
   }
   if (theme === 'shop' || theme === 'clinic' || theme === 'campus') {
-    const tall = theme === 'shop' ? 1.42 : 1.08;
-    mesh.box([x, tall * 0.5, z], [w * 0.88, tall, d * 0.77], venue.furnishing);
-    for (let shelf = 0; shelf < 3; shelf++) {
-      mesh.box([x, 0.25 + shelf * 0.4, z], [w, 0.085, d], wood);
-      for (let i = 0; i < Math.min(10, block.w * 3); i++) {
-        const b = x - w * 0.44 + (i + 0.4) * w * 0.9 / Math.min(10, block.w * 3);
-        const tint = [paper, '#8CA995', '#AB715D', '#759DA9', '#B18A53'][(i + shelf) % 5];
-        mesh.box([b, 0.405 + shelf * 0.4, z + d * 0.43], [0.11, 0.22 + (i % 3) * 0.055, 0.16], tint);
+    if (block.w < 6) shelving(mesh, x, z, w, d, theme, venue);
+    else casework(mesh, x, z, w, U * 2.6, theme, venue);
+    return;
+  }
+  if (['cafe', 'restaurant', 'home', 'office', 'meeting', 'music'].includes(theme) && block.w <= 4) {
+    const y = table(mesh, x, z, w, d, venue);
+    if (theme === 'restaurant') {
+      for (const side of [-1, 1]) {
+        mesh.rim([x + side * w * 0.23, y + 0.012, z], 0.244, 0.172, 0.017, '#E8DABC', 14);
+        mesh.cylinder([x + side * w * 0.23, y + 0.005, z], [0.223, 0.01, 0.223], '#CDBFA3');
       }
+    } else if (theme !== 'music') {
+      mesh.bevel([x - w * 0.18, y + 0.026, z], [0.30, 0.052, 0.225], '#B38F63', ART.join, 12);
+      mesh.box([x - w * 0.18, y + 0.054, z], [0.252, 0.009, 0.184], paper, 12);
     }
     return;
   }
-  const table = ['cafe', 'restaurant', 'home', 'office', 'meeting'].includes(theme) && block.w <= 4
-    && (block.h > 1 || theme === 'cafe');
-  const height = table ? 0.77 : 1.02;
-  if (!table) {
-    mesh.box([x, 0.55, z], [w - 0.05, 0.91, d - 0.09], venue.furnishing);
-    mesh.box([x, 0.13, z], [w, 0.23, d], dark);
-    for (let i = 0; i < block.w * 4; i++) {
-      const edge = x - w * 0.47 + (i + 0.5) * w * 0.94 / (block.w * 4);
-      mesh.box([edge, 0.59, z + d * 0.48], [0.024, 0.59, 0.065], venue.trim);
+  casework(mesh, x, z, w, Math.min(d, U * 3.1), theme, venue);
+  if (theme === 'market') {
+    for (const side of [-1, 1]) {
+      mesh.bevel([x + side * w * 0.24, ART.counter + 0.082, z], [w * 0.37, 0.164, U * 1.22], wood, ART.join);
+      for (let i = 0; i < 3; i++) mesh.loft([x + side * w * 0.24 + (i - 1) * 0.192, ART.counter + 0.15, z],
+        [[0, 0.134, 0.138], [0.032, 0.172, 0.163], [0.129, 0.161, 0.162], [0.168, 0.083, 0.087]],
+        side < 0 ? '#A65C48' : '#8D9957', 'ellipse', 8);
     }
-    mesh.box([x, 0.96, z], [w + 0.09, 0.047, d + 0.09], gold);
-  } else {
-    for (const a of [-1, 1]) for (const b of [-1, 1]) {
-      mesh.box([x + a * w * 0.39, 0.34, z + b * d * 0.37], [0.11, 0.68, 0.11], venue.trim);
-    }
-  }
-  mesh.box([x, height, z], [w + 0.1, 0.12, d + 0.1], table ? wood : paper);
-  if (theme === 'cafe' && block.w > 4) {
-    const bar = x - w * 0.23;
-    mesh.box([bar, 1.28, z], [0.97, 0.42, 0.48], '#D5AF81');
-    mesh.box([bar, 1.27, z + 0.25], [0.91, 0.32, 0.046], '#386360');
-    mesh.box([bar, 1.48, z], [1.04, 0.065, 0.55], '#F6DAAC');
-    for (const delta of [-0.23, 0.23]) {
-      mesh.cylinder([bar + delta, 1.12, z + 0.39], [0.13, 0.15, 0.13], '#F3DEB8');
-      mesh.box([bar + delta, 1.32, z + 0.293], [0.17, 0.035, 0.025], gold);
-    }
-  } else if (theme === 'market') {
-    for (let i = 0; i < 7; i++) {
-      const a = x - w / 3 + i * w / 11;
-      mesh.ball([a, 1.21, z + (i % 2 ? 0.17 : -0.04)], [0.2, 0.2, 0.2], i % 2 ? '#B35C4C' : '#9DA951');
-    }
-  } else {
-    mesh.box([x - w * 0.18, height + 0.074, z + 0.18], [0.4, 0.025, 0.26], '#F6DEA2', 12);
-    mesh.box([x - w * 0.18, height + 0.093, z + 0.15], [0.34, 0.015, 0.23], '#E7CA9F', -8);
-    if (theme !== 'airport') planter(mesh, x + w * 0.26, height + 0.08, z - d * 0.24, 0.65);
   }
 }
 
-export function planter(mesh: SolidMesh, x: number, floor: number, z: number, size = 1): void {
-  mesh.cylinder([x, floor + size * 0.18, z], [size * 0.44, size * 0.36, size * 0.44], '#98654F');
-  mesh.cylinder([x, floor + size * 0.34, z], [size * 0.49, size * 0.05, size * 0.49], '#C18A63');
-  for (let leaf = 0; leaf < 5; leaf++) {
-    const angle = leaf * 2.4;
-    mesh.ball([x + Math.cos(angle) * size * 0.17, floor + size * (0.53 + leaf * 0.035),
-      z + Math.sin(angle) * size * 0.17], [size * 0.35, size * 0.37, size * 0.35], ['#56865B', '#83A067', '#42694D'][leaf % 3]);
+export function planter(mesh: SolidMesh, x: number, floor: number, z: number, scale = 1): void {
+  const P = (dx: number, dy: number, dz: number): Point3 => [x + dx * scale, floor + dy * scale, z + dz * scale];
+  const D = (value: number): number => value * scale;
+  mesh.loft(P(0, 0, 0), [[0, D(0.305), D(0.305)], [D(0.029), D(0.345), D(0.345)],
+    [D(0.318), D(0.462), D(0.462)]], '#A27258');
+  mesh.rim(P(0, 0.337, 0), D(0.487), D(0.411), D(0.059), '#BC8A66');
+  mesh.cylinder(P(0, 0.319, 0), [D(0.419), D(0.015), D(0.419)], soil);
+  mesh.span(P(0, 0.31, 0), P(0.031, 0.96, -0.032), [[0, D(0.055), D(0.055)], [1, D(0.022), D(0.024)]], '#626F4A', 8);
+  const greens = ['#527858', '#71915D', '#45684D'];
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4, dx = Math.cos(a), dz = Math.sin(a);
+    const y = 0.430 + i * 0.066;
+    const base = P(dx * 0.145, y + 0.116, dz * 0.145);
+    mesh.span(P(0.012, y, -0.012), base, [[0, D(0.026), D(0.025)], [1, D(0.011), D(0.011)]], '#61714B', 6);
+    mesh.span(base, P(dx * (0.382 - i * 0.02), y + 0.205, dz * (0.382 - i * 0.02)),
+      [[0, D(0.025), D(0.019)], [0.39, D(0.152 - i * 0.005), D(0.050)],
+        [0.73, D(0.106 - i * 0.004), D(0.037)], [1, D(0.008), D(0.008)]], greens[i % greens.length], 8);
+  }
+}
+
+function courtyardTree(mesh: SolidMesh, x: number, z: number): void {
+  const point = (u: number, v: number, w: number): Point3 => [x + u, v, z + w];
+  const bark = '#776452';
+  mesh.span(point(0, 0, 0), point(0.09, 2.5, -0.055), [[0, 0.275, 0.267], [0.18, 0.208, 0.197],
+    [0.57, 0.145, 0.135], [1, 0.065, 0.068]], bark, 9);
+  const greens = ['#4C7059', '#6D8963', '#829966'];
+  for (let limb = 0; limb < 5; limb++) {
+    const angle = limb * 2.4, a = Math.cos(angle), b = Math.sin(angle);
+    const reach = 0.74 - limb * 0.083, y = 1.22 + limb * 0.23;
+    const fork = point(a * reach * 0.48, y + 0.46, b * reach * 0.48);
+    const end = point(a * reach, y + 0.76, b * reach);
+    mesh.span(point(0.028, y, -0.01), fork, [[0, 0.104, 0.10], [1, 0.061, 0.058]], bark, 8);
+    mesh.span(fork, end, [[0, 0.064, 0.061], [1, 0.022, 0.024]], bark, 8);
+    for (let spray = -1; spray <= 1; spray++) {
+      const tip = point(a * (reach + 0.32) - b * spray * 0.35, y + 0.99 + spray * 0.095,
+        b * (reach + 0.32) + a * spray * 0.35);
+      mesh.span(spray ? fork : end, tip, [[0, 0.16, 0.089], [0.39, 0.58, 0.25],
+        [0.72, 0.45, 0.19], [1, 0.055, 0.044]], greens[(limb + spray + 1) % 3], 8);
+    }
+  }
+}
+
+function windowFrame(mesh: SolidMesh, x: number, y: number, z: number, width: number, height: number, color: string): void {
+  const frame = U * 0.15;
+  mesh.bevel([x, y, z + 0.028], [width, height, U * 0.38], color, ART.join);
+  mesh.box([x, y, z + U * 0.304], [width - frame * 2, height - frame * 2, U * 0.11], glass);
+  mesh.box([x, y, z + U * 0.40], [frame, height - frame, U * 0.16], color);
+  mesh.bevel([x, y - height / 2, z + U * 0.22], [width + U * 0.13, frame, U * 0.54], paper, ART.join);
+}
+
+function floorSlabs(mesh: SolidMesh, grid: WalkingGrid, venue: Venue): void {
+  const woodFloor = venue.footing === 'wood';
+  const width = (woodFloor ? 3 : 1) * M, band = M / (woodFloor ? 3 : 1);
+  const border = -M / 2, end = (grid.cols - 0.5) * M;
+  for (let row = 0; row < (woodFloor ? 3 : 1) * grid.rows; row++) {
+    const shift = woodFloor ? row % 3 * M : 0;
+    for (let left = border - shift; left < end - 0.001; left += width) {
+      const begin = Math.max(border, left), finish = Math.min(end, left + width);
+      const x = (begin + finish) / 2, z = border + (row + 0.5) * band;
+      const color = venue.open && (x < M * 1.5 || x > (grid.cols - 2.5) * M) ? '#7C8E69' : venue.floor;
+      mesh.box([x, -0.031, z], [finish - begin - 0.009, 0.062, band - 0.009], color);
+    }
+  }
+}
+
+function indoor(mesh: SolidMesh, grid: WalkingGrid, venue: Venue, x: number, z: number, w: number, d: number): void {
+  const height = ART.ceiling, wall = ART.wall;
+  const north = U, south = (grid.rows - 1.28) * M, west = U, east = (grid.cols - 1.28) * M;
+  for (const side of [west, east]) {
+    mesh.box([side, height / 2, z], [wall, height, d], venue.wall);
+    mesh.box([side, U * 0.28, z], [wall + U * 0.16, U * 0.56, d], venue.trim);
+    for (let bay = 1; bay < grid.rows; bay += 3) {
+      mesh.bevel([side, height / 2, bay * M], [U * 0.84, height, U * 0.85], venue.trim);
+    }
+  }
+  mesh.box([x, height / 2, south], [w, height, wall], venue.wall);
+  mesh.box([x, U * 2.15, north], [w, U * 4.3, wall], venue.wall);
+  mesh.box([x, height - U * 1.5, north], [w, U * 3, wall], venue.wall);
+  mesh.box([x, U * 4.3, north + U * 0.16], [w, U * 0.37, U * 0.69], venue.trim);
+  const bays = Math.floor(grid.cols / 2);
+  for (let bay = 0; bay < bays; bay++) {
+    const bx = x + (bay - (bays - 1) / 2) * M * 1.76;
+    windowFrame(mesh, bx, U * 6.08, north - 0.135, M * 1.64, U * 3.55, venue.trim);
+    if (bay) mesh.box([bx - M * 0.88, U * 6.08, north - 0.006], [M * 0.135, U * 3.55, wall], venue.trim);
+  }
+  const bayBoundary = (bays - 1) * M * 0.88 + M * 0.82;
+  for (const side of [-1, 1]) {
+    const end = w / 2 - bayBoundary;
+    mesh.box([x + side * (bayBoundary + end / 2), U * 6.08, north], [end + 0.012, U * 3.55, wall], venue.wall);
+  }
+  mesh.box([x, height + 0.022, z], [w, wall, d], '#D3C8AA');
+  for (let bay = 1; bay < grid.rows; bay += 3) {
+    mesh.bevel([x, height - U * 0.23, bay * M], [w, U * 0.47, U * 0.46], venue.trim);
   }
 }
 
 export function buildScenery(grid: WalkingGrid, theme: string, venue: Venue): SolidMesh {
   const mesh = new SolidMesh({ x: grid.cols, y: grid.rows });
-  const w = grid.cols * M, l = grid.rows * M, midX = (w - M) * 0.5, midZ = (l - M) * 0.5;
-  const north = M * 0.27, south = l - M * 1.22, west = M * 0.27, east = w - M * 1.22;
-  const ceiling = 3.82;
-  mesh.box([midX, -0.16, midZ], [w + 1, 0.29, l + 1], venue.trim);
-  for (let z = 0; z < grid.rows; z++) {
-    for (let x = 0; x < grid.cols; x++) {
-      const woodFloor = venue.footing === 'wood';
-      const floor = venue.open && (x < 2 || x > grid.cols - 3) ? '#788F65' : venue.floor;
-      if (woodFloor) {
-        for (let plank = 0; plank < 3; plank++) {
-          const band = z * M + (plank - 1) * M / 3;
-          mesh.box([x * M, -0.034 + (plank % 2) * .002, band], [M - 0.013, 0.066, M / 3 - 0.018],
-            (z + x * 3 + plank) % 6 ? floor : '#B5845E');
-        }
-      } else {
-        mesh.box([x * M, -0.033, z * M], [M - 0.018, 0.068, M - 0.018], floor);
-      }
-    }
-  }
-  mesh.box([midX, 0.075, north], [w, 0.15, 0.2], venue.trim);
+  const w = grid.cols * M, d = grid.rows * M, midX = (w - M) / 2, midZ = (d - M) / 2;
+  mesh.box([midX, -0.157, midZ], [w + U * 2, 0.195, d + U * 2], venue.trim);
+  floorSlabs(mesh, grid, venue);
   if (venue.open) {
-    mesh.box([midX, 0.67, north], [w, 1.34, 0.28], venue.trim);
-    for (let n = 0; n < 10; n++) {
-      const x = n * 1.82 - 1;
-      const h = 1.4 + (n * 7 % 5) * 0.77;
-      mesh.box([x, h / 2, -6 - (n % 3)], [1.58, h, 1.1], n % 2 === 0 ? '#809993' : '#8EA7A8');
-      mesh.box([x, h + 0.09, -6 - (n % 3)], [1.67, 0.15, 1.25], '#A6B1A2');
+    mesh.box([midX, -0.10, -5.65], [w + U * 2, 0.20, 9.98], '#819375');
+    masonry(mesh, midX, U * 0.8, w, ART.wall * 1.5, 3, '#778576');
+    for (let n = 0; n < 8; n++) {
+      const x = n * M * 1.83 - M, z = -5 - (n % 3), h = U * (5 + (n * 7 % 5) * 3);
+      mesh.bevel([x, h / 2, z], [M * 1.45, h, M], n % 2 ? '#91A6A3' : '#809791');
+      mesh.box([x, h - U * 0.17, z], [M * 1.52, U * 0.37, M * 1.08], '#A2ACA0');
     }
-    for (const x of [west + 0.08, east - 0.08]) for (let z = 1; z < grid.rows - 1; z += 3) {
-      planter(mesh, x, 0, z * M, 0.85);
+    for (const x of [U, (grid.cols - 1.23) * M]) {
+      for (let z = 1; z < grid.rows - 1; z += 4) planter(mesh, x, 0, z * M, 1.35);
     }
+    for (const x of [M * 1.7, midX, w - M * 2.1]) courtyardTree(mesh, x, -1.23);
   } else {
-    for (const x of [west, east]) {
-      mesh.box([x, ceiling * 0.5, midZ], [0.2, ceiling, l], venue.wall);
-      mesh.box([x, 0.085, midZ], [0.24, 0.17, l], venue.trim);
-      mesh.box([x, 1.01, midZ], [0.24, 0.12, l], venue.trim);
-      for (let r = 1; r < grid.rows; r += 3) {
-        mesh.box([x, 1.97, r * M], [0.31, 3.9, 0.15], venue.trim);
-      }
-    }
-    mesh.box([midX, ceiling / 2, south], [w, ceiling, 0.22], venue.wall);
-    mesh.box([midX, 1.0, north], [w, 2.0, 0.22], venue.wall);
-    mesh.box([midX, 1.09, north + 0.11], [w, 0.13, 0.15], venue.trim);
-    mesh.box([midX, 3.34, north], [w, 0.98, 0.21], venue.wall);
-    if (words[theme]) wallSign(mesh, words[theme], midX, 3.34, north + 0.14, venue.trim);
-    for (let i = 1; i < grid.cols - 1; i++) {
-      const x = i * M;
-      mesh.box([x, 2.39, north + 0.09], [0.105, 1.16, 0.23], venue.trim);
-      mesh.box([x + 0.41, 2.38, north - 0.12], [1.15, 0.96, 0.095], i % 3 ? '#86AFAC' : '#7E9CAD');
-      mesh.box([x + 0.41, 2.68, north - 0.063], [1.12, 0.28, 0.026], '#A3C2BA');
-      mesh.box([x + 0.41, 2.15, north + 0.015], [1.15, 0.05, 0.09], '#ACC7B8');
-    }
-    for (const x of [west, east]) for (let z = 3; z < grid.rows - 2; z += 3) {
-      const inset = x === west ? 1 : -1;
-      mesh.box([x + inset * 0.125, 1.96, z * M], [0.11, 0.78, 0.79], venue.trim);
-      mesh.box([x + inset * 0.19, 1.96, z * M], [0.026, 0.68, 0.67], gold);
-      mesh.box([x + inset * 0.211, 2.014, z * M], [0.032, 0.52, 0.52], z % 2 ? '#75908A' : '#AA7A62');
-      mesh.box([x + inset * 0.229, 1.85, z * M], [0.017, 0.078, 0.45], paper);
-    }
-    mesh.box([midX, ceiling + 0.02, midZ], [w, 0.14, l], '#D9C8A2');
-    for (let r = 1; r < grid.rows; r += 2) {
-      mesh.box([midX, ceiling - 0.11, r * M], [w, 0.15, 0.11], venue.trim);
-    }
+    indoor(mesh, grid, venue, midX, midZ, w, d);
+    planter(mesh, (grid.cols - 1.49) * M, 0, 4.6 * M, 1.03);
   }
-  for (const x of [2.7, grid.cols - 3.7]) for (const z of [2.8, grid.rows - 4.1]) {
+  const lights = venue.open ? [0.28, grid.cols - 1.27] : [2.7, grid.cols - 3.7];
+  for (const x of lights) for (const z of [2.8, grid.rows - 4.1]) {
     const wx = x * M, wz = z * M;
-    if (venue.open) mesh.cylinder([wx, 1.58, wz], [0.075, 3.1, 0.075], venue.trim);
-    else mesh.cylinder([wx, 3.49, wz], [0.035, 0.52, 0.035], '#584930');
-    mesh.cylinder([wx, 3.1, wz], [0.72, 0.23, 0.72], venue.trim);
-    mesh.cylinder([wx, 2.97, wz], [0.62, 0.045, 0.62], light);
-    mesh.cylinder([wx, 2.93, wz], [0.18, 0.05, 0.18], '#FFF2C6');
+    if (venue.open) {
+      mesh.loft([wx, 0, wz], [[0, U * 0.4, U * 0.4], [U * 0.55, U * 0.36, U * 0.36],
+        [U * 0.58, U * 0.19, U * 0.19], [U * 9.4, U * 0.14, U * 0.14]], venue.trim);
+    } else {
+      mesh.cylinder([wx, ART.ceiling - U * 0.72, wz], [0.048, U * 1.58, 0.048], brass);
+    }
+    mesh.loft([wx, U * 8.83, wz], [[0, U * 1.87, U * 1.87], [U * 0.13, U * 1.87, U * 1.87],
+      [U * 0.70, U * 1.08, U * 1.08], [U * 0.87, U * 0.67, U * 0.67]], venue.trim);
+    mesh.rim([wx, U * 8.8, wz], U * 1.89, U * 1.65, U * 0.13, brass);
+    mesh.cylinder([wx, U * 8.84, wz], [U * 1.67, U * 0.1, U * 1.67], lamp);
   }
   grid.blocks.forEach((box, index) => furniture(mesh, box, theme, venue, index));
-  planter(mesh, (grid.cols - 1.5) * M, 0, 4.6 * M, 1.03);
   return mesh;
 }

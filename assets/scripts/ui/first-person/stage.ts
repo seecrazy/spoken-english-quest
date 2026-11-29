@@ -4,6 +4,8 @@ import { angleDelta, BASE_FOV, bearing, FirstPersonTravel, routeLength, TILE_MET
 import type { LookSensitivity } from '../../domain/mission/first-person';
 import type { Tile, WalkingGrid } from '../../domain/mission/maps';
 import { button, card, color, frame, text } from '../draw';
+import { doorway, interactionFixture, pickupTray } from './fixtures';
+import { ART } from './forms';
 import { RoomMaterials, SolidMesh } from './meshes';
 import { buildActor, buildHand, cupModel, shopOrder } from './people';
 import { buildScenery, venues } from './scenery';
@@ -36,7 +38,7 @@ interface Place<T extends string> {
   door?: Node;
 }
 
-const amber = '#F3C785', mint = '#AFE5B1';
+const mint = '#AFE5B1';
 const empty = { forward: 0, side: 0, sprint: false };
 
 export class FirstPersonStage<T extends string> {
@@ -74,6 +76,7 @@ export class FirstPersonStage<T extends string> {
   private readonly previousClear: Camera['clearFlags'];
   private readonly previousFog: boolean;
   private readonly oldFog: { color: Color; start: number; end: number; type: number };
+  private readonly oldAmbient: { sky: Color; ground: Color; lux: number };
   private readonly keys = new Set<KeyCode>();
   private readonly touches = new Map<number, { moving: boolean; x: number; y: number; distance: number; aim?: T }>();
   private stick: Tile = { x: 0, y: 0 };
@@ -120,6 +123,11 @@ export class FirstPersonStage<T extends string> {
     fog.fogStart = this.venue.open ? 6 : 9;
     fog.fogEnd = this.venue.open ? 22 : 24;
     fog.enabled = true;
+    const fill = this.scene.globals.ambient;
+    this.oldAmbient = { sky: new Color(fill.skyLightingColor), ground: new Color(fill.groundLightingColor), lux: fill.skyIllum };
+    fill.skyLightingColor = color('#B3BDCA');
+    fill.groundLightingColor = color('#61594F');
+    fill.skyIllum = 21000;
 
     const rig = this.node(this.world, 'Player camera');
     this.camera = rig.addComponent(Camera);
@@ -147,12 +155,9 @@ export class FirstPersonStage<T extends string> {
     this.lamp.range = 6.5;
     this.lamp.luminousFlux = 590;
     this.places = options.spots.map((spot) => this.makePlace(spot));
-    this.hands = buildHand(this.materials, rig);
+    this.hands = buildHand(this.materials, rig, theme);
 
-    const tray = new SolidMesh();
-    tray.box([0, -0.014, 0], [0.47, 0.055, 0.35], '#8C6347');
-    tray.box([0, 0.015, 0], [0.4, 0.02, 0.29], '#D3AF79');
-    this.order = this.materials.model(this.world, 'Pickup tray', tray);
+    this.order = this.materials.model(this.world, 'Pickup tray', pickupTray());
     this.hot = this.materials.model(this.order, 'Hot drink', cupModel());
     this.cold = this.materials.model(this.order, 'Iced drink', cupModel(true));
     if (options.guideList && (theme === 'cafe' || theme === 'airport')) {
@@ -165,6 +170,7 @@ export class FirstPersonStage<T extends string> {
     if (theme === 'shop' || theme === 'market') {
       this.goods = this.materials.model(this.order, 'Paid shopping order', shopOrder(theme === 'market'));
     }
+    for (const item of [this.hot, this.cold, this.goods]) item?.setPosition(0, 0.011, 0);
     this.steam = this.particles(this.order, 'Steam', '#E4DFC0', 0.05, 3);
     this.order.active = false;
     this.dust = this.particles(this.world, 'Air mote', '#F1D2A0', 0.014, 9);
@@ -250,26 +256,15 @@ export class FirstPersonStage<T extends string> {
     let actor: Place<T>['actor'], door: Node | undefined;
     if (spot.actor) {
       actor = buildActor(this.materials, model, spot.actor);
-      if (spot.counterOffset) actor.node.setPosition(0, 0.025, -spot.counterOffset);
+      if (spot.counterOffset) actor.node.setPosition(0, 0, -spot.counterOffset);
     } else if (spot.door) {
-      const frame = new SolidMesh();
-      frame.box([0, 2.17, 0.015], [1.13, 0.14, 0.13], '#D8BA88');
-      for (const x of [-0.51, .51]) frame.box([x, 1.067, 0.02], [0.11, 2.13, 0.14], this.venue.trim);
-      this.materials.model(model, 'Door casing', frame);
-      const panel = new SolidMesh();
-      panel.box([0.45, 1.03, 0], [0.91, 2.08, 0.09], this.venue.furnishing);
-      panel.box([0.45, 1.5, .053], [0.71, 0.78, 0.025], '#87AAA8');
-      panel.box([0.45, 1.47, .075], [0.71, 0.035, 0.02], '#C0C9A8');
-      panel.box([0.78, 1.0, 0.09], [0.16, 0.042, 0.066], amber);
-      door = this.materials.model(model, 'Door leaf', panel);
-      door.setPosition(-0.45, 0, 0);
+      const fixture = doorway(this.venue.trim, this.venue.furnishing);
+      this.materials.model(model, 'Door casing', fixture.frame);
+      door = this.materials.model(model, 'Door leaf', fixture.door);
+      door.setPosition(fixture.hingeX, 0, 0);
     } else {
-      const prop = new SolidMesh();
-      prop.box([0, 0.07, 0], [0.56, 0.14, 0.47], this.venue.trim);
-      prop.box([0, 0.48, 0], [0.12, 0.91, 0.13], this.venue.furnishing);
-      prop.box([0, 0.96, 0], [0.61, 0.105, 0.46], '#D4AD75');
-      prop.box([0, 1.029, 0.018], [0.44, 0.024, 0.34], '#F4DDA5', 11);
-      for (let i = 0; i < 3; i++) prop.box([0, 1.043, -0.056 + i * 0.059], [0.28 - i * 0.025, 0.006, 0.018], '#857D5E', 11);
+      const builtIn = this.options.grid.blocks.some(({ x, y, h, w }) => spot.x >= x && spot.x < x + w && spot.y >= y && spot.y < y + h);
+      const prop = interactionFixture(spot.id, this.options.theme, builtIn, this.venue.trim, this.venue.furnishing);
       this.materials.model(model, 'Interaction display', prop);
     }
     return { spot, model, marker, actor, door };
@@ -303,7 +298,7 @@ export class FirstPersonStage<T extends string> {
 
   setOrder(at: T | undefined, phase: 'brewing' | 'ready' | 'carried' | 'collected' | 'delivered' | undefined, iced = false, receiver?: T): void {
     const point = this.places.find(({ spot }) => spot.id === at)?.spot;
-    if (point) this.order.setPosition(point.x * M, 1.03, point.y * M - 0.21);
+    if (point) this.order.setPosition(point.x * M, ART.counter + 0.035, point.y * M - 0.075);
     this.order.active = Boolean(point && (phase === 'ready' || phase === 'brewing'));
     this.hot.active = !this.goods && phase === 'ready' && !iced;
     this.cold.active = !this.goods && phase === 'ready' && iced;
@@ -317,8 +312,7 @@ export class FirstPersonStage<T extends string> {
       item.active = phase === 'delivered' && Boolean(recipient) && Number(iced) === index;
       if (item.active && recipient) {
         item.setParent(recipient.node);
-        item.setPosition(-0.3, 0.674, 0.114);
-        item.setScale(0.76, 0.76, 0.76);
+        item.setPosition(recipient.grip.position);
       }
     });
   }
@@ -586,6 +580,10 @@ export class FirstPersonStage<T extends string> {
     fog.fogStart = this.oldFog.start;
     fog.fogEnd = this.oldFog.end;
     fog.type = this.oldFog.type;
+    const fill = this.scene.globals.ambient;
+    fill.skyLightingColor = this.oldAmbient.sky;
+    fill.groundLightingColor = this.oldAmbient.ground;
+    fill.skyIllum = this.oldAmbient.lux;
     this.world.removeFromParent();
     this.world.destroy();
     this.materials.dispose();

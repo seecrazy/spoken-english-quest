@@ -88,6 +88,28 @@ test('the built Cocos game loads and plays all 400 stages with every NPC voice r
   } finally { await page.close(); }
 });
 
+test('the 3D environment mesh fits a 16-bit vertex budget in every floor plan', { timeout: 25000 }, async () => {
+  const page = await browser.newPage();
+  try {
+    await open(page);
+    const result = await page.evaluate(async (prefix) => {
+      const [{ buildScenery, venues }, { MAPS }, field, otherField] = await Promise.all(
+        ['scenery', 'maps', 'field', 'field2'].map((module) => window.System.import(prefix + module + '.ts')));
+      const fieldPlan = field.fieldPlan ?? otherField.fieldPlan;
+      const plans = Object.keys(venues).flatMap((theme) => ['A', 'B', 'C'].map((variant) => [theme, fieldPlan(theme, 'scene_' + variant)]));
+      for (const [id, plan] of Object.entries(MAPS)) plans.push([id === 'store' ? 'shop' : id, plan]);
+      return plans.map(([theme, plan]) => {
+        const mesh = buildScenery(plan, theme, venues[theme]).build();
+        const count = mesh.struct.vertexBundles[0].view.count;
+        mesh.destroy();
+        return { theme, count };
+      });
+    }, modules);
+    assert.ok(result.length >= 49);
+    for (const { theme, count } of result) assert.ok(count > 1000 && count < 65536, `${theme}: ${count} vertices`);
+  } finally { await page.close(); }
+});
+
 async function target(page, label, byName = false) {
   const handle = await page.waitForFunction(({ label, byName }) => {
     const cc = window.questTest;
@@ -315,6 +337,21 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     await tap(page, 'Guide', true);
     const [focusX, focusY] = await target(page, 'Focus reticle', true);
     await target(page, 'Tap to speak');
+    const art = await page.evaluate(() => {
+      const { director, MeshRenderer } = window.questTest;
+      const scene = director.getScene();
+      const cafe = scene.getChildByName('3D room · cafe');
+      const dimensions = ['Lily', 'Avery'].map((name) => {
+        const actor = cafe.children.flatMap(({ children }) => children).find((node) => node.name === name);
+        const body = actor.getChildByName('Tailored uniform').getComponent(MeshRenderer).mesh;
+        const head = actor.getChildByName('Face and hair');
+        return { grounded: actor.position.y + body.minPosition.y, top: head.position.y + head.getComponent(MeshRenderer).mesh.maxPosition.y };
+      });
+      const ambient = director.root.pipeline.pipelineSceneData.ambient;
+      return { dimensions, fill: ambient.skyColor.x, reflected: ambient.groundAlbedo.x };
+    });
+    assert.ok(art.fill > 0.6 && art.reflected > 0.3);
+    assert.ok(art.dimensions.every(({ grounded, top }) => Math.abs(grounded) < 0.001 && Math.abs(top - 1.65) < 0.003));
     assert.equal(await page.evaluate(() => {
       const { director, Label } = window.questTest;
       return director.getScene().getComponentsInChildren(Label)

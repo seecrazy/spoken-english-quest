@@ -5,8 +5,42 @@ import { angleDelta, BASE_FOV, bearing, EYE_HEIGHT, FirstPersonTravel, routeLeng
 import { fieldPlan } from '../assets/scripts/domain/mission/field.ts';
 import { distance, MAPS, sameTile, walkable } from '../assets/scripts/domain/mission/maps.ts';
 import { Progress } from '../assets/scripts/domain/progress.ts';
+import { ART, axisBetween, bevelBox, lip, profile } from '../assets/scripts/ui/first-person/forms.ts';
 
 const idle = { forward: 0, side: 0, sprint: false };
+
+test('the shared scale keeps four art modules per tile and a 3.75-head character', () => {
+  const { unit, person } = ART;
+  assert.equal(unit * 4, TILE_METRES);
+  assert.equal(person.height / person.head, 3.75);
+  const thirds = [person.noseBase - person.chin, person.brow - person.noseBase, person.hairline - person.brow];
+  assert.ok(thirds.every((section) => Math.abs(section - 0.118) < 1e-8));
+  assert.ok(person.ankle < person.knee && person.knee < person.hip && person.hip < person.shoulder);
+});
+
+test('bevels, hollow rims and branch profiles have physical bounds and outward triangle winding', () => {
+  const bevel = bevelBox([1, 2, 0.25], ART.edge);
+  const rim = lip(0.24, 0.18, 0.035, 12);
+  const branch = profile([[0, 0.10, 0.10], [0.3, 0.08, 0.055], [1, 0.02, 0.021, 0.015]], 'ellipse', 10);
+  const [from, to] = [[2, 0, 1], [3, 2, -1]];
+  const { length, rotate } = axisBetween(from, to);
+  assert.deepEqual(rotate([0, length, 0]), [1, 2, -2]);
+  assert.ok(bevel.positions.some((value, i) => i % 3 === 1 && value === 1));
+  const radii = rim.positions.filter((_, i) => i % 3 === 0).map((x, i) => Math.hypot(x, rim.positions[i * 3 + 2]));
+  assert.ok(Math.abs(Math.min(...radii) - 0.09) < 1e-8);
+  assert.ok(Math.abs(Math.max(...radii) - 0.12) < 1e-8);
+
+  for (const mesh of [bevel, rim, branch]) {
+    for (let i = 0; i < mesh.indices.length; i += 3) {
+      const indices = mesh.indices.slice(i, i + 3).map((index) => index * 3);
+      const [a, b, c] = indices.map((index) => mesh.positions.slice(index, index + 3));
+      const [x, y, z] = b.map((value, axis) => value - a[axis]);
+      const [u, v, w] = c.map((value, axis) => value - a[axis]);
+      const [nx, ny, nz] = mesh.normals.slice(indices[0], indices[0] + 3);
+      assert.ok((y * w - z * v) * nx + (z * u - x * w) * ny + (x * v - y * u) * nz > 0);
+    }
+  }
+});
 
 test('first-person guidance can interact with every point across the venue layouts and all seven missions', () => {
   const catalog = JSON.parse(readFileSync(new URL('../assets/catalog/catalog.json', import.meta.url), 'utf8'));
