@@ -1,5 +1,5 @@
 import { Node, UITransform, Vec3 } from 'cc';
-import type { EventTouch, Label } from 'cc';
+import type { Camera, EventTouch, Label } from 'cc';
 import { COFFEE, describe, exactOrder } from '../../domain/mission/coffee';
 import type { CoffeeId, Hotspot, Target, Tile } from '../../domain/mission/maps';
 import { PLANS } from '../../domain/mission/meeting';
@@ -12,6 +12,8 @@ import type { Voice } from '../../voice/voice';
 import { heardReply } from '../../voice/voice';
 import { button, card, frame, text } from '../draw';
 import { CELL, MissionMap } from './map-view';
+import { FirstPersonStage } from '../first-person/stage';
+import { refreshMissionStage } from '../first-person/mission';
 
 const paper = '#F4E9CD';
 const bright = '#FFE093';
@@ -20,6 +22,7 @@ const muted = '#C5D4C7';
 type Recording = 'starting' | 'listening' | 'transcribing';
 interface Options {
   voice: Voice;
+  camera?: Camera;
   settings: Settings;
   store: MissionStore;
   leave(): void;
@@ -34,7 +37,8 @@ interface Options {
 
 export class MissionGame {
   readonly root: Node;
-  private readonly world: MissionMap;
+  private readonly world?: MissionMap;
+  private readonly firstPerson?: FirstPersonStage<Target>;
   private readonly session: MissionSession;
   private readonly options: Options;
   private hud?: Node;
@@ -73,9 +77,28 @@ export class MissionGame {
       const goal = card(root, 39, 165, 672, 37, '#2D4638', 10, '#47644D');
       text(goal, session.goal, 13, 0, 645, 37, 23, '#F4D6A3', true);
     } else text(root, session.goal, 39, 161, 668, 39, 26, bright, true);
-    this.world = new MissionMap(root, session, (spot) => this.go(spot, spot), options.reducedMotion);
-    this.world.root.on(Node.EventType.TOUCH_END, this.walkTap, this);
-    this.note = session.reply.note || (this.cafe ? 'Tap the counter to talk to Lily.' : 'Tap the ground to walk. Tap people or objects to interact.');
+    if (options.camera) {
+      this.firstPerson = new FirstPersonStage(root, {
+        uiCamera: options.camera, grid: session.map, start: session.position, top: 215, height: 728,
+        theme: session.id === 'store' ? 'shop' : session.id,
+        spots: session.map.spots.map((spot) => ({
+          ...spot, counterOffset: spot.id === 'counter' ? 0.81 : undefined, door: spot.id === 'destination',
+        })),
+        reduced: options.reducedMotion, sensitivity: options.settings.lookSensitivity ?? 'normal',
+        sound: options.settings.sound, guideList: true,
+        canWalk: () => this.live && !this.completed && !this.recording,
+        moved: (tile) => this.moveFirstPerson(tile),
+        interact: (spot) => {
+          if (this.session.target === spot.id && this.actionLabel()) this.commit(spot.id);
+          else { this.destination = spot; this.arrive(); }
+        },
+      });
+    } else {
+      this.world = new MissionMap(root, session, (spot) => this.go(spot, spot), options.reducedMotion);
+      this.world.root.on(Node.EventType.TOUCH_END, this.walkTap, this);
+    }
+    this.note = session.reply.note || (this.firstPerson ? 'Aim at nearby objects, or follow the Guide.'
+      : this.cafe ? 'Tap the counter to talk to Lily.' : 'Tap the ground to walk. Tap people or objects to interact.');
     this.render();
   }
 
@@ -83,10 +106,11 @@ export class MissionGame {
     if (!this.live) return;
     const elapsed = Math.min(dt, 0.06);
     this.clock += elapsed;
-    this.world.speakAt(this.session.target, this.options.talking(), this.recording === 'listening');
+    this.firstPerson?.update(dt, this.options.talking() ? this.session.target : undefined, this.recording === 'listening');
+    this.world?.speakAt(this.session.target, this.options.talking(), this.recording === 'listening');
     const motion = !this.options.reducedMotion;
     if (this.completed) {
-      if (this.cafe) this.world.drawPlayer(this.session.position, this.clock, false, 0, elapsed);
+      if (this.cafe) this.world?.drawPlayer(this.session.position, this.clock, false, 0, elapsed);
       return;
     }
     if (this.mic && !this.recording) {
@@ -105,10 +129,14 @@ export class MissionGame {
       if (session.target === 'pickup' && !this.recording) this.speak();
       if (this.cafe && !this.recording) this.options.effect('tap');
       this.save();
-      if (this.recording) this.world.refresh(session);
+      if (this.recording) {
+        this.world?.refresh(session);
+        if (this.firstPerson) refreshMissionStage(this.firstPerson, session, this.rejected);
+      }
       else this.render();
     }
 
+    if (!this.world) return;
     const next = this.route[0];
     const from = session.position;
     if (!next) {
@@ -135,7 +163,8 @@ export class MissionGame {
     this.route = [];
     this.destination = undefined;
     this.travel = 0;
-    this.world.cursor();
+    this.world?.cursor();
+    this.firstPerson?.suspend();
     this.save();
     if (this.live) this.render();
   }
@@ -148,6 +177,7 @@ export class MissionGame {
 
   dispose(): void {
     this.live = false;
+    this.firstPerson?.dispose();
     this.cancelSpeech(false);
     this.options.silence();
     this.save();
@@ -155,7 +185,7 @@ export class MissionGame {
 
   private walkTap(event: EventTouch): void {
     const point = event.getUILocation();
-    const box = this.world.root.getComponent(UITransform)!;
+    const box = this.world!.root.getComponent(UITransform)!;
     const local = box.convertToNodeSpaceAR(new Vec3(point.x, point.y, 0));
     this.go({ x: Math.floor((local.x + box.width / 2) / CELL), y: Math.floor((box.height / 2 - local.y) / CELL) });
   }
@@ -186,7 +216,7 @@ export class MissionGame {
     this.route = stride ? [stride, ...path] : path;
     if (!stride) this.travel = 0;
     this.destination = spot;
-    this.world.cursor(this.route[this.route.length - 1], this.route);
+    this.world?.cursor(this.route[this.route.length - 1], this.route);
     if (!this.route.length) this.arrive();
     else {
       this.note = spot ? `Walking to ${spot.label}…` : 'Walk up to an object or person to interact.';
@@ -194,10 +224,23 @@ export class MissionGame {
     }
   }
 
+  private moveFirstPerson(tile: Tile): void {
+    this.session.move(tile);
+    if (this.session.target) {
+      this.session.clearInteraction();
+      this.options.silence();
+      this.spokenLine = undefined;
+      this.heard = '';
+      this.voiceError = this.exampleOpen = this.showingNotes = false;
+      this.note = 'Choose a place to interact.';
+      this.render();
+    }
+  }
+
   private arrive(): void {
     const spot = this.destination;
     this.destination = undefined;
-    this.world.cursor();
+    this.world?.cursor();
     if (spot && this.session.interact(spot.id)) {
       this.note = this.session.reply.note;
       this.speak();
@@ -210,9 +253,10 @@ export class MissionGame {
     if (this.recording || !this.session.interact(target, true)) return;
     this.note = this.session.reply.note;
     this.speak();
+    this.firstPerson?.feedback(target);
     if (this.cafe) {
       this.rejected = target === 'friend' && !this.session.stars;
-      if (this.rejected) this.world.rejectDelivery();
+      if (this.rejected) this.world?.rejectDelivery();
       if (!this.session.stars) this.options.effect(this.rejected ? 'retry' : 'tap');
     }
     this.save();
@@ -307,7 +351,8 @@ export class MissionGame {
   }
 
   private render(): void {
-    this.world.refresh(this.session);
+    this.world?.refresh(this.session);
+    if (this.firstPerson) refreshMissionStage(this.firstPerson, this.session, this.rejected);
     if (this.hud?.isValid) {
       this.hud.removeFromParent();
       this.hud.destroy();

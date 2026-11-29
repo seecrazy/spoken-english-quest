@@ -1,4 +1,4 @@
-import { _decorator, AudioSource, Canvas, Component, Label, Node, SubContextView, sys, tween, UITransform, Vec3, view } from 'cc';
+import { _decorator, AudioSource, Canvas, Component, game, Label, Node, SubContextView, sys, tween, UITransform, Vec3, view } from 'cc';
 import type { AudioClip } from 'cc';
 import { MissionSession, MissionStore, missionIds } from '../domain/mission/session';
 import type { MissionMode } from '../domain/mission/session';
@@ -15,6 +15,8 @@ import { heardReply, onSuspended, openVoiceSettings, Voice } from '../voice/voic
 import { launchQuery, publishRank, rankingContext, reward, share, supportsReward, wechatOptions } from '../voice/wechat-platform';
 import type { FieldTarget } from '../domain/mission/field';
 import { FieldMap } from './mission/field-map';
+import { FirstPersonField } from './first-person/field';
+import { prepareFirstPersonMaterial } from './first-person/meshes';
 import { Soundtrack } from './sound';
 import { fetchCatalog, fetchScene, fetchVoice } from './content-assets';
 import { button, card, color, doorway, frame, palette, text } from './draw';
@@ -32,7 +34,7 @@ export class Quest extends Component {
   private page!: Node;
   private audio!: AudioSource;
   private soundtrack!: Soundtrack;
-  private field?: FieldMap;
+  private field?: FieldMap | FirstPersonField;
   private briefRead = false;
   private fieldMessage = '';
   private stagedSession?: Session;
@@ -70,6 +72,7 @@ export class Quest extends Component {
   private hintVisible = false;
 
   onLoad(): void {
+    game.frameRate = 60;
     this.audio = this.node.addComponent(AudioSource);
     this.soundtrack = new Soundtrack(this.node);
     this.voice = new Voice(this.enableWechatRecognition || wechatOptions().recognition);
@@ -81,6 +84,7 @@ export class Quest extends Component {
   onDestroy(): void {
     this.removeSuspend?.();
     this.mission?.dispose();
+    if (this.field instanceof FirstPersonField) this.field.dispose();
     view.off('canvas-resize', this.resize, this);
     this.stopAudio();
     this.soundtrack?.music();
@@ -109,9 +113,10 @@ export class Quest extends Component {
       (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  private surface(fill = palette.paper): Node {
+  private surface(fill = palette.paper, viewport?: [number, number]): Node {
     this.mission?.dispose();
     this.mission = undefined;
+    if (this.field instanceof FirstPersonField) this.field.dispose();
     this.field = undefined;
     this.stagedSession = undefined;
     this.encounterHud = undefined;
@@ -126,7 +131,10 @@ export class Quest extends Component {
     this.resize();
     const camera = this.node.getComponent(Canvas)?.cameraComponent;
     if (camera) camera.clearColor = color(fill);
-    card(this.page, 0, 0, 750, 1334, fill, 0);
+    if (viewport) {
+      card(this.page, 0, 0, 750, viewport[0], fill, 0);
+      card(this.page, 0, viewport[1], 750, 1334 - viewport[1], fill, 0);
+    } else card(this.page, 0, 0, 750, 1334, fill, 0);
     this.status = undefined;
     this.microphoneText = undefined;
     this.microphone = undefined;
@@ -289,35 +297,51 @@ export class Quest extends Component {
     button(root, '‹ Stages', 40, 67, 128, 60, () => this.menu());
     text(root, 'Settings', 42, 173, 660, 80, 53, palette.ink, true);
     const settings = this.progress.settings;
-    text(root, 'Microphone controls', 45, 311, 640, 53, 32, palette.ink, true);
-    button(root, 'Hold to speak', 45, 380, 314, 76, () => {
+    text(root, 'Microphone controls', 45, 275, 640, 53, 32, palette.ink, true);
+    button(root, 'Hold to speak', 45, 338, 314, 65, () => {
       this.progress.setSettings({ ...settings, recordMode: 'hold' });
       this.settings();
     }, settings.recordMode === 'hold');
-    button(root, 'Tap to start / stop', 390, 380, 314, 76, () => {
+    button(root, 'Tap to start / stop', 390, 338, 314, 65, () => {
       this.progress.setSettings({ ...settings, recordMode: 'toggle' });
       this.settings();
     }, settings.recordMode === 'toggle');
-    text(root, 'Music and effects', 45, 516, 640, 52, 32, palette.ink, true);
-    button(root, settings.sound ? 'On' : 'Off', 45, 581, 218, 76, () => {
+    text(root, 'Music and effects', 45, 438, 298, 48, 28, palette.ink, true);
+    button(root, settings.sound ? 'On' : 'Off', 45, 491, 314, 65, () => {
       this.progress.setSettings({ ...settings, sound: !settings.sound });
       this.soundtrack.music(!settings.sound ? 'map' : undefined);
       this.settings();
     }, settings.sound);
     const voiceInfo = this.voice.provider === 'browser' ? 'Your browser may send speech to its recognition service.'
       : this.voice.provider === 'plugin' ? 'Speech recognition is provided by WeChat.' : 'Speech recognition is unavailable on this device.';
-    text(root, 'Scene motion', 45, 699, 640, 52, 32, palette.ink, true);
+    text(root, 'Scene motion', 390, 438, 298, 48, 28, palette.ink, true);
     const fewerEffects = this.reducedMotion();
-    button(root, fewerEffects ? 'Reduced motion' : 'Full motion', 45, 764, 252, 76, () => {
+    button(root, fewerEffects ? 'Reduced motion' : 'Full motion', 390, 491, 314, 65, () => {
       this.progress.setSettings({ ...settings, reducedMotion: !fewerEffects });
       this.settings();
     }, !fewerEffects);
-    text(root, voiceInfo, 45, 890, 660, 68, 25, palette.muted);
-    button(root, 'Microphone settings', 45, 978, 249, 70, () => {
+    text(root, 'Play view', 45, 589, 640, 48, 29, palette.ink, true);
+    const viewMode = settings.presentation ?? 'first-person';
+    for (const [index, value] of (['first-person', 'overview'] as const).entries()) {
+      button(root, value === 'overview' ? 'Overview' : 'First person', 45 + index * 345, 646, 314, 65, () => {
+        this.progress.setSettings({ ...settings, presentation: value });
+        this.settings();
+      }, viewMode === value);
+    }
+    text(root, 'Look sensitivity', 45, 747, 640, 48, 29, palette.ink, true);
+    for (const [index, value] of (['slow', 'normal', 'fast'] as const).entries()) {
+      button(root, ['Slow', 'Normal', 'Fast'][index], 45 + index * 224, 805, 210, 64, () => {
+        this.progress.setSettings({ ...settings, lookSensitivity: value });
+        this.settings();
+      }, (settings.lookSensitivity ?? 'normal') === value);
+    }
+    text(root, 'Move with the left stick. Drag to look. Use Guide for one-handed play.', 45, 890, 660, 70, 23, palette.muted);
+    text(root, voiceInfo, 45, 981, 660, 60, 23, palette.muted);
+    button(root, 'Microphone settings', 45, 1049, 249, 70, () => {
       if (!openVoiceSettings()) this.message = 'Manage your microphone in the site settings.';
       this.settings();
     });
-    text(root, this.message, 45, 1080, 660, 85, 25, palette.muted);
+    text(root, this.message, 45, 1146, 660, 85, 25, palette.muted);
   }
 
   private async loadScene(level: Level, id: number, week?: number, preference?: 'last'): Promise<void> {
@@ -414,6 +438,7 @@ export class Quest extends Component {
     this.authorizeBusy = true;
     try {
       await this.voice.requestAccess();
+      if (this.progress.settings.presentation !== 'overview') await prepareFirstPersonMaterial();
       if (this.isValid && generation === this.screenGeneration) this.enterMission(scene, id, mode);
     } catch (error) {
       if (this.isValid && generation === this.screenGeneration) {
@@ -431,7 +456,8 @@ export class Quest extends Component {
     this.soundtrack.music();
     this.session = undefined;
     this.message = '';
-    const root = this.surface(id === 'cafe' ? '#15291F' : '#192F37');
+    const camera = this.progress.settings.presentation === 'overview' ? undefined : this.node.getComponent(Canvas)?.cameraComponent;
+    const root = this.surface(id === 'cafe' ? '#15291F' : '#192F37', camera ? [215, 943] : undefined);
     const session = new MissionSession(id, mode, restart ? undefined : this.missionStore.resume(id, mode));
     const sourceVariant = scene.variants.find((item) => item.id === session.map.variant);
     const replies = new Map<string, string>();
@@ -443,6 +469,7 @@ export class Quest extends Component {
     let lastVoice = '';
     this.mission = new MissionGame(root, session, {
       voice: this.voice,
+      camera: camera ?? undefined,
       settings: this.progress.settings,
       store: this.missionStore,
       leave: () => this.leave(),
@@ -478,6 +505,7 @@ export class Quest extends Component {
     this.authorizeBusy = true;
     try {
       await this.voice.requestAccess();
+      if (this.progress.settings.presentation !== 'overview') await prepareFirstPersonMaterial();
       if (generation === this.screenGeneration && this.isValid) this.begin(scene, mode, saved, preferred);
     } catch (error) {
       if (generation === this.screenGeneration && this.isValid) {
@@ -559,10 +587,13 @@ export class Quest extends Component {
 
   private encounterLayer(session: Session): Node {
     if (this.stagedSession !== session) {
-      const root = this.surface('#0C1320');
+      const camera = this.progress.settings.presentation === 'overview' ? undefined : this.node.getComponent(Canvas)?.cameraComponent;
+      const root = this.surface('#0C1320', camera ? [199, 824] : undefined);
       const { character, theme, id } = session.variant;
-      this.field = new FieldMap(root, theme, id, character, this.reducedMotion(),
-        () => this.phase === 'explore' || this.phase === 'deliver', (target) => this.reachFieldTarget(target));
+      const canWalk = () => this.phase === 'explore' || this.phase === 'deliver';
+      const interact = (target: FieldTarget) => this.reachFieldTarget(target);
+      this.field = camera ? new FirstPersonField(root, camera, theme, id, character, this.progress.settings, this.reducedMotion(), canWalk, interact)
+        : new FieldMap(root, theme, id, character, this.reducedMotion(), canWalk, interact);
       this.stagedSession = session;
     }
     if (this.encounterHud?.isValid) {
@@ -638,10 +669,11 @@ export class Quest extends Component {
       field.setGoal(goal);
       const headline = this.phase === 'submitted' ? field.plan.completed : this.phase === 'deliver' ? field.plan.deliver
         : this.briefRead ? `Find ${variant.character}` : `Check the ${field.plan.brief.toLowerCase()}`;
-      const panel = card(root, 39, 740, 672, 322, '#1B2E38', 23, '#516B69');
+      const panel = card(root, 39, this.field instanceof FirstPersonField ? 844 : 740, 672, 322, '#1B2E38', 23, '#516B69');
       text(panel, headline, 28, 29, 610, 60, 38, '#FFEABD', true);
       text(panel, this.fieldMessage || (goal === 'deliver' ? 'Go to the station with the green light.' :
-        'Tap the marked spot to walk there.'), 28, 105, 610, 119, 30, '#E3ECD9', true);
+        this.field instanceof FirstPersonField ? 'Aim at a nearby target, or tap Guide to walk there.' : 'Tap the marked spot to walk there.'),
+      28, 105, 610, 119, 30, '#E3ECD9', true);
       if (goal === 'brief') text(panel, scene.objective, 28, 235, 610, 60, 24, '#BBCDC5');
       return;
     }
@@ -937,6 +969,7 @@ export class Quest extends Component {
 
   private suspend(): void {
     if (this.mission) { this.mission.suspend(); this.soundtrack.music(); return; }
+    if (this.field instanceof FirstPersonField) this.field.suspend();
     if (!this.session?.node) return;
     this.soundtrack.music();
     this.saveCheckpoint();

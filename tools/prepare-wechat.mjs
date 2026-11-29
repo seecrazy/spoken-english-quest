@@ -10,7 +10,7 @@ const project = read('project.config.json');
 const source = 'platform/wechat/open-data';
 const levels = settings.assets.projectBundles.filter((name) => /^voice_[a-c][12]_[123]$/.test(name));
 assert.equal(levels.length, 15, 'Expected all 15 level and audio bundles');
-const shared = ['cast', 'catalog', 'world_art'];
+const shared = ['cast', 'catalog', 'world_art', 'voice_core'];
 for (const name of shared) assert(settings.assets.projectBundles.includes(name), `Expected the ${name} bundle`);
 const bundles = [...levels, ...shared];
 for (const name of bundles) {

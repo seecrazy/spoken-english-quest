@@ -22,7 +22,7 @@ function runCreator() {
 
 function missingPackagedContent(output) {
   const source = resolve('assets');
-  const packages = ['resources', 'cast', 'catalog', ...readdirSync(source).filter((name) => /^voice_[a-c][12]_[123]$/.test(name))];
+  const packages = ['resources', 'cast', 'catalog', 'voice_core', ...readdirSync(source).filter((name) => /^voice_[a-c][12]_[123]$/.test(name))];
   const missing = [];
   for (const name of packages) {
     const manifestDir = [join(output, 'assets', name), join(output, 'subpackages', name)].find(existsSync);

@@ -11,7 +11,7 @@ const { loadDialog } = await import('../assets/scripts/domain/dialog.ts');
 const { LEVELS, ROUND_LIMIT, STAGES_PER_LEVEL, STAGE_COUNT } = await import('../assets/scripts/domain/model.ts');
 const { dialogueVoiceFallback, RECORDED_CUES } = await import('../assets/scripts/ui/voice-lines.ts');
 const root = new URL('../assets/resources/levels/', import.meta.url);
-const audio = new URL('../assets/resources/audio/npc/', import.meta.url);
+const audio = new URL('../assets/voice_core/', import.meta.url);
 const assets = new URL('../assets/', import.meta.url);
 const packages = readdirSync(assets).filter((name) => /^voice_[a-c][12]_[123]$/.test(name));
 function bundleFor(id) {

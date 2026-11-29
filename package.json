@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test": "node --import ./tools/register-test-loader.mjs --test tests/*.test.mjs",
-    "test:runtime": "node --import ./tools/register-test-loader.mjs --test tests/full-release.test.mjs tests/mission.test.mjs",
+    "test:runtime": "node --import ./tools/register-test-loader.mjs --test tests/full-release.test.mjs tests/mission.test.mjs tests/first-person.test.mjs",
     "test:browser": "node --test tests/browser/*.test.mjs",
     "check:content": "node tools/check-content.mjs",
     "generate:audio": "python3 tools/generate-audio.py",

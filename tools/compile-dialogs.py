@@ -315,7 +315,7 @@ def cloud_recordings():
                     if node["speaker"] != "npc":
                         continue
                     audio = node["audio"]
-                    audio_folder = LEVELS.parent / "audio/npc" if folder == LEVELS else folder
+                    audio_folder = ROOT / "assets/voice_core" if folder == LEVELS else folder
                     if (audio_folder / f"{audio}.mp3").exists():
                         recordings.setdefault((variant["character"], node["line"]), audio)
     return recordings

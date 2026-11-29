@@ -4,7 +4,7 @@
 
 # 英语口语闯情关 · Speaking Quest
 
-一款用英语开口推进任务的 2D 闯关游戏。走到 NPC 身边听问题，用麦克风回答，再去场景里的交付点完成任务。游戏内使用英文，支持网页预览和微信小游戏。
+一款用英语开口推进任务的第一人称 3D 闯关游戏。走到 NPC 身边听问题，用麦克风回答，再到场景里的交付点完成任务。游戏内使用英文，支持网页预览和微信小游戏。
 
 [快速开始](#快速开始) · [关卡与玩法](#关卡与玩法) · [测试](#测试) · [开发与贡献](#开发与贡献) · [许可证](#许可证)
 
@@ -27,6 +27,12 @@
 - **在地图里交付。** 七张专属任务地图支持问路、点单、取货和会议协商。对应关卡的 **Dialogue stage** 入口提供完整轮数的对话版，专属任务按场景目标和实际互动结算。
 - **从适合的级别练起。** **Speaking practice** 可试玩已选情景。正式闯关记录星级和收集进度，按顺序解锁。正式对话支持续玩。
 
+### 操作
+
+手机用左侧摇杆走路，滑动右侧调整视角。靠近目标时准星会高亮，轻点画面可互动。用 **Guide** 可以单手前往当前目标，**Run** 配合移动可冲刺。键盘用 **WASD** 移动、方向键左右转向、**Shift** 冲刺、**E** 互动或引导。
+
+在 **Settings** 中可选择视角灵敏度。启用 **Reduced motion** 会固定视野角并关闭镜头起伏和场景粒子。**Overview** 提供可点击地面行走的俯视界面。
+
 ## 快速开始
 
 需要 Git、Node.js 24、Python 3 和 Cocos Creator 3.8.8。可在 Cocos Dashboard 导入项目并打开 `assets/scenes/Boot.scene`。
@@ -48,10 +54,10 @@ npm run preview
 | 命令 | 验证范围 |
 | --- | --- |
 | `npm test` | 判定、录音状态、存档、地图任务和全量关卡回归 |
-| `npm run test:runtime` | 用真实对话状态机走完 400 关、1,160 套变体和 2,121 条路径，核对重试、续玩、结算及解锁 |
+| `npm run test:runtime` | 用真实状态机走完 400 关的 2,121 条路径，核对续玩、结算、解锁及各布局的 3D 避障和目标可达性 |
 | `npm run check:content` | 台本、英文例句、分支长度和 NPC 录音覆盖 |
 | `npm run check:types` | TypeScript 与 Cocos 类型 |
-| `npm run test:browser` | 在实际 Chromium 构建中加载全部关卡，核对语音资源，并验证手机尺寸下 A1 六轮通关及 C2 第 15 轮续玩、重试和交付 |
+| `npm run test:browser` | 在 Chromium 中加载全部关卡，核对语音资源，并验证 3D 视角和触屏移动、A1 全流程、C2 第 15 轮续玩、咖啡点单交付和俯视模式 |
 
 浏览器测试需先运行 `npx playwright install chromium`，并保持 `npm run preview` 运行。可以用 `EQG_CHROME` 指定本机 Chromium 或 Chrome 路径。测试通过模拟麦克风转写提交回答，并加载和播放实际 NPC 录音。
 
@@ -61,9 +67,9 @@ npm run preview
 | --- | --- |
 | `content/` | 关卡提纲、进阶案例、扩轮提问和录音映射 |
 | `assets/resources/levels/` | A1 前 10 关和 B2 首关的手写台本 |
-| `assets/voice_*/` | 按级别分包的生成台本和专属录音 |
+| `assets/voice_*/` | 按级别分包的生成台本和专属录音，以及 `voice_core` 基础录音分包 |
 | `assets/scripts/domain/` | 对话状态机、判定、存档和地图规则 |
-| `assets/scripts/ui/` | Cocos 界面、场景交互与资源加载 |
+| `assets/scripts/ui/` | Cocos 界面、第一人称场景、俯视场景和资源加载 |
 | `tests/`、`tools/` | 回归测试、内容编译和平台构建工具 |
 
 改动内容源后运行 `npm run compile:content`，提交对应的生成台本，并运行内容和运行时测试。报告关卡问题时请附上级别、关号、变体名、出错轮次，以及 **Heard** 显示的内容。可以使用虚构的个人信息复现。
@@ -78,7 +84,7 @@ npm run check:content -- --require-audio
 常规检查允许使用已录制的 NPC 短句配合英文任务提示。严格检查另外要求所有台本和扩轮提问都有对应的专属录音。
 
 - [完整设计](docs/DESIGN.md)
-- [2D 任务玩法](docs/GAMEPLAY.md)
+- [场景任务玩法](docs/GAMEPLAY.md)
 - [开发进度](docs/PROGRESS.md)
 - [开发交接](docs/HANDOFF.md)
 

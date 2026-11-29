@@ -30,7 +30,7 @@ const cues = [
 for (const [name, audio, start, end] of cues) {
   const [level, stage] = audio.split('_');
   const directory = (level === 'A1' && Number(stage) <= 10) || (level === 'B2' && stage === '01')
-    ? 'resources/audio/npc' : `voice_${level.toLowerCase()}_${Number(stage) <= 10 ? 1 : 2}`;
+    ? 'voice_core' : `voice_${level.toLowerCase()}_${Number(stage) <= 10 ? 1 : 2}`;
   const source = fileURLToPath(new URL(`${directory}/${audio}.mp3`, assets));
   const output = fileURLToPath(new URL(`${name}.mp3`, target));
   execFileSync('ffmpeg', [

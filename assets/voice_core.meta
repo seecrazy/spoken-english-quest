@@ -5,5 +5,10 @@
   "uuid": "7c8342fe-8214-40a0-8300-f650b6153a59",
   "files": [],
   "subMetas": {},
-  "userData": {}
+  "userData": {
+    "isBundle": true,
+    "bundleName": "voice_core",
+    "bundleConfigID": "default",
+    "priority": 1
+  }
 }

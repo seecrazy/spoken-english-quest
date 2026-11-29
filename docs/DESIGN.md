@@ -4,7 +4,7 @@
 
 设计版本 2 · 2026-11-29。工程提供 A1–C2 共 400 关。微信平台能力取决于目标 AppID 的权限和真机验收。
 
-> 下文记录现有对话版的设计。2D 任务闯关采用 [新玩法设计](GAMEPLAY.md) 中的关卡、世界状态和结算规则。
+> 下文记录对话和进度设计。第一人称 3D 操作、场景任务和结算规则见 [场景玩法设计](GAMEPLAY.md)。
 
 ## 1. 产品定位与核心体验
 
@@ -129,7 +129,7 @@ C2 可按语境配置条件句 if I were、had I known，倒装 never have I、h
 | assets/scripts/voice | 浏览器与微信适配 |
 | assets/scripts/ui | 选关、情景、录音、反馈、结算与设置 |
 | assets/resources/levels | 目录和台本 |
-| assets/resources/audio/npc | 音频生成目标目录 |
+| assets/voice_core | 音频生成目标目录 |
 | tools、tests | 类型与内容检查、生成工具、回归用例 |
 
 首批用一个场景管理页面状态，台本增多时可按级别拆 Asset Bundle。领域模块可脱离引擎执行验证。

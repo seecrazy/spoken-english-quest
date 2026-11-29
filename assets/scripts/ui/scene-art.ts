@@ -1,4 +1,4 @@
-import { resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import type { AssetManager, Node } from 'cc';
 import { loadBundle } from './content-assets';
 import { frame } from './draw';
@@ -39,7 +39,7 @@ function showImage(node: Node, image: SpriteFrame): void {
 export function placeArt(parent: Node, theme: string, x: number, y: number, size: number, height = size): Node {
   const name = names[theme] ?? 'meeting';
   const node = frame(parent, 'Scenery artwork', x, y, size, height);
-  void imageFrame('resources', `art/${name}`, () => Promise.resolve(resources))
+  void imageFrame('world_art', `illustrations/${name}`, () => loadBundle('world_art'))
     .then((image) => showImage(node, image)).catch(() => {});
   return node;
 }
@@ -53,7 +53,7 @@ export function placeCharacter(parent: Node, character: string, x: number, y: nu
       if (!node.isValid || !node.parent) return;
       // The portrait keeps the speaker identifiable if the art bundle cannot load.
       const portrait = frame(node, 'NPC portrait', (width - 174) / 2, 154, 174, 174);
-      void imageFrame('resources', `art/npc_${name}`, () => Promise.resolve(resources))
+      void imageFrame('world_art', `illustrations/npc_${name}`, () => loadBundle('world_art'))
         .then((image) => showImage(portrait, image)).catch(() => {});
     });
   return node;

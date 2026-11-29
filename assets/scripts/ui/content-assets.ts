@@ -34,11 +34,10 @@ export async function fetchScene(level: Level, id: number): Promise<Scene> {
 }
 
 export function fetchClip(level: Level, id: number, audio: string): Promise<AudioClip> {
-  const name = contentBundle(level, id);
+  const name = contentBundle(level, id) ?? 'voice_core';
   return loadBundle(name).then((bundle) => new Promise((resolve, reject) => {
-    const path = `${name ? '' : 'audio/npc/'}${audio}`;
-    if (!bundle.getInfoWithPath(path, AudioClip)) { reject(new Error('No full voice recording.')); return; }
-    bundle.load(path, AudioClip,
+    if (!bundle.getInfoWithPath(audio, AudioClip)) { reject(new Error('No full voice recording.')); return; }
+    bundle.load(audio, AudioClip,
       (error, clip) => error ? reject(error) : resolve(clip));
   }));
 }

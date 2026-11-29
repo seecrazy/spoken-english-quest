@@ -29,7 +29,7 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parents[1]
 LEVELS = ROOT / "assets/resources/levels"
-OUTPUT = ROOT / "assets/resources/audio/npc"
+OUTPUT = ROOT / "assets/voice_core"
 SPEEDS = {"A1": 0.7, "A2": 0.8, "B1": 0.9, "B2": 1, "C1": 1, "C2": 1}
 TENCENT_EXHAUSTED = Event()
 SYSTEM_SPEECH = "macOS "

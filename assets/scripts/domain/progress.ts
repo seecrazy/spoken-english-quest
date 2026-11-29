@@ -3,12 +3,15 @@ import { LEVELS, STAGES_PER_LEVEL, validStage } from './model';
 import type { Level } from './model';
 import { sceneKey } from './session';
 import type { Checkpoint, Stars } from './session';
+import type { LookSensitivity } from './mission/first-person';
 
 export const STORAGE_KEY = 'eqg_progress_v1';
 export interface Settings {
   recordMode: 'hold' | 'toggle';
   sound: boolean;
   reducedMotion?: boolean;
+  presentation?: 'first-person' | 'overview';
+  lookSensitivity?: LookSensitivity;
 }
 export interface Engagement {
   day: number;
@@ -50,6 +53,10 @@ export class Progress {
             recordMode: saved.settings?.recordMode === 'toggle' ? 'toggle' : 'hold',
             sound: saved.settings?.sound !== false,
             reducedMotion: typeof saved.settings?.reducedMotion === 'boolean' ? saved.settings.reducedMotion : undefined,
+            presentation: saved.settings?.presentation === 'overview' || saved.settings?.presentation === 'first-person'
+              ? saved.settings.presentation : undefined,
+            lookSensitivity: saved.settings?.lookSensitivity === 'slow' || saved.settings?.lookSensitivity === 'normal'
+              || saved.settings?.lookSensitivity === 'fast' ? saved.settings.lookSensitivity : undefined,
           };
           if (saved.engagement && Number.isInteger(saved.engagement.day)) {
             const point = saved.engagement;

@@ -24,7 +24,7 @@
             "_value": false
           },
           "3d": {
-            "_value": false
+            "_value": true
           },
           "meshopt": {
             "_value": false
@@ -36,7 +36,7 @@
             "_value": false
           },
           "rich-text": {
-            "_value": true
+            "_value": false
           },
           "mask": {
             "_value": true
@@ -101,7 +101,7 @@
             "_value": false
           },
           "primitive": {
-            "_value": false
+            "_value": true
           },
           "profiler": {
             "_value": false
@@ -192,6 +192,7 @@
         },
         "includeModules": [
           "2d",
+          "3d",
           "affine-transform",
           "animation",
           "audio",
@@ -201,7 +202,7 @@
           "gfx-webgl2",
           "graphics",
           "mask",
-          "rich-text",
+          "primitive",
           "tween",
           "ui"
         ],

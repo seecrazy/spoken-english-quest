@@ -34,15 +34,15 @@ test('the built Cocos game loads and plays all 400 stages with every NPC voice r
       const catalog = await fetchCatalog();
       const jobs = LEVELS.flatMap((level) => catalog[level].map((entry, index) => ({ level, entry, id: index + 1 })));
       const bundles = new Map();
-      const assetNames = new Set(['cast']);
+      const assetNames = new Set(['cast', 'voice_core']);
       for (const { level, id } of jobs) assetNames.add(layout.contentBundle(level, id));
       await Promise.all([...assetNames].map(async (name) => bundles.set(name, await loadBundle(name))));
       function hasVoice(audio) {
         if (!audio) return false;
         if (audio.startsWith('cue:')) return Boolean(bundles.get('cast').getInfoWithPath('voice/' + audio.slice(4), cc.AudioClip));
         const [level, id] = audio.split('_');
-        const name = layout.contentBundle(level, Number(id));
-        return Boolean(bundles.get(name)?.getInfoWithPath((name ? '' : 'audio/npc/') + audio, cc.AudioClip));
+        const name = layout.contentBundle(level, Number(id)) ?? 'voice_core';
+        return Boolean(bundles.get(name)?.getInfoWithPath(audio, cc.AudioClip));
       }
       const totals = { stages: 0, variants: 0, rounds: 0, responseNodes: 0, bundles: bundles.size };
       const sampleClips = new Set();
@@ -83,7 +83,7 @@ test('the built Cocos game loads and plays all 400 stages with every NPC voice r
       }));
       return totals;
     }, modules);
-    assert.deepEqual(totals, { stages: 400, variants: 1160, rounds: 13840, responseNodes: 14801, bundles: 17 });
+    assert.deepEqual(totals, { stages: 400, variants: 1160, rounds: 13840, responseNodes: 14801, bundles: 18 });
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
@@ -111,12 +111,14 @@ async function target(page, label, byName = false) {
   return coordinates;
 }
 
-async function mobilePage() {
+async function mobilePage({ overview = false, sound = false } = {}) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await page.addInitScript(() => {
+  await page.addInitScript(({ overview, sound }) => {
     Math.random = () => 0.1;
     if (!localStorage.getItem('eqg_progress_v1')) {
-      localStorage.setItem('eqg_progress_v1', JSON.stringify({ version: 2, histories: {}, settings: { sound: false, recordMode: 'toggle' } }));
+      localStorage.setItem('eqg_progress_v1', JSON.stringify({
+        version: 2, histories: {}, settings: { sound, recordMode: 'toggle', ...(overview ? { presentation: 'overview' } : {}) },
+      }));
     }
     window.micStarts = 0;
     window.SpeechRecognition = class {
@@ -128,7 +130,9 @@ async function mobilePage() {
       abort() { this.onend(); }
     };
     window.webkitSpeechRecognition = undefined;
-  });
+    window.hapticCount = 0;
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: () => (++window.hapticCount, true) });
+  }, { overview, sound });
   return page;
 }
 
@@ -144,11 +148,46 @@ async function speak(page, line, duration) {
   await tap(page, 'Listening ·');
 }
 
-test('A1 mobile UI requires six microphone replies and an in-world delivery', { timeout: 90000 }, async () => {
-  const page = await mobilePage();
+async function pose(page) {
+  return page.evaluate(() => {
+    const cc = window.questTest;
+    const world = cc.director.getScene().children.find((node) => node.name.startsWith('3D room'));
+    const camera = world.getComponentInChildren(cc.Camera);
+    return {
+      fov: camera.fov, projection: camera.projection, perspective: cc.Camera.ProjectionType.PERSPECTIVE,
+      meshes: world.getComponentsInChildren(cc.MeshRenderer).length, x: camera.node.position.x,
+      z: camera.node.position.z, roll: camera.node.eulerAngles.z, yaw: camera.node.eulerAngles.y,
+    };
+  });
+}
+
+async function drag(page, x, y, dx, dy) {
+  const client = await page.context().newCDPSession(page);
+  try {
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let step = 1; step <= 5; step++) {
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchMove', touchPoints: [{ x: x + dx * step / 5, y: y + dy * step / 5 }],
+      });
+      await page.waitForTimeout(24);
+    }
+    await page.waitForTimeout(240);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } finally { await client.detach(); }
+}
+
+test('A1 first-person mobile play supports look, movement, six microphone replies and in-world delivery', { timeout: 95000 }, async () => {
+  const page = await mobilePage({ sound: true });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   try {
+    await page.addInitScript(() => {
+      const Original = window.AudioContext;
+      window.roomPanners = 0;
+      window.AudioContext = class extends Original {
+        createStereoPanner() { window.roomPanners++; return super.createStereoPanner(); }
+      };
+    });
     await open(page, '?level=A1&scene=1');
     const answers = await page.evaluate(async (prefix) => {
       window.questTest = await window.System.import('cc');
@@ -166,9 +205,22 @@ test('A1 mobile UI requires six microphone replies and an in-world delivery', { 
       return visible;
     }, modules);
     await tap(page, 'Play stage');
-    await tap(page, 'Field brief', true);
+    const [, centerY] = await target(page, 'World reticle', true);
+    const before = await pose(page);
+    assert.equal(before.projection, before.perspective);
+    assert.equal(before.fov, 70);
+    assert.ok(before.meshes >= 20);
+    await drag(page, 295, centerY + 15, 47, -9);
+    const turned = await pose(page);
+    assert.ok(Math.abs(turned.yaw - before.yaw) > 3);
+    assert.ok(Math.abs(turned.roll) < 0.1);
+    await drag(page, 55, centerY + 72, 0, -54);
+    const moved = await pose(page);
+    assert.ok(Math.hypot(moved.x - turned.x, moved.z - turned.z) > 0.1);
+    assert.ok(await page.evaluate(() => window.roomPanners >= 1));
+    await tap(page, 'Guide', true);
     await target(page, 'Find Lily');
-    await tap(page, 'Field speak', true);
+    await tap(page, 'Guide', true);
     for (const [index, example] of answers.entries()) {
       await target(page, `Turn ${index + 1} / 6`);
       await target(page, 'Tap to speak');
@@ -182,8 +234,9 @@ test('A1 mobile UI requires six microphone replies and an in-world delivery', { 
     }
     assert.equal(await page.evaluate(() => window.micStarts), 6);
     await target(page, 'Go to the station with the green light.');
-    await tap(page, 'Field deliver', true);
+    await tap(page, 'Guide', true);
     await target(page, 'Stage cleared');
+    assert.ok(await page.evaluate(() => window.hapticCount >= 1));
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
@@ -205,7 +258,9 @@ test('C2 resumes on turn 15, retries a weak answer, then records the qualified c
         if (saved.node === 'followup-p10') {
           const key = 'eqg_progress_v1';
           const progress = JSON.parse(localStorage.getItem(key));
-          localStorage.setItem(key, JSON.stringify({ ...progress, legacyAccess: ['C2'], resume: saved }));
+          localStorage.setItem(key, JSON.stringify({
+            ...progress, settings: { ...progress.settings, reducedMotion: true }, legacyAccess: ['C2'], resume: saved,
+          }));
           return node.example;
         }
         if (node.speaker === 'npc') game.advanceNpc();
@@ -217,17 +272,64 @@ test('C2 resumes on turn 15, retries a weak answer, then records the qualified c
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
     await tap(page, 'Resume stage');
     await target(page, 'Turn 15 / 15');
-    await tap(page, 'Field speak', true);
+    assert.equal((await pose(page)).fov, 70);
+    await tap(page, 'Guide', true);
     await speak(page, 'The plan is ready.', 3150);
     await target(page, 'Heard: “The plan is ready.”');
     await target(page, 'Turn 15 / 15');
     await speak(page, example, 3150);
     await target(page, 'Go to the station with the green light.');
-    await tap(page, 'Field deliver', true);
+    await tap(page, 'Guide', true);
     await target(page, 'Stage cleared');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_progress_v1')));
     assert.equal(saved.histories.C2_1.cleared.C2_01_A, 2);
     assert.equal(saved.resume, undefined);
     assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('first-person café produces an iced cup and hands it to Avery', { timeout: 95000 }, async () => {
+  const page = await mobilePage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  try {
+    await open(page, '?level=A1&scene=4');
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Speaking practice');
+    await target(page, 'Guide · Counter');
+    await tap(page, 'Guide', true);
+    await speak(page, 'Could I get a small iced latte?', 425);
+    await speak(page, 'Yes, a small iced latte.', 425);
+    await target(page, 'The pickup light is on');
+    await tap(page, 'Guide', true);
+    await speak(page, 'Twelve, please.', 425);
+    await tap(page, 'Take cup');
+    const held = await page.evaluate(() => {
+      const cc = window.questTest;
+      const scene = cc.director.getScene();
+      return scene.getComponentsInChildren(cc.MeshRenderer)
+        .some(({ node }) => node.name === 'Iced coffee in hand' && node.activeInHierarchy);
+    });
+    assert.equal(held, true);
+    await tap(page, 'Guide', true);
+    await target(page, 'Hand over cup');
+    await tap(page, 'Hand over cup');
+    await target(page, 'Mission complete');
+    assert.equal(await page.evaluate(() => {
+      const { director, MeshRenderer } = window.questTest;
+      return director.getScene().getComponentsInChildren(MeshRenderer)
+        .some(({ node }) => node.name === 'Delivered iced drink' && node.activeInHierarchy && node.parent.name === 'Avery');
+    }), true);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('overview mode opens the existing map controls', { timeout: 25000 }, async () => {
+  const page = await mobilePage({ overview: true });
+  try {
+    await open(page, '?level=A1&scene=1');
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Play stage');
+    await target(page, 'Field brief', true);
   } finally { await page.close(); }
 });

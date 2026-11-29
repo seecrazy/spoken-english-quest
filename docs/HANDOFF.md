@@ -2,17 +2,24 @@
 
 ## 项目入口
 
-工程使用 Cocos Creator 3.8.8，入口 `assets/scenes/Boot.scene`。A1、A2、B1、B2、C1、C2 分别有 20、20、40、80、80、160 关。A 级每关 2 套变体，B/C 级每关 3 套。`assets/scripts/domain/asset-layout.ts` 决定场景包。微信含 15 个内容分包，以及 `catalog` 关卡目录、`cast` 素材录音和 `world_art` 场内美术分包。
+工程使用 Cocos Creator 3.8.8，入口 `assets/scenes/Boot.scene`。A1、A2、B1、B2、C1、C2 分别有 20、20、40、80、80、160 关。A 级每关 2 套变体，B/C 级每关 3 套。`assets/scripts/domain/asset-layout.ts` 决定场景包。微信含 15 个内容分包、`catalog` 关卡目录、`cast` 角色与共享录音、`world_art` 场内美术，以及 `voice_core` 基础对话录音。
 
 ## 任务关入口
 
-`Quest` 按 `missionIds(level, id)` 将 A1-03、A1-04、A1-05 和 B2-01 接到专属任务选择页。其余对话由 `FieldMap` 按主题选择公共场地、柜台或办公室布局。关卡需要查任务信息、走到 NPC 处对话、到提交点完成任务。地图、热区、问路、问价、订单和会议状态由 `assets/scripts/domain/mission` 维护。Cocos 地图、行走表现、声控和任务提示位于 `assets/scripts/ui/mission`。
+`Quest` 按 `missionIds(level, id)` 将 A1-03、A1-04、A1-05 和 B2-01 接到专属任务选择页。其余对话沿用 `fieldPlan` 的公共场地、柜台或办公室布局。默认由第一人称场景展示，设置中可切换到 `FieldMap` 和 `MissionMap` 的俯视界面。地图、热区、问路、问价、订单和会议状态由 `assets/scripts/domain/mission` 维护。
+
+### 第一人称场景
+
+- `assets/scripts/domain/mission/first-person.ts` 负责连续位移、碰撞半径、引导、交互范围、视野反馈和声像。3D 专属场景的每次跨格同步给原任务状态机。触屏、键盘及单手引导通过 `assets/scripts/ui/first-person/stage.ts` 汇合。
+- `scenery.ts` 和 `meshes.ts` 组装批量静态网格，并生成每个房间一张 64×64 光照贴图。实时窗光与点光照明人物，场景使用线性距离雾。角色标准材质由 `assets/resources/first-person/visitor.mtl` 显式导入，以便 Cocos 打包对应着色器。
+- `people.ts` 构建 NPC、第一人称手和手持道具。口型与 NPC 播放状态联动，任务结果驱动杯子、采购商品和门。小粒子模拟空气、蒸汽和接触反馈。持续低帧率时关闭点光源与粒子。60 FPS 是引擎目标，低端设备的实际帧率需要在微信真机采样。
+- `spatial-audio.ts` 通过 Web Audio 或微信提供的 WebAudioContext 合成环境音与材质脚步，并根据位置和朝向计算距离衰减与声像。交互调用短震动。测试在浏览器中验证音效和振动分支，微信真机另行验收。
 
 - `maps.ts` 定义每张地图的可行走区域、出生点、角色热区及 `variant`。`variant` 决定关卡入口和可复用的原台本语音。`navigation.ts` 负责问路、复述、地标和到达。`shopping.ts` 负责价格、数量、预算、付款和取货。
 - 练习与正式任务都只接收麦克风识别结果。普通对话用 **What to say** 显示 `hint`，**Example** 展开节点的 `example`。专属任务用当前世界状态的 `guidance()` 生成目标和例句。普通对话和专属任务的提示均可免费查看。独立完成是专属地图部分三星目标的条件，专属地图只在展开例句时记录提示使用。玩家在走近角色后听 NPC 语音，随后用麦克风作答。没有识别服务时入口说明设备限制。
 - 咖啡订单确认接受肯定回答或完整复述。修改字段时保留草稿等待再次确认。相同音频不会在重试中自动连播，可主动点 Replay。[Heard] 转写回显保存在当前界面内存中，切换互动时清除。
 - `eqg_tasks_v1` 按专属地图和模式保存位置、世界快照、制作进度和任务最佳星数。正式任务成绩同时写入该变体的主线榜。`eqg_progress_v1` 的数据版本为 2，读取旧版统计并保留原已开放级别。普通场景在完成语音后可以保存待交付状态，重新进入后再交付计分。
-- 回归用例位于 `tests/mission.test.mjs`。验证地标门槛、购物预算、重复付款、杯子权属、两条会议路线和快照恢复。 [2D 任务玩法设计](GAMEPLAY.md)
+- 回归用例位于 `tests/mission.test.mjs`。验证地标门槛、购物预算、重复付款、杯子权属、两条会议路线和快照恢复。 [场景任务玩法设计](GAMEPLAY.md)
 
 ### 社区咖啡店美术和动作
 
@@ -69,7 +76,7 @@ Use case: stylized-concept. Asset type: isolated 3-column by 2-row production en
 - `voice-lines.ts` 负责配音回退。扩展台本的 `recorded` 指向同角色、同英文台词的云端录音，或 `cast/voice` 内的完整短句。简报单独提供情景事实。`node tools/prepare-voice-cues.mjs` 从已有录音重建短句。
 - `npm run generate:audio` 优先调用腾讯云，额度耗尽时调用 Azure Speech。按 `--only` 或 `--select` 选取局部音频，`--missing-only` 保留现有文件。扩展内容的许多固定话题由多个场景共享录音，内容校验会检查发音角色和台词匹配。 [Azure Speech 合成接口](https://learn.microsoft.com/zh-cn/azure/ai-services/speech-service/rest-text-to-speech)
 - 执行 `npm run generate:audio -- --select 'followup-.*' --missing-only` 补齐专属扩轮录音。新增提问使用 `follow-up-prompts.tsv`，已有录音回退来自 `follow-up-recorded.tsv`。专属录音缺失时，字幕显示听到的录音和具体英文任务，麦克风与判定照常工作。
-- 场景图和 NPC 头像在 `assets/resources/art`，平台图标在 `content/brand/app-icon.png`，分享卡在 `platform/wechat/share.jpg`。
+- 俯视模式的场景图和 NPC 头像在 `assets/world_art/illustrations`，平台图标在 `content/brand/app-icon.png`，分享卡在 `platform/wechat/share.jpg`。
 
 ## 场景动效
 
