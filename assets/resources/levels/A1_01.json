@@ -1,0 +1,184 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 1,
+  "title": "Introduce Yourself",
+  "objective": "Say your name.",
+  "synonymGroups": {
+    "name": {
+      "label": "Include the key detail in your reply",
+      "any": [
+        "my name is",
+        "i'm",
+        "i am",
+        "call me",
+        "it's"
+      ],
+      "followingWords": 1
+    },
+    "origin": {
+      "label": "Include the key detail in your reply",
+      "any": [
+        "i'm from",
+        "i am from",
+        "i come from",
+        "from"
+      ],
+      "followingWords": 1
+    }
+  },
+  "variants": [
+    {
+      "id": "A1_01_A",
+      "location": "Cafe",
+      "character": "Lily",
+      "theme": "cafe",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi! I’m Lily. What’s your name?",
+          "audio": "A1_01_A_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say your name.",
+          "expect": {
+            "minSeconds": 0.65,
+            "groups": [
+              "name"
+            ]
+          },
+          "example": "My name is Jamie."
+        },
+        {
+          "speaker": "npc",
+          "line": "Nice to meet you! Where are you from?",
+          "audio": "A1_01_A_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say where you are from.",
+          "expect": {
+            "minSeconds": 0.65,
+            "groups": [
+              "origin"
+            ]
+          },
+          "example": "I am from Canada."
+        },
+        {
+          "speaker": "npc",
+          "line": "Oh, nice! Do you like it there?",
+          "audio": "A1_01_A_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you like it there.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "i am",
+                  "i do",
+                  "i don't",
+                  "i am not"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, I like it there."
+        },
+        {
+          "speaker": "npc",
+          "line": "Great! See you around.",
+          "audio": "A1_01_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_01_B",
+      "location": "Airport lounge",
+      "character": "Tom",
+      "theme": "airport",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hello! I’m Tom. And you are?",
+          "audio": "A1_01_B_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Introduce yourself.",
+          "expect": {
+            "minSeconds": 0.65,
+            "groups": [
+              "name"
+            ]
+          },
+          "example": "I'm Jamie."
+        },
+        {
+          "speaker": "npc",
+          "line": "Nice to meet you. Are you flying to London too?",
+          "audio": "A1_01_B_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you are flying to London.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "i'm flying to",
+                  "i am flying to"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, I'm flying to London."
+        },
+        {
+          "speaker": "npc",
+          "line": "Have a good flight! What would you say to wish me the same?",
+          "audio": "A1_01_B_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Wish the traveler a good trip.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "you too",
+                  "same to you",
+                  "have a good flight",
+                  "have a nice flight"
+                ]
+              }
+            ]
+          },
+          "example": "You too. Have a good flight!"
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks! See you at the gate.",
+          "audio": "A1_01_B_4"
+        }
+      ]
+    }
+  ]
+}

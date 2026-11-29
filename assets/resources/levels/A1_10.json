@@ -1,0 +1,191 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 10,
+  "title": "Say Where You Live",
+  "objective": "Tell someone where you live.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_10_A",
+      "location": "New neighbor",
+      "character": "Maya",
+      "theme": "home",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi! I just moved in. Which building do you live in? For this scene, you live in Building Three.",
+          "audio": "A1_10_A_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Tell your neighbor where you live.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i live on",
+                  "i live at",
+                  "i live in",
+                  "my address is",
+                  "i'm on"
+                ],
+                "followingWords": 1
+              },
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "building three",
+                  "building 3"
+                ]
+              }
+            ]
+          },
+          "example": "I live in Building Three."
+        },
+        {
+          "speaker": "npc",
+          "line": "Is that on Green Street?",
+          "audio": "A1_10_A_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Confirm the street.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "green street",
+                  "that is right"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, it's on Green Street."
+        },
+        {
+          "speaker": "npc",
+          "line": "I’m on the same street. Nice to meet you!",
+          "audio": "A1_10_A_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Greet the neighbor.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "nice to meet you",
+                  "pleased to meet you",
+                  "you too"
+                ]
+              }
+            ]
+          },
+          "example": "Nice to meet you too."
+        },
+        {
+          "speaker": "npc",
+          "line": "See you around.",
+          "audio": "A1_10_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_10_B",
+      "location": "Visitor registration",
+      "character": "Morgan",
+      "theme": "office",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hello. For our practice form, can you read this address? It says twenty-four River Road.",
+          "audio": "A1_10_B_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Give the street address the clerk is checking.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "twenty-four river road",
+                  "24 river road"
+                ]
+              }
+            ]
+          },
+          "example": "My address is twenty-four River Road."
+        },
+        {
+          "speaker": "npc",
+          "line": "And which apartment? The practice form says Apartment Six.",
+          "audio": "A1_10_B_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Give the apartment number.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "apartment six",
+                  "apartment 6",
+                  "flat six",
+                  "flat 6"
+                ]
+              }
+            ]
+          },
+          "example": "Apartment six."
+        },
+        {
+          "speaker": "npc",
+          "line": "I have twenty-four River Road, Apartment Six. Is that correct?",
+          "audio": "A1_10_B_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Confirm that the address is correct.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "got it",
+                  "that's right",
+                  "correct",
+                  "okay",
+                  "right"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, that's correct."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thank you. I’ve finished the form.",
+          "audio": "A1_10_B_4"
+        }
+      ]
+    }
+  ]
+}

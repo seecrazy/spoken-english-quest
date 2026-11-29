@@ -1,0 +1,179 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 13,
+  "title": "Give a Date",
+  "objective": "Confirm a date.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_13_A",
+      "location": "Making plans",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "We can meet on May twelfth or May thirteenth. Say May twelfth if that works.",
+          "audio": "A1_13_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "may twelfth works",
+                  "may twelfth",
+                  "twelfth",
+                  "may 12th works",
+                  "may 12th",
+                  "12th"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: May twelfth works.",
+          "example": "May twelfth works."
+        },
+        {
+          "speaker": "npc",
+          "line": "Check one detail. Is that in May or June?",
+          "audio": "A1_13_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it is in may",
+                  "may"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It is in May.",
+          "example": "It is in May."
+        },
+        {
+          "speaker": "npc",
+          "line": "Could you tell me if you are free then?",
+          "audio": "A1_13_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i am free",
+                  "free"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I am free.",
+          "example": "Yes, I am free."
+        },
+        {
+          "speaker": "npc",
+          "line": "All right. See you soon.",
+          "audio": "A1_13_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_13_B",
+      "location": "Checking the schedule",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "The workshop is on June fourth. What date should I write?",
+          "audio": "A1_13_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "june fourth",
+                  "fourth",
+                  "june 4th",
+                  "4th"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: June fourth.",
+          "example": "June fourth."
+        },
+        {
+          "speaker": "npc",
+          "line": "Is that the fourth or the fifth?",
+          "audio": "A1_13_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "the fourth",
+                  "fourth",
+                  "the 4th",
+                  "4th"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: The fourth.",
+          "example": "The fourth."
+        },
+        {
+          "speaker": "npc",
+          "line": "Is that a date you can attend?",
+          "audio": "A1_13_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i can"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I can.",
+          "example": "Yes, I can."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thank you. That is all I need.",
+          "audio": "A1_13_B_4"
+        }
+      ]
+    }
+  ]
+}

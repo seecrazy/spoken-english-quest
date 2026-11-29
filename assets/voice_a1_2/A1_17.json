@@ -1,0 +1,172 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 17,
+  "title": "Ask for a Word",
+  "objective": "Ask how to say something in English.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_17_A",
+      "location": "Language class",
+      "character": "Tom",
+      "theme": "campus",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Here is a picture of a key. Do you know the English word?",
+          "audio": "A1_17_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "how do you say this in english",
+                  "say english"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: How do you say this in English?",
+          "example": "How do you say this in English?"
+        },
+        {
+          "speaker": "npc",
+          "line": "It is a key. Can you say it again?",
+          "audio": "A1_17_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it is a key",
+                  "key"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It is a key.",
+          "example": "It is a key."
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like me to spell it?",
+          "audio": "A1_17_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, please spell it",
+                  "spell"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, please spell it.",
+          "example": "Yes, please spell it."
+        },
+        {
+          "speaker": "npc",
+          "line": "Got it. See you later.",
+          "audio": "A1_17_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_17_B",
+      "location": "Language exchange",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "I have a small bag you carry on your back.",
+          "audio": "A1_17_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "what is that called in english",
+                  "called english"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: What is that called in English?",
+          "example": "What is that called in English?"
+        },
+        {
+          "speaker": "npc",
+          "line": "It is called a backpack. Can you say that?",
+          "audio": "A1_17_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "a backpack",
+                  "backpack"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: A backpack.",
+          "example": "A backpack."
+        },
+        {
+          "speaker": "npc",
+          "line": "Great. Do you want to hear it again?",
+          "audio": "A1_17_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, please say it again",
+                  "say again"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, please say it again.",
+          "example": "Yes, please say it again."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks. Have a nice day.",
+          "audio": "A1_17_B_4"
+        }
+      ]
+    }
+  ]
+}

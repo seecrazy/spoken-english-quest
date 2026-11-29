@@ -1,0 +1,191 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 8,
+  "title": "Talk About Likes",
+  "objective": "Say what you like.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_08_A",
+      "location": "Music chat",
+      "character": "Avery",
+      "theme": "music",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "I’m making a playlist. What kind of music do you like?",
+          "audio": "A1_08_A_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say what music you like.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i like",
+                  "i love",
+                  "i enjoy",
+                  "i prefer",
+                  "i don't like",
+                  "i do not like"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "example": "I like rock music."
+        },
+        {
+          "speaker": "npc",
+          "line": "Do you like jazz too?",
+          "audio": "A1_08_A_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you like jazz.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "that's right",
+                  "it is",
+                  "it isn't",
+                  "sure"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, I do."
+        },
+        {
+          "speaker": "npc",
+          "line": "Do you prefer fast music or slow music?",
+          "audio": "A1_08_A_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you prefer fast or slow music.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "fast",
+                  "slow"
+                ]
+              }
+            ]
+          },
+          "example": "I prefer fast music."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks. I’ll add something you like.",
+          "audio": "A1_08_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_08_B",
+      "location": "Food chat",
+      "character": "Sam",
+      "theme": "cafe",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "We’re picking a place for lunch. What food do you like?",
+          "audio": "A1_08_B_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say what food you like.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i like",
+                  "i love",
+                  "i enjoy",
+                  "i prefer",
+                  "i don't like",
+                  "i do not like"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "example": "I like Italian food."
+        },
+        {
+          "speaker": "npc",
+          "line": "Do you like spicy food?",
+          "audio": "A1_08_B_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you like spicy food.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "that's right",
+                  "it is",
+                  "it isn't",
+                  "sure"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, I do."
+        },
+        {
+          "speaker": "npc",
+          "line": "We can have rice or noodles. Which do you prefer?",
+          "audio": "A1_08_B_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Choose rice or noodles.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "rice",
+                  "noodles",
+                  "noodle"
+                ]
+              }
+            ]
+          },
+          "example": "Rice, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Sounds good. Let’s go.",
+          "audio": "A1_08_B_4"
+        }
+      ]
+    }
+  ]
+}

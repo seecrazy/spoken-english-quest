@@ -1,0 +1,171 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 14,
+  "title": "Order Water",
+  "objective": "Ask for water and confirm the type.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_14_A",
+      "location": "Restaurant",
+      "character": "Tom",
+      "theme": "restaurant",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Would you like something to drink with dinner?",
+          "audio": "A1_14_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "can i have some water",
+                  "water"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Can I have some water?",
+          "example": "Can I have some water?"
+        },
+        {
+          "speaker": "npc",
+          "line": "Still or sparkling water?",
+          "audio": "A1_14_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "still water, please",
+                  "water"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Still water, please.",
+          "example": "Still water, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like ice?",
+          "audio": "A1_14_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "no, thank you",
+                  "thank"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: No, thank you.",
+          "example": "No, thank you."
+        },
+        {
+          "speaker": "npc",
+          "line": "Good to know. Thanks.",
+          "audio": "A1_14_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_14_B",
+      "location": "Room service",
+      "character": "Maya",
+      "theme": "hotel",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "This is room service. What can I bring you?",
+          "audio": "A1_14_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like a bottle of water",
+                  "bottle water"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like a bottle of water.",
+          "example": "I would like a bottle of water."
+        },
+        {
+          "speaker": "npc",
+          "line": "Cold or room temperature?",
+          "audio": "A1_14_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "cold, please",
+                  "cold"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Cold, please.",
+          "example": "Cold, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Shall I bring a glass as well?",
+          "audio": "A1_14_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, please"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, please.",
+          "example": "Yes, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Sounds good. Thank you.",
+          "audio": "A1_14_B_4"
+        }
+      ]
+    }
+  ]
+}

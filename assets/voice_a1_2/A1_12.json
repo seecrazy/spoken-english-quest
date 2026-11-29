@@ -1,0 +1,171 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 12,
+  "title": "Talk About Weather",
+  "objective": "Describe the weather now.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_12_A",
+      "location": "Heading out",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Is it sunny or rainy outside?",
+          "audio": "A1_12_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it is rainy",
+                  "rainy"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It is rainy.",
+          "example": "It is rainy."
+        },
+        {
+          "speaker": "npc",
+          "line": "Is it cold too?",
+          "audio": "A1_12_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, it is cold",
+                  "cold"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, it is cold.",
+          "example": "Yes, it is cold."
+        },
+        {
+          "speaker": "npc",
+          "line": "What should we take?",
+          "audio": "A1_12_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "take an umbrella",
+                  "take umbrella"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Take an umbrella.",
+          "example": "Take an umbrella."
+        },
+        {
+          "speaker": "npc",
+          "line": "Got it. See you later.",
+          "audio": "A1_12_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_12_B",
+      "location": "Video call",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "I can see your window. What is the weather like there?",
+          "audio": "A1_12_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it is sunny",
+                  "sunny"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It is sunny.",
+          "example": "It is sunny."
+        },
+        {
+          "speaker": "npc",
+          "line": "Is it windy today?",
+          "audio": "A1_12_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "no, it is calm",
+                  "calm"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: No, it is calm.",
+          "example": "No, it is calm."
+        },
+        {
+          "speaker": "npc",
+          "line": "Are you going outside later?",
+          "audio": "A1_12_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i am"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I am.",
+          "example": "Yes, I am."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks. Have a nice day.",
+          "audio": "A1_12_B_4"
+        }
+      ]
+    }
+  ]
+}

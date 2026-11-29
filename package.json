@@ -1,0 +1,20 @@
+{
+  "name": "spoken-english-quest",
+  "private": true,
+  "version": "0.1.0",
+  "creator": {
+    "version": "3.8.8"
+  },
+  "scripts": {
+    "test": "node --import ./tools/register-test-loader.mjs --test tests/*.test.mjs",
+    "check:content": "node tools/check-content.mjs",
+    "generate:audio": "python3 tools/generate-audio.py",
+    "check:types": "node tools/check-types.mjs",
+    "compile:content": "python3 tools/compile-dialogs.py",
+    "build:web": "node tools/build.mjs web-mobile",
+    "build:wechat": "node tools/build.mjs wechatgame",
+    "preview": "python3 tools/serve-preview.py"
+  },
+  "type": "module",
+  "uuid": "a6aefc60-f41f-4927-87b5-615cfcac7254"
+}

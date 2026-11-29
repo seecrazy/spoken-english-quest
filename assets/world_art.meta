@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "61bae70b-d41d-4a7b-ba47-da2861024353",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "world_art",
+    "bundleConfigID": "default",
+    "priority": 1
+  }
+}

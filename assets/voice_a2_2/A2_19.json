@@ -1,0 +1,198 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 19,
+  "title": "Give Directions",
+  "objective": "Explain the steps in a route.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_19_A",
+      "location": "Campus",
+      "character": "Tom",
+      "theme": "campus",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Excuse me. How do I get to the campus library?",
+          "audio": "A2_19_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "go straight to the main hall",
+                  "main hall",
+                  "hall"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Go straight to the main hall.",
+          "example": "Go straight to the main hall."
+        },
+        {
+          "speaker": "npc",
+          "line": "What do I do at the hall?",
+          "audio": "A2_19_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "turn left at the hall",
+                  "left hall"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Turn left at the hall.",
+          "example": "Turn left at the hall."
+        },
+        {
+          "speaker": "npc",
+          "line": "Where is the entrance?",
+          "audio": "A2_19_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "the entrance is next to the cafe",
+                  "entrance cafe"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: The entrance is next to the cafe.",
+          "example": "The entrance is next to the cafe."
+        },
+        {
+          "speaker": "npc",
+          "line": "Good to know. Thanks.",
+          "audio": "A2_19_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_19_B",
+      "location": "Exhibition hall",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Can you tell me how to get to the exhibition exit?",
+          "audio": "A2_19_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "walk past the ticket desk",
+                  "ticket desk",
+                  "desk"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Walk past the ticket desk.",
+          "example": "Walk past the ticket desk."
+        },
+        {
+          "speaker": "npc",
+          "line": "Do I turn left or right there?",
+          "audio": "A2_19_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "turn right at the desk",
+                  "right desk"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Turn right at the desk.",
+          "example": "Turn right at the desk."
+        },
+        {
+          "speaker": "npc",
+          "line": "Where will I see the exit sign?",
+          "audio": "A2_19_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it is above the glass doors",
+                  "glass doors",
+                  "doors"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It is above the glass doors.",
+          "example": "It is above the glass doors."
+        },
+        {
+          "speaker": "npc",
+          "line": "Let me make sure I got that. Could you say your last answer again?",
+          "audio": "A2_19_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "it is above the glass doors",
+                  "glass doors",
+                  "doors"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: It is above the glass doors.",
+          "example": "It is above the glass doors."
+        },
+        {
+          "speaker": "npc",
+          "line": "Sounds good. Thank you.",
+          "audio": "A2_19_B_5"
+        }
+      ]
+    }
+  ]
+}

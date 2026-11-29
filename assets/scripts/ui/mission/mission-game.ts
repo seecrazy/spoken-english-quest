@@ -1,0 +1,509 @@
+import { Node, UITransform, Vec3 } from 'cc';
+import type { EventTouch, Label } from 'cc';
+import { COFFEE, describe, exactOrder } from '../../domain/mission/coffee';
+import type { CoffeeId, Hotspot, Target, Tile } from '../../domain/mission/maps';
+import { PLANS } from '../../domain/mission/meeting';
+import { NAVIGATION } from '../../domain/mission/navigation';
+import { SHOPPING, shoppingTotal } from '../../domain/mission/shopping';
+import type { MissionSession, MissionStore } from '../../domain/mission/session';
+import type { Settings } from '../../domain/progress';
+import type { Stars } from '../../domain/session';
+import type { Voice } from '../../voice/voice';
+import { heardReply } from '../../voice/voice';
+import { button, card, frame, text } from '../draw';
+import { CELL, MissionMap } from './map-view';
+
+const paper = '#F4E9CD';
+const bright = '#FFE093';
+const dark = '#182D34';
+const muted = '#C5D4C7';
+type Recording = 'starting' | 'listening' | 'transcribing';
+interface Options {
+  voice: Voice;
+  settings: Settings;
+  store: MissionStore;
+  leave(): void;
+  replay(): void;
+  finished(stars: Stars): void;
+  speak(line: string, target: Target, replay: boolean): string | undefined;
+  silence(): void;
+  talking(): boolean;
+  effect(name: 'tap' | 'retry'): void;
+  reducedMotion: boolean;
+}
+
+export class MissionGame {
+  readonly root: Node;
+  private readonly world: MissionMap;
+  private readonly session: MissionSession;
+  private readonly options: Options;
+  private hud?: Node;
+  private mic?: Label;
+  private countdown?: ReturnType<typeof setTimeout>;
+  private route: Tile[] = [];
+  private destination?: Hotspot;
+  private travel = 0;
+  private clock = 0;
+  private note = '';
+  private recording?: Recording;
+  private live = true;
+  private captureGeneration = 0;
+  private completed = false;
+  private showingNotes = false;
+  private rejected = false;
+  private listenUntil = 0;
+  private spokenLine?: string;
+  private voiceError = false;
+  private heard = '';
+  private exampleOpen = false;
+  private readonly cafe: boolean;
+
+  constructor(root: Node, session: MissionSession, options: Options) {
+    this.root = root;
+    this.session = session;
+    this.options = options;
+    this.cafe = session.id === 'cafe';
+
+    button(root, '‹ Stages', 37, 49, 110, 52, options.leave);
+    const task = { meeting: 'B2 · Meeting', coffee: 'A1 · Coffee order', navigation: 'A1 · Directions', shopping: 'A1 · Shopping' };
+    text(root, task[session.world.kind], 166, 50, 360, 47, 23, muted, true);
+    text(root, session.mode === 'practice' ? 'Practice' : 'Mission', 540, 50, 170, 45, 22, bright, true, true);
+    text(root, session.map.title, 38, 101, 673, 62, 46, paper, true);
+    if (this.cafe) {
+      const goal = card(root, 39, 165, 672, 37, '#2D4638', 10, '#47644D');
+      text(goal, session.goal, 13, 0, 645, 37, 23, '#F4D6A3', true);
+    } else text(root, session.goal, 39, 161, 668, 39, 26, bright, true);
+    this.world = new MissionMap(root, session, (spot) => this.go(spot, spot), options.reducedMotion);
+    this.world.root.on(Node.EventType.TOUCH_END, this.walkTap, this);
+    this.note = session.reply.note || (this.cafe ? 'Tap the counter to talk to Lily.' : 'Tap the ground to walk. Tap people or objects to interact.');
+    this.render();
+  }
+
+  update(dt: number): void {
+    if (!this.live) return;
+    const elapsed = Math.min(dt, 0.06);
+    this.clock += elapsed;
+    this.world.speakAt(this.session.target, this.options.talking(), this.recording === 'listening');
+    const motion = !this.options.reducedMotion;
+    if (this.completed) {
+      if (this.cafe) this.world.drawPlayer(this.session.position, this.clock, false, 0, elapsed);
+      return;
+    }
+    if (this.mic && !this.recording) {
+      const label = this.readyMicLabel();
+      if (label !== this.mic.string) this.mic.string = label;
+    }
+    if (this.mic && this.recording === 'listening') {
+      const seconds = Math.max(0, Math.ceil(this.listenUntil - this.clock));
+      const hold = this.options.settings.recordMode === 'hold';
+      const label = `Listening · ${seconds}s · ${hold ? 'Release to send' : 'Tap to send'}`;
+      if (label !== this.mic.string) this.mic.string = label;
+    }
+    const session = this.session;
+    if (session.tick(elapsed * 1000)) {
+      this.note = 'The pickup light is on. Go claim your drink.';
+      if (session.target === 'pickup' && !this.recording) this.speak();
+      if (this.cafe && !this.recording) this.options.effect('tap');
+      this.save();
+      if (this.recording) this.world.refresh(session);
+      else this.render();
+    }
+
+    const next = this.route[0];
+    const from = session.position;
+    if (!next) {
+      this.world.drawPlayer(from, this.clock, false, 0, elapsed);
+      return;
+    }
+    this.travel += elapsed / 0.142;
+    const time = Math.min(this.travel, 1);
+    const dx = next.x - from.x;
+    this.world.drawPlayer({ x: from.x + dx * time, y: from.y + (next.y - from.y) * time }, this.clock, motion, dx, elapsed);
+    if (time < 1) return;
+    session.move(next);
+    this.route.shift();
+    this.travel = 0;
+    if (!this.route.length) this.arrive();
+  }
+
+  suspend(): void {
+    this.cancelSpeech(false);
+    this.options.silence();
+    this.spokenLine = undefined;
+    this.voiceError = false;
+    this.heard = '';
+    this.route = [];
+    this.destination = undefined;
+    this.travel = 0;
+    this.world.cursor();
+    this.save();
+    if (this.live) this.render();
+  }
+
+  resumeAudio(): void {
+    if (!this.live || this.completed || !this.session.target) return;
+    this.speak();
+    this.render();
+  }
+
+  dispose(): void {
+    this.live = false;
+    this.cancelSpeech(false);
+    this.options.silence();
+    this.save();
+  }
+
+  private walkTap(event: EventTouch): void {
+    const point = event.getUILocation();
+    const box = this.world.root.getComponent(UITransform)!;
+    const local = box.convertToNodeSpaceAR(new Vec3(point.x, point.y, 0));
+    this.go({ x: Math.floor((local.x + box.width / 2) / CELL), y: Math.floor((box.height / 2 - local.y) / CELL) });
+  }
+
+  private go(tile: Tile, spot?: Hotspot): void {
+    if (!this.live || this.completed || this.recording) return;
+    if (spot && this.session.target === spot.id && !this.route.length &&
+      this.session.world.kind === 'coffee' && spot.id === 'pickup' &&
+      this.session.world.ticket?.phase === 'claimed') {
+      this.commit('pickup');
+      return;
+    }
+    const stride = this.cafe && this.travel > 0 ? this.route[0] : undefined;
+    const path = this.session.path(tile, Boolean(spot), stride);
+    if (!path) {
+      this.note = 'Find a route around the furniture or walls.';
+      this.render();
+      return;
+    }
+    this.options.silence();
+    this.spokenLine = undefined;
+    this.voiceError = false;
+    this.heard = '';
+    this.exampleOpen = false;
+    this.showingNotes = false;
+    this.rejected = false;
+    this.session.clearInteraction();
+    this.route = stride ? [stride, ...path] : path;
+    if (!stride) this.travel = 0;
+    this.destination = spot;
+    this.world.cursor(this.route[this.route.length - 1], this.route);
+    if (!this.route.length) this.arrive();
+    else {
+      this.note = spot ? `Walking to ${spot.label}…` : 'Walk up to an object or person to interact.';
+      this.render();
+    }
+  }
+
+  private arrive(): void {
+    const spot = this.destination;
+    this.destination = undefined;
+    this.world.cursor();
+    if (spot && this.session.interact(spot.id)) {
+      this.note = this.session.reply.note;
+      this.speak();
+    }
+    this.save();
+    this.render();
+  }
+
+  private commit(target: Hotspot['id']): void {
+    if (this.recording || !this.session.interact(target, true)) return;
+    this.note = this.session.reply.note;
+    this.speak();
+    if (this.cafe) {
+      this.rejected = target === 'friend' && !this.session.stars;
+      if (this.rejected) this.world.rejectDelivery();
+      if (!this.session.stars) this.options.effect(this.rejected ? 'retry' : 'tap');
+    }
+    this.save();
+    this.render();
+  }
+
+  private save(): void {
+    const stars = this.session.stars;
+    if (stars && !this.completed) {
+      this.completed = true;
+      this.options.store.write(this.session);
+      this.options.finished(stars);
+    } else if (!stars) this.options.store.write(this.session);
+  }
+
+  private afterSpeech(token: number, speech: string): void {
+    const previousExample = this.session.guidance()[0]?.speech;
+    if (!this.session.respond(token, speech)) return;
+    if (previousExample !== this.session.guidance()[0]?.speech) this.exampleOpen = false;
+    this.heard = heardReply(speech);
+    this.note = this.session.reply.note;
+    this.speak(this.session.reply.replay === true);
+    this.save();
+    this.render();
+  }
+
+  private speak(replay = true): void {
+    this.voiceError = false;
+    this.spokenLine = this.session.target ? this.options.speak(this.session.reply.line, this.session.target, replay) : undefined;
+  }
+
+  voiceUnavailable(): void {
+    if (!this.live) return;
+    this.voiceError = true;
+    this.render();
+  }
+
+  private async capture(): Promise<void> {
+    if (this.recording || this.options.talking() || !this.session.acceptsSpeech()) return;
+    this.options.silence();
+    const token = this.session.ticket();
+    if (token === undefined) return;
+    const generation = ++this.captureGeneration;
+    const current = () => generation === this.captureGeneration && this.live;
+    this.heard = '';
+    this.recording = 'starting';
+    if (this.mic) this.mic.string = 'Opening the microphone…';
+    const limit = this.session.id === 'meeting' ? 15 : 5;
+    try {
+      const sample = await this.options.voice.capture(limit, () => {
+        if (!current()) return;
+        this.recording = 'listening';
+        this.listenUntil = this.clock + limit;
+        if (this.mic) this.mic.string = 'Listening…';
+        this.countdown = setTimeout(() => this.stopCapture(), limit * 1000);
+      });
+      if (!current()) return;
+      clearTimeout(this.countdown);
+      this.recording = undefined;
+      if (sample.duration >= 0.2 && sample.text.trim()) this.afterSpeech(token, sample.text);
+      else {
+        this.note = sample.text.trim() ? 'Hold the microphone a little longer and try again.'
+          : 'No speech was recognized. Wait for Listening, then try again.';
+        this.render();
+      }
+    } catch (error) {
+      if (!current()) return;
+      clearTimeout(this.countdown);
+      this.recording = undefined;
+      this.note = error instanceof Error ? error.message : 'Microphone unavailable.';
+      this.render();
+    }
+  }
+
+  private stopCapture(): void {
+    if (this.recording !== 'listening' && this.recording !== 'starting') return;
+    this.recording = 'transcribing';
+    this.options.voice.stop();
+    if (this.mic) this.mic.string = 'Recognizing speech…';
+  }
+
+  private cancelSpeech(showMessage: boolean): void {
+    clearTimeout(this.countdown);
+    this.captureGeneration++;
+    if (!this.recording) return;
+    this.recording = undefined;
+    this.options.voice.cancel();
+    if (showMessage) {
+      this.note = 'Recording canceled.';
+      this.render();
+    }
+  }
+
+  private render(): void {
+    this.world.refresh(this.session);
+    if (this.hud?.isValid) {
+      this.hud.removeFromParent();
+      this.hud.destroy();
+    }
+    this.mic = undefined;
+    const guidance = this.route.length ? undefined : this.session.guidance()[0];
+    const action = this.actionLabel();
+    const example = !action && this.exampleOpen ? guidance : undefined;
+    const hud = this.hud = card(this.root, 39, 953, 672, example ? 371 : 329, this.cafe ? '#F8EFD9' : '#F5E8CC', 22,
+      this.cafe ? '#C8A56E' : undefined);
+    if (this.cafe) card(hud, 25, 49, 622, 2, '#D6C8A8', 1);
+    const state = this.session.world;
+    const stars = this.session.stars;
+    if (stars) {
+      text(hud, 'Mission complete  ' + '★'.repeat(stars), 25, 19, 618, 62, 39, '#244650', true);
+      text(hud, this.resultLabel(), 25, 88, 618, 51, 28, dark, true);
+      text(hud, this.session.mode === 'practice' ? 'Practice result saved.' : 'Mission result saved.', 25, 154, 618, 45, 22, dark);
+      button(hud, 'Play again', 25, 226, 295, 70, this.options.replay, true);
+      button(hud, 'Back to stages', 348, 226, 295, 70, this.options.leave);
+      return;
+    }
+
+    text(hud, this.sceneStatus(), 25, 11, state.kind === 'meeting' ? 464 : 622, 40, 24, '#294B50', true);
+    if (state.kind === 'meeting') {
+      button(hud, this.showingNotes ? 'Hide notes' : 'Notes', 508, 9, 138, 40, () => {
+        if (this.recording) return;
+        this.showingNotes = !this.showingNotes;
+        this.render();
+      });
+      if (this.showingNotes) {
+        const notes = [
+          state.staffing ? 'Friday: 12 tickets available · full launch 30 · pilot 8' : 'Ask Support about staffing and ticket estimates.',
+          state.customer ? 'Customers need an update on Friday, whichever day we launch.' : 'Ask Communications what customers were promised.',
+          state.calendar ? 'Tuesday has extra staff and can handle 36 tickets.' : 'Ask the project lead about Tuesday.',
+        ];
+        for (const [index, note] of notes.entries()) {
+          const row = card(hud, 24, 65 + index * 75, 624, 63, '#FCF3DC', 10);
+          text(row, note, 12, 3, 599, 57, 23, dark);
+        }
+        return;
+      }
+    }
+    const reply = this.route.length ? '' : this.spokenLine ?? this.session.reply.line;
+    text(hud, reply || this.note, 25, 52, 622, this.heard ? 61 : 78, 26, dark, true);
+    const note = this.options.store.storageFailed ? 'Could not save progress to this device.'
+      : this.voiceError ? 'Voice clip unavailable. Try Replay.' : reply ? this.note : '';
+    text(hud, note, 25, this.heard ? 111 : 130, 622, 39, 20, this.rejected ? '#9B3D26' : '#4F5749', this.rejected);
+    if (this.heard) text(hud, this.heard, 25, 148, 622, 25, 17, '#3E624F');
+
+    const target = this.session.target;
+    if (action && target) {
+      if (this.cafe) {
+        const control = card(hud, 24, 176, 624, 69, '#315545', 15, '#57735C');
+        text(control, action, 9, 2, 606, 65, 26, '#FFF2CD', true, true);
+        control.on(Node.EventType.TOUCH_START, () => control.setScale(0.986, 0.966, 1));
+        control.on(Node.EventType.TOUCH_CANCEL, () => control.setScale(1, 1, 1));
+        control.on(Node.EventType.TOUCH_END, () => { control.setScale(1, 1, 1); this.commit(target); });
+      } else button(hud, action, 24, 170, 624, 55, () => this.commit(target), true);
+    }
+    if (this.session.acceptsSpeech()) {
+      const mic = card(hud, 24, action ? 234 : 193, 623, 73, this.cafe ? '#D89963' : '#E8A76D', 22);
+      const hold = this.options.settings.recordMode === 'hold';
+      this.mic = text(mic, this.readyMicLabel(), 10, 1, 603, 71, 28, dark, true, true);
+      if (hold) {
+        mic.on(Node.EventType.TOUCH_START, () => void this.capture());
+        mic.on(Node.EventType.TOUCH_END, () => this.stopCapture());
+        mic.on(Node.EventType.TOUCH_CANCEL, () => this.cancelSpeech(true));
+      } else {
+        mic.on(Node.EventType.TOUCH_END, () => this.recording ? this.stopCapture() : void this.capture());
+      }
+      if (guidance && !action) {
+        const toggle = button(hud, this.exampleOpen ? 'Hide example' : 'Example', 478, 274, 169, 39, () => {
+          if (this.recording) return;
+          this.exampleOpen = !this.exampleOpen;
+          if (this.exampleOpen) {
+            this.session.useHint();
+            this.save();
+          }
+          this.render();
+        });
+        toggle.name = 'Toggle example';
+        text(hud, guidance.label, 181, 277, 290, 32, 18, '#416653', true);
+        if (example) {
+          const strip = card(hud, 24, 319, 624, 43, '#EDE0C1', 9);
+          text(strip, `“${example.speech}”`, 10, 2, 604, 39, 23, '#1D4039', true);
+        }
+      }
+      if (this.spokenLine && !action) button(hud, 'Replay', 24, 274, 145, 39, () => {
+        if (this.recording) return;
+        this.speak();
+        this.render();
+      });
+      return;
+    }
+    if (!action) {
+      text(hud, this.direction(), 25, 177, 620, 62, 22, '#627168');
+      if (this.cafe && state.kind === 'coffee') {
+        const next = state.edits || !state.ticket ? 0 : state.ticket.phase === 'carried' ? 2 : 1;
+        for (const [index, label] of ['Order', 'Pick up', 'Deliver'].entries()) {
+          const active = next === index;
+          const step = card(hud, 24 + 211 * index, 255, 201, 44, active ? '#315545' : '#E9DFC6', 10);
+          text(step, `${index < next ? '✓' : index + 1}   ${label}`, 5, 0, 191, 43, 21, active ? '#FFF2CD' : '#53664E', true, true);
+        }
+      }
+    }
+  }
+
+  private readyMicLabel(): string {
+    if (this.options.talking()) return 'Listen…';
+    return this.options.settings.recordMode === 'hold' ? 'Hold to speak' : 'Tap to speak';
+  }
+
+  private resultLabel(): string {
+    const state = this.session.world;
+    switch (state.kind) {
+      case 'coffee': return `Delivered ${describe(state.ticket!.order)}`;
+      case 'meeting': return PLANS[state.plan].label + ' · Approved';
+      case 'navigation': return `Reached ${NAVIGATION[state.id].destination}`;
+      case 'shopping': return `Collected ${SHOPPING[state.id].item} · Paid $${shoppingTotal(state)}`;
+    }
+  }
+
+  private sceneStatus(): string {
+    const state = this.session.world;
+    switch (state.kind) {
+      case 'coffee': {
+        if (state.edits) return `Revised order  ${describe(state.draft)}`;
+        if (!state.ticket) return this.cafe && !state.draft.drink ? 'Order at the counter' : `Order draft  ${describe(state.draft)}`;
+        const { number, order, phase } = state.ticket;
+        const labels = { brewing: 'Brewing', ready: 'Ready', claimed: 'On tray', carried: 'In hand', delivered: 'Delivered' };
+        return `#${number}  ${describe(order)} · ${labels[phase]}`;
+      }
+      case 'meeting': return `${PLANS[state.plan].label}   ${state.supports ? '✓ Support' : '○ Support'}  ${state.announces ? '✓ Update' : '○ Update'}`;
+      case 'navigation': {
+        const { landmark, direction } = NAVIGATION[state.id];
+        if (state.stage === 'landmark') return `Route saved · ${direction} · Find ${landmark}`;
+        if (state.stage === 'destination') return `Checked ${landmark} · Head to the entrance`;
+        return state.stage === 'ask' ? 'Route · Ask for directions' : state.stage === 'turn' ? 'Route · Confirm the turn' : 'Route · Ask them to repeat if needed';
+      }
+      case 'shopping': {
+        const budget = SHOPPING[state.id].budget;
+        if (state.stage === 'bag') return `Paid $${shoppingTotal(state)} · Ready for pickup`;
+        if (state.stage === 'ask') return `Budget $${budget} · Ask for a price`;
+        if (state.stage === 'quote' && state.id === 'market') return `Price $${shoppingTotal(state)} / bag · Budget $${budget}`;
+        return `Total $${shoppingTotal(state)} · Budget $${budget}${state.stage === 'pay' ? ' · Payment due' : ''}`;
+      }
+    }
+  }
+
+  private actionLabel(): string | undefined {
+    const { world, target } = this.session;
+    if (world.kind === 'coffee') {
+      if (target === 'pickup' && world.ticket?.phase === 'claimed') return 'Take cup';
+      if (target === 'friend' && world.ticket?.phase === 'carried') return 'Hand over cup';
+    }
+    if (world.kind === 'navigation') {
+      if (target === 'landmark' && world.stage === 'landmark') return 'Check landmark';
+      if (target === 'destination' && world.stage === 'destination') return `Go through door`;
+    }
+    if (world.kind === 'shopping') {
+      if (target === 'vendor' && world.stage === 'pay') return `Pay $${shoppingTotal(world)}`;
+      if (target === 'bag' && world.stage === 'bag') return 'Collect order';
+    }
+    return undefined;
+  }
+
+  private direction(): string {
+    const world = this.session.world;
+    if (world.kind === 'meeting') return 'Read the whiteboard or speak with the team.';
+    if (world.kind === 'navigation') {
+      const map = NAVIGATION[world.id];
+      if (world.stage === 'landmark') return `Follow the signs to ${map.landmark} first.`;
+      if (world.stage === 'destination') return `Walk to ${map.destination}.`;
+      return 'Walk over and ask for directions.';
+    }
+    if (world.kind === 'shopping') {
+      if (world.stage === 'bag') return 'The pickup sign is lit. Go collect your order.';
+      return 'Check the price tags, then ask at the counter.';
+    }
+    return this.coffeeDirection(this.session.id as CoffeeId);
+  }
+
+  private coffeeDirection(id: CoffeeId): string {
+    const world = this.session.world;
+    if (world.kind !== 'coffee') return '';
+    const ticket = world.ticket;
+    if (world.edits) return 'Confirm the correction at the counter to replace your order.';
+    if (ticket?.phase === 'carried') {
+      const { goal, friend } = COFFEE[id];
+      return exactOrder(ticket.order, goal)
+        ? `Walk over to ${friend} and hand over the cup.`
+        : 'That cup does not match the order. Tell the barista what to change.';
+    }
+    if (ticket?.phase === 'ready' || ticket?.phase === 'claimed') return 'Go to pickup. Say your order number, then take the cup.';
+    if (ticket?.phase === 'brewing') return 'Head to pickup while your drink brews.';
+    return 'Check the menu or head to the counter.';
+  }
+
+}

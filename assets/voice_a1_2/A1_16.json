@@ -1,0 +1,172 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 16,
+  "title": "Apologize",
+  "objective": "Make a simple apology.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_16_A",
+      "location": "Arriving late",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi. We started ten minutes ago.",
+          "audio": "A1_16_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i am sorry i am late",
+                  "sorry late"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I am sorry I am late.",
+          "example": "I am sorry I am late."
+        },
+        {
+          "speaker": "npc",
+          "line": "Did you miss your bus?",
+          "audio": "A1_16_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i missed the bus",
+                  "missed bus"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I missed the bus.",
+          "example": "Yes, I missed the bus."
+        },
+        {
+          "speaker": "npc",
+          "line": "Can you sit here now?",
+          "audio": "A1_16_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, of course",
+                  "course"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, of course.",
+          "example": "Yes, of course."
+        },
+        {
+          "speaker": "npc",
+          "line": "Perfect. I understand.",
+          "audio": "A1_16_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_16_B",
+      "location": "Bumping into someone",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Oh! You bumped into me.",
+          "audio": "A1_16_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i am sorry about that",
+                  "sorry about",
+                  "about"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I am sorry about that.",
+          "example": "I am sorry about that."
+        },
+        {
+          "speaker": "npc",
+          "line": "Are you all right?",
+          "audio": "A1_16_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i am fine"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I am fine.",
+          "example": "Yes, I am fine."
+        },
+        {
+          "speaker": "npc",
+          "line": "Can you give me a little room?",
+          "audio": "A1_16_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "of course",
+                  "course"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Of course.",
+          "example": "Of course."
+        },
+        {
+          "speaker": "npc",
+          "line": "That helps. Thanks.",
+          "audio": "A1_16_B_4"
+        }
+      ]
+    }
+  ]
+}

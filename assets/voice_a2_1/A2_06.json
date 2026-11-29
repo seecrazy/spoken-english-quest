@@ -1,0 +1,201 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 6,
+  "title": "Buy a Ticket",
+  "objective": "Ask about departure times and ticket types.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_06_A",
+      "location": "Train station",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Which city are you traveling to by train?",
+          "audio": "A2_06_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i need a ticket to brighton",
+                  "ticket brighton"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I need a ticket to Brighton.",
+          "example": "I need a ticket to Brighton."
+        },
+        {
+          "speaker": "npc",
+          "line": "Single or return?",
+          "audio": "A2_06_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "a return ticket, please",
+                  "return ticket",
+                  "ticket"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: A return ticket, please.",
+          "example": "A return ticket, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Are you leaving today?",
+          "audio": "A2_06_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i am leaving today",
+                  "leaving today",
+                  "today"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I am leaving today.",
+          "example": "Yes, I am leaving today."
+        },
+        {
+          "speaker": "npc",
+          "line": "Perfect. I understand.",
+          "audio": "A2_06_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_06_B",
+      "location": "Coach station",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Which bus do you need?",
+          "audio": "A2_06_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i need a bus to oxford",
+                  "bus oxford"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I need a bus to Oxford.",
+          "example": "I need a bus to Oxford."
+        },
+        {
+          "speaker": "npc",
+          "line": "What time would you like to leave?",
+          "audio": "A2_06_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like to leave at noon",
+                  "leave noon",
+                  "i would like to leave at twelve"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like to leave at noon.",
+          "example": "I would like to leave at noon."
+        },
+        {
+          "speaker": "npc",
+          "line": "Do you want one ticket or two?",
+          "audio": "A2_06_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "two tickets, please",
+                  "two tickets",
+                  "2 tickets, please",
+                  "2 tickets"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Two tickets, please.",
+          "example": "Two tickets, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Before you go, can you repeat that one last time?",
+          "audio": "A2_06_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "two tickets, please",
+                  "two tickets",
+                  "2 tickets, please",
+                  "2 tickets"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: Two tickets, please.",
+          "example": "Two tickets, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "That helps. Thanks.",
+          "audio": "A2_06_B_5"
+        }
+      ]
+    }
+  ]
+}

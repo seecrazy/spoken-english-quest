@@ -1,0 +1,195 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 1,
+  "title": "Order a Meal",
+  "objective": "Order a main dish and give a preference.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_01_A",
+      "location": "Sit-down restaurant",
+      "character": "Tom",
+      "theme": "restaurant",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Good evening. Are you ready to order your main course?",
+          "audio": "A2_01_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like the chicken",
+                  "chicken"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like the chicken.",
+          "example": "I would like the chicken."
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like rice or potatoes with that?",
+          "audio": "A2_01_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like rice, please",
+                  "rice"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like rice, please.",
+          "example": "I would like rice, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Is there anything you want to leave out?",
+          "audio": "A2_01_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "no",
+                  "no thanks",
+                  "not really"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: No onions, please.",
+          "example": "No onions, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Perfect. I understand.",
+          "audio": "A2_01_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_01_B",
+      "location": "Fast-food counter",
+      "character": "Maya",
+      "theme": "restaurant",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Can I take your order?",
+          "audio": "A2_01_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "can i have a burger, please",
+                  "burger"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Can I have a burger, please?",
+          "example": "Can I have a burger, please?"
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like fries or a salad?",
+          "audio": "A2_01_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like fries, please",
+                  "fries"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like fries, please.",
+          "example": "I would like fries, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Is that for here or to go?",
+          "audio": "A2_01_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "to go, please",
+                  "go"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: To go, please.",
+          "example": "To go, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Let me make sure I got that. Could you say your last answer again?",
+          "audio": "A2_01_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "to go, please",
+                  "go"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: To go, please.",
+          "example": "To go, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "That helps. Thanks.",
+          "audio": "A2_01_B_5"
+        }
+      ]
+    }
+  ]
+}

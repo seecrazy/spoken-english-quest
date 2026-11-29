@@ -1,0 +1,199 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 13,
+  "title": "Ask About Rules",
+  "objective": "Check what you can and cannot do.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_13_A",
+      "location": "Library",
+      "character": "Tom",
+      "theme": "campus",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Welcome to the library. Do you have a question about the rules?",
+          "audio": "A2_13_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "can i bring a drink inside",
+                  "drink inside",
+                  "inside"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Can I bring a drink inside?",
+          "example": "Can I bring a drink inside?"
+        },
+        {
+          "speaker": "npc",
+          "line": "Water is fine. Are phone calls allowed here?",
+          "audio": "A2_13_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "no, phone calls are not allowed",
+                  "not allowed",
+                  "allowed"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: No, phone calls are not allowed.",
+          "example": "No, phone calls are not allowed."
+        },
+        {
+          "speaker": "npc",
+          "line": "Where should you go to make a call?",
+          "audio": "A2_13_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i should go outside",
+                  "go outside",
+                  "outside"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I should go outside.",
+          "example": "I should go outside."
+        },
+        {
+          "speaker": "npc",
+          "line": "All right. See you soon.",
+          "audio": "A2_13_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_13_B",
+      "location": "Swimming pool",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Welcome to the pool. Do you want to ask about the rules?",
+          "audio": "A2_13_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "do i have to wear a swimming cap",
+                  "swimming cap",
+                  "cap"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Do I have to wear a swimming cap?",
+          "example": "Do I have to wear a swimming cap?"
+        },
+        {
+          "speaker": "npc",
+          "line": "Yes. Can people run near the pool?",
+          "audio": "A2_13_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "no, we cannot run",
+                  "cannot run",
+                  "run"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: No, we cannot run.",
+          "example": "No, we cannot run."
+        },
+        {
+          "speaker": "npc",
+          "line": "Do you have a cap with you?",
+          "audio": "A2_13_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i have one",
+                  "one"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I have one.",
+          "example": "Yes, I have one."
+        },
+        {
+          "speaker": "npc",
+          "line": "Let me make sure I got that. Could you say your last answer again?",
+          "audio": "A2_13_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "yes, i have one",
+                  "one"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: Yes, I have one.",
+          "example": "Yes, I have one."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thank you. That is all I need.",
+          "audio": "A2_13_B_5"
+        }
+      ]
+    }
+  ]
+}

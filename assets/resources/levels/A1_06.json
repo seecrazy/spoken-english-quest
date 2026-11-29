@@ -1,0 +1,186 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 6,
+  "title": "Tell the Time",
+  "objective": "Say what time it is.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_06_A",
+      "location": "Meeting a friend",
+      "character": "Avery",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "The movie starts at eight. Can you meet me at seven thirty?",
+          "audio": "A1_06_A_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Confirm the time the speaker asked for.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "seven thirty",
+                  "7:30",
+                  "half past seven",
+                  "half past 7"
+                ]
+              }
+            ]
+          },
+          "example": "Seven thirty works for me."
+        },
+        {
+          "speaker": "npc",
+          "line": "Great. Is that in the morning or in the evening?",
+          "audio": "A1_06_A_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Clarify whether it is morning or evening.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "evening",
+                  "p.m.",
+                  "pm",
+                  "tonight",
+                  "at night"
+                ]
+              }
+            ]
+          },
+          "example": "In the evening."
+        },
+        {
+          "speaker": "npc",
+          "line": "Let’s meet by the front door. Is that okay?",
+          "audio": "A1_06_A_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Confirm that the meeting place works for you.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "got it",
+                  "that's right",
+                  "correct",
+                  "okay",
+                  "right"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, that's fine."
+        },
+        {
+          "speaker": "npc",
+          "line": "Great. See you at seven thirty!",
+          "audio": "A1_06_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_06_B",
+      "location": "Shuttle stop",
+      "character": "Tom",
+      "theme": "airport",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi! Are you waiting for the shuttle? I can check the schedule.",
+          "audio": "A1_06_B_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Ask when the shuttle leaves.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "what time",
+                  "when"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "example": "What time does the shuttle leave?"
+        },
+        {
+          "speaker": "npc",
+          "line": "The next shuttle leaves at nine fifteen. Can you say that back?",
+          "audio": "A1_06_B_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Repeat the time.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "nine fifteen",
+                  "9:15",
+                  "quarter past nine",
+                  "quarter past 9"
+                ]
+              }
+            ]
+          },
+          "example": "Nine fifteen."
+        },
+        {
+          "speaker": "npc",
+          "line": "It leaves from gate two. Did you get that?",
+          "audio": "A1_06_B_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Confirm the gate or say that you understand.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "got it",
+                  "gate two",
+                  "gate 2",
+                  "yes"
+                ]
+              }
+            ]
+          },
+          "example": "Got it, gate two."
+        },
+        {
+          "speaker": "npc",
+          "line": "That’s right. Have a good trip!",
+          "audio": "A1_06_B_4"
+        }
+      ]
+    }
+  ]
+}

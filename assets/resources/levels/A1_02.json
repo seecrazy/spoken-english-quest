@@ -1,0 +1,182 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 2,
+  "title": "Say Where You Are From",
+  "objective": "Tell someone where you come from.",
+  "synonymGroups": {
+    "origin": {
+      "label": "Include the key detail in your reply",
+      "any": [
+        "i'm from",
+        "i am from",
+        "i come from",
+        "from"
+      ],
+      "followingWords": 1
+    }
+  },
+  "variants": [
+    {
+      "id": "A1_02_A",
+      "location": "Passport control",
+      "character": "Morgan",
+      "theme": "airport",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hello. Where are you from?",
+          "audio": "A1_02_A_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say the country you come from.",
+          "expect": {
+            "minSeconds": 0.65,
+            "groups": [
+              "origin"
+            ]
+          },
+          "example": "I'm from Canada."
+        },
+        {
+          "speaker": "npc",
+          "line": "Are you here on vacation?",
+          "audio": "A1_02_A_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you are visiting on vacation.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "i'm here",
+                  "on vacation",
+                  "for work"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, I'm here on vacation."
+        },
+        {
+          "speaker": "npc",
+          "line": "Before you go, could you tell me your nationality?",
+          "audio": "A1_02_A_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "State your nationality.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i am",
+                  "i'm",
+                  "my nationality is"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "example": "I am Canadian."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks. Enjoy your stay.",
+          "audio": "A1_02_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_02_B",
+      "location": "International student meetup",
+      "character": "Avery",
+      "theme": "campus",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi, I’m Avery. What country are you from?",
+          "audio": "A1_02_B_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say where you are from.",
+          "expect": {
+            "minSeconds": 0.65,
+            "groups": [
+              "origin"
+            ]
+          },
+          "example": "I am from Canada."
+        },
+        {
+          "speaker": "npc",
+          "line": "Is English one of the languages you speak?",
+          "audio": "A1_02_B_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you speak English.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "i am",
+                  "i do",
+                  "i don't",
+                  "i am not"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, I do."
+        },
+        {
+          "speaker": "npc",
+          "line": "Great! What other language do you speak?",
+          "audio": "A1_02_B_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Name another language you speak.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i speak",
+                  "i can speak",
+                  "i also speak"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "example": "I also speak Spanish."
+        },
+        {
+          "speaker": "npc",
+          "line": "Nice talking to you. See you in class.",
+          "audio": "A1_02_B_4"
+        }
+      ]
+    }
+  ]
+}

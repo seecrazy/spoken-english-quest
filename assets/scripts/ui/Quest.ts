@@ -1,0 +1,960 @@
+import { _decorator, AudioSource, Canvas, Component, Label, Node, SubContextView, sys, tween, UITransform, Vec3, view } from 'cc';
+import type { AudioClip } from 'cc';
+import { MissionSession, MissionStore, missionIds } from '../domain/mission/session';
+import type { MissionMode } from '../domain/mission/session';
+import { MAPS } from '../domain/mission/maps';
+import type { MissionId } from '../domain/mission/maps';
+import { MissionGame } from './mission/mission-game';
+import { loadDialog, pickVariant } from '../domain/dialog';
+import { LEVELS, ROUND_LIMIT, STAGE_COUNT, STAGES_PER_LEVEL, validStage, VARIANT_COUNT } from '../domain/model';
+import type { Catalog, Level, NpcNode, Scene, Variant, VoiceSample } from '../domain/model';
+import { Progress } from '../domain/progress';
+import { sceneKey, Session } from '../domain/session';
+import type { Checkpoint } from '../domain/session';
+import { heardReply, onSuspended, openVoiceSettings, Voice } from '../voice/voice';
+import { launchQuery, publishRank, rankingContext, reward, share, supportsReward, wechatOptions } from '../voice/wechat-platform';
+import type { FieldTarget } from '../domain/mission/field';
+import { FieldMap } from './mission/field-map';
+import { Soundtrack } from './sound';
+import { fetchCatalog, fetchScene, fetchVoice } from './content-assets';
+import { button, card, color, doorway, frame, palette, text } from './draw';
+import { dialogueVoiceFallback, missionVoice } from './voice-lines';
+
+const { ccclass, property } = _decorator;
+type Mode = MissionMode;
+type Phase = 'explore' | 'npc' | 'waiting' | 'starting' | 'recording' | 'judging' | 'deliver' | 'submitted';
+const LEVEL_NAMES = ['Survival English', 'Everyday life', 'Keep it going', 'Make your case', 'Think on your feet', 'Speak with precision'];
+@ccclass('Quest')
+export class Quest extends Component {
+  @property
+  enableWechatRecognition = false;
+
+  private page!: Node;
+  private audio!: AudioSource;
+  private soundtrack!: Soundtrack;
+  private field?: FieldMap;
+  private briefRead = false;
+  private fieldMessage = '';
+  private stagedSession?: Session;
+  private encounterHud?: Node;
+  private progress = new Progress(sys.localStorage);
+  private missionStore = new MissionStore(sys.localStorage);
+  private mission?: MissionGame;
+  private voice!: Voice;
+  private removeSuspend?: () => void;
+  private catalog?: Catalog;
+  private readonly scenes = new Map<string, Scene>();
+  private level: Level = 'A1';
+  private indexPage = 0;
+  private session?: Session;
+  private mode: Mode = 'practice';
+  private phase: Phase = 'waiting';
+  private lastNpc?: NpcNode;
+  private voiceCaption?: string;
+  private voiceBriefing?: string;
+  private voicePending = false;
+  private npcAudioUnavailable = false;
+  private timer?: ReturnType<typeof setTimeout>;
+  private audioGeneration = 0;
+  private heard = '';
+  private screenGeneration = 0;
+  private status?: Label;
+  private microphoneText?: Label;
+  private microphone?: Node;
+  private message = '';
+  private remaining = 0;
+  private authorizeBusy = false;
+  private held = false;
+  private weeklyWeek?: number;
+  private challengeVariant?: 'last';
+  private hintVisible = false;
+
+  onLoad(): void {
+    this.audio = this.node.addComponent(AudioSource);
+    this.soundtrack = new Soundtrack(this.node);
+    this.voice = new Voice(this.enableWechatRecognition || wechatOptions().recognition);
+    this.removeSuspend = onSuspended(() => this.suspend(), () => this.resumeAudio());
+    view.on('canvas-resize', this.resize, this);
+    this.loadCatalog();
+  }
+
+  onDestroy(): void {
+    this.removeSuspend?.();
+    this.mission?.dispose();
+    view.off('canvas-resize', this.resize, this);
+    this.stopAudio();
+    this.soundtrack?.music();
+    this.voice?.cancel();
+  }
+
+  private resize(): void {
+    if (!this.page?.isValid) return;
+    const canvas = this.node.getComponent(UITransform)!;
+    const safe = sys.getSafeAreaRect(false);
+    const width = safe.width > 0 ? Math.min(safe.width, canvas.width) : canvas.width;
+    const height = safe.height > 0 ? Math.min(safe.height, canvas.height) : canvas.height;
+    const scale = Math.min(width / 750, height / 1334);
+    this.page.setScale(scale, scale, 1);
+    this.page.setPosition(safe.width > 0 ? safe.center.x - canvas.width / 2 : 0,
+      safe.height > 0 ? safe.center.y - canvas.height / 2 : 0);
+  }
+
+  update(dt: number): void {
+    if (this.mission) { this.mission.update(dt); return; }
+    this.field?.update(dt, this.audio.playing, this.phase === 'recording');
+  }
+
+  private reducedMotion(): boolean {
+    return this.progress.settings.reducedMotion ??
+      (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  private surface(fill = palette.paper): Node {
+    this.mission?.dispose();
+    this.mission = undefined;
+    this.field = undefined;
+    this.stagedSession = undefined;
+    this.encounterHud = undefined;
+    if (this.page?.isValid) {
+      this.page.removeFromParent();
+      this.page.destroy();
+    }
+    this.page = new Node('Quest screen');
+    this.page.layer = this.node.layer;
+    this.node.addChild(this.page);
+    this.page.addComponent(UITransform).setContentSize(750, 1334);
+    this.resize();
+    const camera = this.node.getComponent(Canvas)?.cameraComponent;
+    if (camera) camera.clearColor = color(fill);
+    card(this.page, 0, 0, 750, 1334, fill, 0);
+    this.status = undefined;
+    this.microphoneText = undefined;
+    this.microphone = undefined;
+    return this.page;
+  }
+
+  private loadCatalog(): void {
+    const root = this.surface();
+    text(root, 'Speaking Quest', 45, 450, 660, 110, 54, palette.ink, true, true);
+    text(root, 'Loading stages…', 45, 580, 660, 55, 27, palette.muted, false, true);
+    void fetchCatalog().then((asset) => {
+      if (!this.isValid) return;
+      this.catalog = asset;
+      this.progress.visit();
+      this.menu();
+      const query = launchQuery();
+      const level = query.level as Level, id = Number(query.scene);
+      if (validStage(level, id)) {
+        this.level = level;
+        this.indexPage = Math.floor((id - 1) / 5);
+        void this.loadScene(level, id);
+      }
+    }).catch(() => {
+      if (!root.isValid) return;
+      text(root, 'Could not load the stage list.', 45, 645, 660, 60, 27, palette.error, false, true);
+      button(root, 'Retry', 250, 735, 250, 70, () => this.loadCatalog(), true);
+    });
+  }
+
+  private menu(): void {
+    this.screenGeneration++;
+    this.soundtrack.music(this.progress.settings.sound ? 'map' : undefined);
+    const root = this.surface();
+    text(root, 'SPEAK & UNLOCK', 42, 54, 340, 35, 23, palette.muted, true);
+    button(root, 'Challenges & ranks', 510, 28, 200, 47, () => this.activities());
+    text(root, 'Speaking Quest', 40, 94, 540, 74, 49, palette.ink, true);
+    button(root, 'Settings', 586, 86, 124, 62, () => this.settings());
+    const hero = card(root, 40, 188, 670, 248, palette.ink, 34);
+    doorway(hero, 440, 10);
+    text(hero, 'Find your voice', 31, 46, 460, 63, 44, palette.white, true);
+    text(hero, `${STAGE_COUNT} stages · A1–C2`, 32, 118, 385, 50, 26, '#CEDCE9');
+    text(hero, 'Listen, then answer out loud.', 32, 164, 410, 43, 25, '#CEDCE9');
+
+    LEVELS.forEach((level, i) => {
+      const x = 40 + i * 113;
+      const selected = level === this.level;
+      button(root, level, x, 471, 104, 60, () => {
+        this.level = level;
+        this.indexPage = 0;
+        this.menu();
+      }, selected);
+    });
+    text(root, LEVEL_NAMES[LEVELS.indexOf(this.level)], 40, 551, 440, 59, 38, palette.ink, true);
+    const total = STAGES_PER_LEVEL[this.level];
+    const pages = Math.ceil(total / 5);
+    button(root, `${this.indexPage * 5 + 1}–${Math.min(total, (this.indexPage + 1) * 5)} / ${total}`,
+      523, 557, 187, 48, () => this.selectPage());
+
+    const entries = this.catalog![this.level];
+    entries.slice(this.indexPage * 5, this.indexPage * 5 + 5).forEach((entry, offset) => {
+      const id = this.indexPage * 5 + offset + 1;
+      const stars = this.progress.stars(this.level, id);
+      const unlocked = this.progress.unlocked(this.level, id);
+      const lab = entry.playable && !unlocked;
+      const y = 625 + offset * 99;
+      const row = card(root, 40, y, 670, 86, palette.white, 22, palette.line);
+      text(row, String(id).padStart(2, '0'), 17, 13, 65, 60, 26, palette.muted, true, true);
+      text(row, entry.title, 91, 8, 420, 40, 29, palette.ink, true);
+      text(row, entry.objective, 91, 48, 426, 29, 21, palette.muted);
+      const state = stars ? '★'.repeat(stars) : lab ? 'Practice ›' : entry.playable ? 'Play ›' : 'Coming soon';
+      text(row, state, 527, 9, 125, entry.playable ? 41 : 66, 24, entry.playable ? palette.green : palette.muted, true, true);
+      if (entry.playable) {
+        const count = Object.keys(this.progress.history(this.level, id).cleared).length;
+        const marks = '●'.repeat(count) + '○'.repeat(Math.max(0, entry.locations.length - count));
+        text(row, marks, 527, 53, 125, 22, 17, palette.muted, true, true);
+      }
+      row.on(Node.EventType.TOUCH_END, () => {
+        if (entry.playable) this.loadScene(this.level, id);
+        else this.menuNote(`Planned settings: ${entry.locations.join(' / ')}`);
+      });
+    });
+    button(root, 'Previous', 40, 1145, 156, 61, this.indexPage > 0 ? () => { this.indexPage--; this.menu(); } : undefined);
+    button(root, 'Next', 554, 1145, 156, 61, this.indexPage + 1 < pages ? () => { this.indexPage++; this.menu(); } : undefined);
+    const score = this.progress.totals();
+    const note = this.progress.storageFailed ? 'Progress could not be saved.' : `${score.cleared}/${STAGE_COUNT} cleared · ${score.variants}/${VARIANT_COUNT} variants`;
+    this.status = text(root, note, 45, 1230, 660, 58, 23, palette.muted, false, true);
+  }
+
+  private selectPage(): void {
+    this.screenGeneration++;
+    const root = this.surface();
+    const total = STAGES_PER_LEVEL[this.level];
+    button(root, '‹ Stages', 40, 65, 130, 60, () => this.menu());
+    text(root, `${this.level} stages`, 40, 156, 670, 83, 49, palette.ink, true);
+    for (let page = 0; page < Math.ceil(total / 5); page++) {
+      const low = page * 5 + 1;
+      const high = Math.min(total, low + 4);
+      button(root, `${low}–${high}`, 40 + (page % 4) * 171, 279 + Math.floor(page / 4) * 96, 157, 71,
+        () => { this.indexPage = page; this.menu(); }, page === this.indexPage);
+    }
+  }
+
+  private menuNote(message: string): void {
+    if (this.status) this.status.string = message;
+  }
+
+  private activities(): void {
+    this.screenGeneration++;
+    const root = this.surface();
+    button(root, '‹ Stages', 40, 62, 130, 60, () => this.menu());
+    text(root, 'Challenges & ranks', 40, 155, 670, 92, 52, palette.ink, true);
+    const scores = this.progress.totals();
+    const visit = this.progress.visit();
+    const week = Math.floor((Date.now() / 86400000 + 3) / 7);
+    const levelSize = STAGES_PER_LEVEL[scores.highest];
+    const challenge = (week % levelSize + levelSize) % levelSize + 1;
+    text(root, `Stars ${scores.stars}/${STAGE_COUNT * 3} · Variants ${scores.variants}/${VARIANT_COUNT}`, 40, 258, 670, 72, 30, palette.ink, true);
+    text(root, `Streak: ${visit.streak} days`, 40, 334, 670, 68, 27, palette.muted);
+    text(root, visit.weeklyWeek === week ? `Weekly best: ${visit.weeklyBest} stars` : 'A new speaking challenge every week.', 40, 422, 670, 68, 27, palette.muted);
+    text(root, scores.stars === STAGE_COUNT * 3 ? 'All three-star results earned' : visit.streak >= 7 ? 'Seven-day challenge unlocked' : '', 40, 1003, 670, 62, 29, palette.green);
+    button(root, 'Play weekly challenge', 40, 515, 670, 78, () => {
+      const level = scores.highest;
+      this.level = level;
+      this.indexPage = Math.floor((challenge - 1) / 5);
+      this.menu();
+      void this.loadScene(level, challenge, week, visit.streak >= 7 ? 'last' : undefined);
+    }, true);
+    const rank = rankingContext();
+    if (rank) {
+      button(root, 'Friends leaderboard', 40, 627, 322, 72, () => this.ranking(false));
+      button(root, 'Dialogue collection', 389, 627, 322, 72, () => this.ranking(true));
+    }
+    if (supportsReward()) button(root, 'Watch to try a later stage', 40, 730, 670, 68, () => {
+      const gen = this.screenGeneration;
+      void reward().then((granted) => {
+        if (!granted || gen !== this.screenGeneration || !this.isValid) return;
+        const level = LEVELS[Math.min(LEVELS.indexOf(scores.highest) + 1, LEVELS.length - 1)];
+        this.level = level;
+        this.indexPage = 0;
+        this.menu();
+        void this.loadScene(level, 1, -1);
+      });
+    });
+  }
+
+  private ranking(variants: boolean): void {
+    const root = this.surface();
+    button(root, '‹ Challenges', 40, 60, 135, 60, () => this.activities());
+    text(root, variants ? 'Friends · Dialogues' : 'Friends · Stars', 42, 157, 667, 80, 48, palette.ink, true);
+    const context = rankingContext();
+    if (!context) return;
+    const layout = frame(root, 'Friend ranking', 42, 270, 666, 870);
+    layout.addComponent(SubContextView);
+    context.postMessage({ type: 'eqg-ranking', variants });
+  }
+
+  private settings(): void {
+    this.screenGeneration++;
+    const root = this.surface();
+    button(root, '‹ Stages', 40, 67, 128, 60, () => this.menu());
+    text(root, 'Settings', 42, 173, 660, 80, 53, palette.ink, true);
+    const settings = this.progress.settings;
+    text(root, 'Microphone controls', 45, 311, 640, 53, 32, palette.ink, true);
+    button(root, 'Hold to speak', 45, 380, 314, 76, () => {
+      this.progress.setSettings({ ...settings, recordMode: 'hold' });
+      this.settings();
+    }, settings.recordMode === 'hold');
+    button(root, 'Tap to start / stop', 390, 380, 314, 76, () => {
+      this.progress.setSettings({ ...settings, recordMode: 'toggle' });
+      this.settings();
+    }, settings.recordMode === 'toggle');
+    text(root, 'Music and effects', 45, 516, 640, 52, 32, palette.ink, true);
+    button(root, settings.sound ? 'On' : 'Off', 45, 581, 218, 76, () => {
+      this.progress.setSettings({ ...settings, sound: !settings.sound });
+      this.soundtrack.music(!settings.sound ? 'map' : undefined);
+      this.settings();
+    }, settings.sound);
+    const voiceInfo = this.voice.provider === 'browser' ? 'Your browser may send speech to its recognition service.'
+      : this.voice.provider === 'plugin' ? 'Speech recognition is provided by WeChat.' : 'Speech recognition is unavailable on this device.';
+    text(root, 'Scene motion', 45, 699, 640, 52, 32, palette.ink, true);
+    const fewerEffects = this.reducedMotion();
+    button(root, fewerEffects ? 'Reduced motion' : 'Full motion', 45, 764, 252, 76, () => {
+      this.progress.setSettings({ ...settings, reducedMotion: !fewerEffects });
+      this.settings();
+    }, !fewerEffects);
+    text(root, voiceInfo, 45, 890, 660, 68, 25, palette.muted);
+    button(root, 'Microphone settings', 45, 978, 249, 70, () => {
+      if (!openVoiceSettings()) this.message = 'Manage your microphone in the site settings.';
+      this.settings();
+    });
+    text(root, this.message, 45, 1080, 660, 85, 25, palette.muted);
+  }
+
+  private async loadScene(level: Level, id: number, week?: number, preference?: 'last'): Promise<void> {
+    this.weeklyWeek = week;
+    this.challengeVariant = preference;
+    const generation = ++this.screenGeneration;
+    const key = sceneKey(level, id);
+    const cached = this.scenes.get(key);
+    if (cached) { this.chooseMode(cached); return; }
+    this.menuNote('Loading dialogue…');
+    try {
+      const scene = await fetchScene(level, id);
+      if (generation !== this.screenGeneration || !this.isValid) return;
+      this.scenes.set(key, scene);
+      this.chooseMode(scene);
+    } catch {
+      if (generation === this.screenGeneration) this.menuNote('Could not load the dialogue. Try again.');
+    }
+  }
+
+  private chooseMode(scene: Scene, dialogue = false): void {
+    const tasks = missionIds(scene.level, scene.id);
+    if (tasks.length && this.weeklyWeek === undefined && !dialogue) {
+      this.missionPicker(scene, tasks);
+      return;
+    }
+    const root = this.surface();
+    button(root, '‹ Stages', 40, 66, 130, 60, () => this.leave());
+    text(root, `${scene.level}  /  Stage ${scene.id}`, 43, 177, 660, 54, 29, palette.muted, true);
+    text(root, scene.title, 42, 237, 665, 96, 62, palette.ink, true);
+    text(root, this.weeklyWeek === undefined ? scene.objective : `${this.weeklyWeek === -1 ? 'Stage trial' : 'Weekly challenge'} · ${scene.objective}`, 45, 339, 660, 80, 31, palette.muted);
+    const panel = card(root, 40, 456, 670, 240, palette.ink, 28);
+    text(panel, 'Locations', 26, 18, 590, 55, 27, '#CEDCE9', true);
+    text(panel, scene.variants.map(({ location }) => location).join('  ·  '), 27, 80, 612, 107, 34, palette.white, true);
+
+    const official = this.voice.canRecognize && (this.weeklyWeek !== undefined || this.progress.unlocked(scene.level, scene.id));
+    const saved = this.weeklyWeek === undefined && this.progress.resume?.scene === sceneKey(scene.level, scene.id) ? this.progress.resume : undefined;
+    if (official) {
+      const description = this.voice.provider === 'browser'
+        ? 'Your browser may send speech to its recognition service.'
+        : 'Your microphone audio is processed by WeChat.';
+      text(root, description, 43, 727, 664, 74, 24, palette.muted);
+      button(root, saved ? 'Resume stage' : 'Play stage', 40, 808, 670, 84,
+        () => void this.authorize(scene, 'official', saved), true);
+      if (saved) button(root, 'Restart', 40, 910, 670, 67,
+        () => void this.authorize(scene, 'official', undefined, saved.variant));
+    } else {
+      const note = this.voice.canRecognize ? 'Clear earlier stages to unlock ranked play.' : 'Speech recognition is unavailable on this device.';
+      text(root, note, 43, 728, 664, 74, 25, palette.muted);
+    }
+    if (this.voice.canRecognize) {
+      button(root, 'Speaking practice', 40, 1001, 670, 76, () => void this.authorize(scene, 'practice'), !official);
+    }
+    this.status = text(root, this.message, 42, 1190, 666, 96, 24, palette.error);
+    if (this.message && this.voice.provider !== 'browser') {
+      button(root, 'Permissions', 540, 865, 170, 63, () => openVoiceSettings());
+    }
+  }
+
+  private missionPicker(scene: Scene, ids: readonly MissionId[]): void {
+    const root = this.surface('#192F37');
+    button(root, '‹ Stages', 39, 59, 127, 56, () => this.leave());
+    text(root, `${scene.level} · Stage ${scene.id}`, 42, 166, 666, 47, 26, '#C8DFD4', true);
+    text(root, scene.title, 39, 215, 666, 91, 62, '#FFF0CC', true);
+    text(root, 'Walk around, listen, and speak to complete the mission.', 42, 321, 666, 55, 26, '#DADBC4');
+    const official = this.voice.canRecognize && this.progress.unlocked(scene.level, scene.id);
+    ids.forEach((id, i) => {
+      const y = 432 + i * 234;
+      const panel = card(root, 39, y, 672, 203, '#F0DEB7', 25);
+      text(panel, MAPS[id].title, 23, 15, 510, 52, 33, '#203A42', true);
+      const best = this.missionStore.best(id, 'official');
+      if (best) text(panel, '★'.repeat(best), 519, 22, 131, 42, 24, '#3C5E45', true, true);
+      const resumable = this.missionStore.resume(id, 'practice');
+      if (this.voice.canRecognize) {
+        button(panel, resumable ? 'Resume practice' : 'Speaking practice', 23, 90, 297, 76,
+          () => void this.authorizeMission(scene, id, 'practice'), !official);
+      }
+      if (official) {
+        const saved = this.missionStore.resume(id, 'official');
+        button(panel, saved ? 'Resume mission' : 'Play mission', 352, 90, 297, 76,
+          () => void this.authorizeMission(scene, id, 'official'), true);
+      }
+    });
+    button(root, 'Dialogue stage', 39, 1029, 247, 64, () => this.chooseMode(scene, true));
+    text(root, this.message || (this.voice.canRecognize
+      ? 'Listen to the characters, then answer through your microphone.'
+      : 'Speech recognition is unavailable here. Open the game in a supported browser with a microphone.'),
+      42, 1120, 665, 89, 23, '#DCE3D1');
+  }
+
+  private async authorizeMission(scene: Scene, id: MissionId, mode: MissionMode): Promise<void> {
+    if (this.authorizeBusy || !this.voice.canRecognize) return;
+    const generation = this.screenGeneration;
+    this.authorizeBusy = true;
+    try {
+      await this.voice.requestAccess();
+      if (this.isValid && generation === this.screenGeneration) this.enterMission(scene, id, mode);
+    } catch (error) {
+      if (this.isValid && generation === this.screenGeneration) {
+        this.message = error instanceof Error ? error.message : 'Microphone access is unavailable.';
+        this.missionPicker(scene, missionIds(scene.level, scene.id));
+      }
+    } finally {
+      this.authorizeBusy = false;
+    }
+  }
+
+  private enterMission(scene: Scene, id: MissionId, mode: MissionMode, restart = false): void {
+    this.screenGeneration++;
+    this.stopAudio();
+    this.soundtrack.music();
+    this.session = undefined;
+    this.message = '';
+    const root = this.surface(id === 'cafe' ? '#15291F' : '#192F37');
+    const session = new MissionSession(id, mode, restart ? undefined : this.missionStore.resume(id, mode));
+    const sourceVariant = scene.variants.find((item) => item.id === session.map.variant);
+    const replies = new Map<string, string>();
+    if (sourceVariant) {
+      for (const node of Object.values(loadDialog(sourceVariant).nodes)) {
+        if (node.speaker === 'npc') replies.set(node.line, node.audio);
+      }
+    }
+    let lastVoice = '';
+    this.mission = new MissionGame(root, session, {
+      voice: this.voice,
+      settings: this.progress.settings,
+      store: this.missionStore,
+      leave: () => this.leave(),
+      replay: () => this.enterMission(scene, id, mode, true),
+      speak: (line, target, replay) => {
+        const voice = missionVoice(id, target, line, replies);
+        if (!voice) return;
+        const key = `${target}/${voice.audio}`;
+        if (!replay && lastVoice === key) return voice.line;
+        lastVoice = key;
+        this.stopAudio();
+        this.playVoice(() => fetchVoice(voice.audio), () => {}, () => this.mission?.voiceUnavailable());
+        return voice.line;
+      },
+      silence: () => this.stopAudio(),
+      talking: () => this.voicePending || this.audio.playing,
+      reducedMotion: this.reducedMotion(),
+      effect: (effect) => { if (this.progress.settings.sound) this.soundtrack.play(effect); },
+      finished: (stars) => {
+        if (mode === 'official') {
+          this.progress.complete(scene.level, scene.id, session.map.variant, stars);
+          const totals = this.progress.totals();
+          publishRank(totals.stars, totals.variants, totals.highest);
+        }
+        if (this.progress.settings.sound) this.soundtrack.play('passed');
+      },
+    });
+  }
+
+  private async authorize(scene: Scene, mode: Mode, saved?: Checkpoint, preferred?: string): Promise<void> {
+    if (this.authorizeBusy || !this.voice.canRecognize) return;
+    const generation = this.screenGeneration;
+    this.authorizeBusy = true;
+    try {
+      await this.voice.requestAccess();
+      if (generation === this.screenGeneration && this.isValid) this.begin(scene, mode, saved, preferred);
+    } catch (error) {
+      if (generation === this.screenGeneration && this.isValid) {
+        this.message = (error as Error).message;
+        this.chooseMode(scene, Boolean(missionIds(scene.level, scene.id).length));
+      }
+    } finally {
+      this.authorizeBusy = false;
+    }
+  }
+
+  private begin(scene: Scene, mode: Mode, saved?: Checkpoint, preferred?: string, avoid?: string): void {
+    this.screenGeneration++;
+    const history = this.progress.history(scene.level, scene.id);
+    if (avoid) history.lastVariant = avoid;
+    const selectedWeek = this.weeklyWeek;
+    const packSize = scene.variants.length;
+    const featured = selectedWeek !== undefined && !avoid
+      ? scene.variants[(((selectedWeek + (this.challengeVariant ? 1 : 0)) % packSize) + packSize) % packSize]
+      : undefined;
+    const variant = scene.variants.find(({ id }) => id === (saved?.variant ?? preferred)) ?? featured ?? pickVariant(scene.variants, history);
+    this.mode = mode;
+    this.hintVisible = false;
+    this.heard = '';
+    this.session = new Session(scene, variant, saved);
+    this.lastNpc = undefined;
+    this.voiceCaption = undefined;
+    this.voiceBriefing = undefined;
+    this.npcAudioUnavailable = false;
+    const snapshot = this.session.snapshot();
+    if (this.session.node?.speaker === 'player') {
+      const previous = snapshot.path.slice(0, -1).reverse().find((id) => this.session!.graph.nodes[id]?.speaker === 'npc');
+      if (previous) this.lastNpc = this.session.graph.nodes[previous] as NpcNode;
+    }
+    this.message = '';
+    this.briefRead = snapshot.path.length > 1;
+    this.fieldMessage = '';
+    this.saveCheckpoint();
+    if (!this.session.node) this.step();
+    else {
+      this.phase = 'explore';
+      this.game();
+    }
+  }
+
+  private step(): void {
+    const session = this.session;
+    if (!session) return;
+    const node = session.node;
+    if (!node) {
+      this.phase = 'deliver';
+      this.fieldMessage = '';
+      this.game();
+      return;
+    }
+    if (node.speaker === 'npc') {
+      this.lastNpc = node;
+      this.voiceCaption = undefined;
+      this.voiceBriefing = undefined;
+      this.npcAudioUnavailable = false;
+      this.phase = 'npc';
+      this.game();
+      this.playNpc(node, () => {
+        if (this.session !== session || this.phase !== 'npc') return;
+        session.advanceNpc();
+        this.saveCheckpoint();
+        this.step();
+      });
+    } else {
+      this.phase = 'waiting';
+      this.game();
+    }
+  }
+
+  private canInterrupt(): boolean {
+    const node = this.session?.node;
+    return this.phase === 'npc' && node?.speaker === 'npc' && Boolean(node.interruptible);
+  }
+
+  private encounterLayer(session: Session): Node {
+    if (this.stagedSession !== session) {
+      const root = this.surface('#0C1320');
+      const { character, theme, id } = session.variant;
+      this.field = new FieldMap(root, theme, id, character, this.reducedMotion(),
+        () => this.phase === 'explore' || this.phase === 'deliver', (target) => this.reachFieldTarget(target));
+      this.stagedSession = session;
+    }
+    if (this.encounterHud?.isValid) {
+      this.encounterHud.removeFromParent();
+      this.encounterHud.destroy();
+    }
+    this.encounterHud = frame(this.page, 'Encounter controls', 0, 0, 750, 1334);
+    this.status = undefined;
+    this.microphoneText = undefined;
+    this.microphone = undefined;
+    return this.encounterHud;
+  }
+
+  private reachFieldTarget(target: FieldTarget): void {
+    const session = this.session;
+    const field = this.field;
+    if (!session || !field) return;
+    if (this.phase === 'explore') {
+      if (target === 'brief') {
+        this.briefRead = true;
+        const first = session.graph.nodes[session.graph.entry];
+        this.fieldMessage = first?.speaker === 'npc' && first.briefing ? first.briefing : session.scene.objective;
+      } else if (target === 'speak' && this.briefRead) {
+        this.step();
+        if (session.node?.speaker === 'player' && this.lastNpc) this.playNpc(this.lastNpc, () => this.game());
+        return;
+      } else {
+        this.fieldMessage = this.briefRead ? `Talk to ${session.variant.character} first.` : `Check the ${field.plan.brief.toLowerCase()} first.`;
+      }
+      this.game();
+    } else if (this.phase === 'deliver') {
+      if (target !== 'deliver') {
+        this.fieldMessage = 'Walk to the marked station to finish.';
+        this.game();
+        return;
+      }
+      this.phase = 'submitted';
+      this.fieldMessage = field.plan.completed;
+      field.complete();
+      this.game();
+      const generation = this.screenGeneration;
+      setTimeout(() => {
+        if (this.isValid && generation === this.screenGeneration && this.session === session) this.settle();
+      }, this.reducedMotion() ? 0 : 400);
+    }
+  }
+
+  private game(): void {
+    const session = this.session!;
+    const root = this.encounterLayer(session);
+    const { scene, variant } = session;
+    const snapshot = session.snapshot();
+    button(root, '‹ Stages', 31, 57, 116, 56, () => this.leave());
+    text(root, `${scene.level} · Stage ${scene.id}`, 169, 58, 290, 54, 25, palette.white, true);
+    text(root, this.mode === 'official' ? 'Stage' : 'Speaking practice',
+      548, 60, 169, 53, 24, '#FFF1D9', true, true);
+    text(root, variant.location, 36, 118, 472, 60, 41, palette.white, true);
+    const progress = Math.min(variant.rounds, snapshot.responses.length + 1);
+    text(root, `Turn ${progress} / ${variant.rounds}`, 533, 133, 183, 47, 25, palette.white, true, true);
+    const gap = 8;
+    const stepWidth = (194 - (variant.rounds - 1) * gap) / variant.rounds;
+    for (let i = 0; i < variant.rounds; i++) {
+      const tint = i < snapshot.responses.length ? palette.gold : i < progress ? palette.coral : '#718095';
+      card(root, 523 + i * (stepWidth + gap), 183, stepWidth, 6, tint, 3);
+    }
+
+    if (this.phase === 'explore' || this.phase === 'deliver' || this.phase === 'submitted') {
+      const field = this.field!;
+      const goal = this.phase === 'explore' ? this.briefRead ? 'speak' : 'brief' : 'deliver';
+      field.setGoal(goal);
+      const headline = this.phase === 'submitted' ? field.plan.completed : this.phase === 'deliver' ? field.plan.deliver
+        : this.briefRead ? `Find ${variant.character}` : `Check the ${field.plan.brief.toLowerCase()}`;
+      const panel = card(root, 39, 740, 672, 322, '#1B2E38', 23, '#516B69');
+      text(panel, headline, 28, 29, 610, 60, 38, '#FFEABD', true);
+      text(panel, this.fieldMessage || (goal === 'deliver' ? 'Go to the station with the green light.' :
+        'Tap the marked spot to walk there.'), 28, 105, 610, 119, 30, '#E3ECD9', true);
+      if (goal === 'brief') text(panel, scene.objective, 28, 235, 610, 60, 24, '#BBCDC5');
+      return;
+    }
+    this.field?.setGoal('speak');
+
+    const caption = card(root, 32, 722, 686, 186, '#131E2F', 27, '#435069');
+    const speaker = card(root, 51, 698, 171, 52, '#FFDAA0', 18);
+    text(speaker, variant.character, 12, 0, 147, 52, 28, '#253145', true, true);
+    const hideTranscript = this.mode === 'official' && LEVELS.indexOf(scene.level) >= 3 &&
+      !this.npcAudioUnavailable && !this.voiceBriefing;
+    const keywords = this.mode === 'official' && scene.level === 'B1' &&
+      !this.npcAudioUnavailable && this.lastNpc
+      ? this.lastNpc.line.match(/[A-Za-z]{6,}/g)?.slice(-4).join(' · ') : undefined;
+    const spoken = hideTranscript ? 'Listen and respond in your own words.' : this.voiceCaption ?? keywords ?? this.lastNpc?.line ?? '…';
+    text(caption, spoken, 28, 22, 630, this.voiceBriefing ? 83 : 141, hideTranscript ? 32 : 36, '#FFF9EC', !hideTranscript);
+    if (this.voiceBriefing) text(caption, `Briefing: ${this.voiceBriefing}`, 28, 111, 630, 60, 23, '#C5D7C5');
+
+    const node = session.node;
+    const canRetry = this.phase === 'waiting' && Boolean(this.lastNpc);
+    if (canRetry) {
+      button(root, 'Replay audio', 528, 695, 170, 55, () => {
+        if (this.phase !== 'waiting' || !this.lastNpc) return;
+        this.playNpc(this.lastNpc, () => this.updateMic());
+        this.updateMic();
+      });
+    }
+    const upcoming = node?.speaker === 'npc' && node.next ? session.graph.nodes[node.next] : node;
+    const expanded = upcoming?.speaker === 'player' && this.hintVisible && Boolean(upcoming.example);
+    const extra = expanded ? 34 : 0;
+    if (upcoming?.speaker === 'player') {
+      const help = card(root, 40, 922, 670, 127 + extra, '#1D3639', 18, '#49665A');
+      text(help, 'What to say', 20, 7, 390, 32, 22, '#FFD395', true);
+      text(help, upcoming.hint, 20, 40, this.hintVisible ? 630 : 625, this.hintVisible ? 31 : 70,
+        this.hintVisible ? 20 : 25, '#F5EFDC', true);
+      if (upcoming.example) {
+        button(help, this.hintVisible ? 'Hide example' : 'Example', 492, 3, 157, 40, () => {
+          if (this.phase !== 'waiting' && this.phase !== 'npc') return;
+          this.hintVisible = !this.hintVisible;
+          this.game();
+        });
+        if (expanded) text(help, `“${upcoming.example}”`, 20, 72, 630, 81, 24, '#FFE2AA');
+      }
+    }
+    this.status = text(root, this.message, 42, 1171 + extra, 666, 61, 24, '#FFBDA7');
+    if (this.phase === 'npc' && !this.canInterrupt()) {
+      const listen = card(root, 40, 1058 + extra, 670, 102, '#26364E', 31);
+      text(listen, 'Listen…', 9, 4, 652, 94, 31, '#E5ECF7', true, true);
+      return;
+    }
+    this.microphone = card(root, 40, 1058 + extra, 670, 102, '#FFA379', 34);
+    this.microphoneText = text(this.microphone, '', 9, 4, 652, 94, 34, '#172231', true, true);
+    this.updateMic();
+    if (this.heard) text(root, this.heard, 42, 1232 + extra, 666, 63, 22, '#CAD5E6', false, true);
+    if (this.progress.settings.recordMode === 'hold') {
+      this.microphone.on(Node.EventType.TOUCH_START, () => {
+        this.held = this.phase === 'waiting' || this.canInterrupt();
+        if (this.held) void this.capture();
+      });
+      this.microphone.on(Node.EventType.TOUCH_END, () => {
+        if (this.held) this.endCapture();
+        this.held = false;
+      });
+      this.microphone.on(Node.EventType.TOUCH_CANCEL, () => {
+        this.held = false;
+        this.voice.cancel();
+      });
+    } else {
+      this.microphone.on(Node.EventType.TOUCH_END, () => {
+        if (this.phase === 'waiting' || this.canInterrupt()) void this.capture();
+        else this.endCapture();
+      });
+    }
+  }
+
+  private playNpc(node: NpcNode, ended?: () => void): void {
+    this.stopAudio();
+    this.soundtrack.music();
+    const generation = this.audioGeneration;
+    this.playVoice(async () => {
+      try { return await fetchVoice(node.audio); }
+      catch (error) {
+        const fallback = dialogueVoiceFallback(node);
+        if (!fallback || generation !== this.audioGeneration) throw error;
+        const audio = await fetchVoice(fallback.audio);
+        if (generation === this.audioGeneration && this.isValid) {
+          this.voiceCaption = fallback.line;
+          this.voiceBriefing = node.briefing ?? node.line.slice(fallback.line.length).replace(/^\s*Here is the situation\.\s*/, '').trim();
+          this.game();
+        }
+        return audio;
+      }
+    }, () => ended?.(), () => {
+      this.npcAudioUnavailable = true;
+      this.message = 'Could not play the voice clip. Read the caption or replay the audio.';
+      if (this.status) this.status.string = this.message;
+    });
+  }
+
+  private playVoice(load: () => Promise<AudioClip>, ended: () => void, failed: () => void): void {
+    const generation = this.audioGeneration;
+    this.voicePending = true;
+    let done = false;
+    const finish = () => {
+      if (done || generation !== this.audioGeneration) return;
+      done = true;
+      this.stopAudio();
+      ended();
+    };
+    const missing = () => {
+      if (done || generation !== this.audioGeneration || !this.isValid) return;
+      failed();
+      finish();
+    };
+    this.timer = setTimeout(missing, 7000);
+    void load().then((clip) => {
+      if (generation !== this.audioGeneration || done || !this.isValid) return;
+      clearTimeout(this.timer);
+      this.audio.clip = clip;
+      this.audio.node.once(AudioSource.EventType.ENDED, finish, this);
+      this.timer = setTimeout(finish, Math.max(1250, (clip.getDuration() + 0.65) * 1000));
+      this.audio.play();
+    }).catch(missing);
+  }
+
+  private stopAudio(): void {
+    this.audioGeneration++;
+    this.voicePending = false;
+    clearTimeout(this.timer);
+    if (this.audio?.isValid) {
+      this.audio.node.off(AudioSource.EventType.ENDED, undefined, this);
+      this.audio.stop();
+    }
+  }
+
+  private async capture(): Promise<void> {
+    const session = this.session;
+    if (!session || (this.phase !== 'waiting' && !this.canInterrupt()) ||
+      (this.phase === 'waiting' && this.voicePending)) return;
+    if (this.canInterrupt()) {
+      session.advanceNpc();
+      this.saveCheckpoint();
+    }
+    this.stopAudio();
+    this.soundtrack.music();
+    const generation = this.screenGeneration;
+    this.phase = 'starting';
+    this.message = '';
+    this.heard = '';
+    if (this.status) this.status.string = '';
+    this.updateMic();
+    const limit = ROUND_LIMIT[session.scene.level];
+    let interval: ReturnType<typeof setInterval> | undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const sample = await this.voice.capture(limit, () => {
+        if (generation !== this.screenGeneration) return;
+        this.phase = 'recording';
+        this.remaining = limit;
+        this.updateMic();
+        const started = Date.now();
+        interval = setInterval(() => {
+          this.remaining = Math.max(0, Math.ceil(limit - (Date.now() - started) / 1000));
+          this.updateMic();
+        }, 200);
+        timeout = setTimeout(() => this.endCapture(), limit * 1000);
+      });
+      if (generation !== this.screenGeneration || !this.isValid) return;
+      this.processSample(sample);
+    } catch (error) {
+      if (generation !== this.screenGeneration || !this.isValid) return;
+      this.message = (error as Error).message;
+      this.retryInput();
+    } finally {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    }
+  }
+
+  private endCapture(): void {
+    if (this.phase !== 'starting' && this.phase !== 'recording') return;
+    this.phase = 'judging';
+    this.voice.stop();
+    this.updateMic();
+  }
+
+  private updateMic(): void {
+    if (!this.microphoneText?.isValid) return;
+    const hold = this.progress.settings.recordMode === 'hold';
+    const action = hold ? 'Hold to speak' : 'Tap to speak';
+    this.microphoneText.string = this.canInterrupt() ? (hold ? 'Hold to jump in' : 'Tap to jump in') : this.phase === 'recording' ?
+      `Listening · ${this.remaining}s · ${hold ? 'Release to send' : 'Tap to send'}`
+      : this.phase === 'starting' ? 'Opening the microphone…' : this.phase === 'judging' ? 'Checking your reply…'
+        : this.voicePending ? 'Listen…' : action;
+  }
+
+  private processSample(sample: VoiceSample): void {
+    const session = this.session!;
+    if (!sample.text.trim()) {
+      this.message = 'No speech was recognized. Wait for Listening, then try again.';
+    } else {
+      const verdict = session.respond(sample);
+      this.saveCheckpoint();
+      if (verdict.pass) {
+        this.message = '';
+        this.heard = '';
+        this.hintVisible = false;
+        this.step();
+        return;
+      }
+      this.heard = heardReply(sample.text);
+      this.message = verdict.message;
+      if (this.progress.settings.sound) this.soundtrack.play('retry');
+    }
+    this.retryInput();
+  }
+
+  private retryInput(): void {
+    this.phase = 'waiting';
+    this.game();
+  }
+
+  private saveCheckpoint(): void {
+    if (this.mode === 'official' && this.session && this.weeklyWeek === undefined) this.progress.checkpoint(this.session.snapshot());
+  }
+
+  private settle(): void {
+    const session = this.session!;
+    const result = session.result;
+    if (this.mode === 'official' && result) {
+      if (this.weeklyWeek !== undefined && this.weeklyWeek !== -1) this.progress.completeWeekly(this.weeklyWeek, result.stars);
+      if (this.weeklyWeek === undefined) {
+        this.progress.complete(session.scene.level, session.scene.id, session.variant.id, result.stars);
+        const { stars, variants, highest } = this.progress.totals();
+        publishRank(stars, variants, highest);
+      }
+    }
+    if (this.progress.settings.sound) this.soundtrack.play('passed');
+    this.result();
+  }
+
+  private result(): void {
+    const session = this.session!;
+    const { scene, variant, result } = session;
+    const root = this.surface();
+    button(root, '‹ Stages', 40, 64, 129, 60, () => this.leave());
+    const hero = card(root, 40, 173, 670, 248, palette.ink, 34);
+    doorway(hero, 440, 10);
+    if (!this.reducedMotion()) {
+      hero.setScale(0.94, 0.94, 1);
+      tween(hero).to(0.5, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
+    }
+    text(hero, this.mode === 'official' ? 'Stage cleared' : 'Dialogue finished', 27, 50, 400, 84, 52, palette.white, true);
+    text(hero, variant.location, 30, 153, 390, 55, 29, '#CEDCE9');
+    if (this.mode === 'official' && result) {
+      text(root, '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars), 42, 458, 666, 106, 68,
+        palette.ink, true, true);
+      const matches = Array.from(new Set(result.responses.flatMap((item) => item.matches))).join(' · ');
+      text(root, `Replies used: ${matches}`, 46, 592, 656, 110, 27, palette.ink);
+      const branches = result.path.filter((id) => /hard|challenge|n1h/.test(id)).length;
+      if (branches) text(root, `Answered ${branches} follow-up questions`, 45, 706, 660, 37, 23, palette.muted);
+      const history = this.progress.history(scene.level, scene.id);
+      const left = scene.variants.filter(({ id }) => !(id in history.cleared)).length;
+      const note = this.weeklyWeek !== undefined
+        ? this.weeklyWeek === -1 ? 'Stage trial finished' : 'Weekly result saved'
+        : left ? `${left} more dialogues to clear here.` : 'All dialogues cleared.';
+      text(root, note, 44, 750, 662, 85, 29, palette.muted);
+    } else {
+      text(root, 'Try another scene and respond in your own words.', 45, 516, 660, 105, 32, palette.ink, true);
+      text(root, 'Earn stars by completing speaking stages.', 45, 649, 660, 83, 26, palette.muted);
+    }
+    button(root, 'Try another dialogue', 40, 921, 670, 88, () => this.begin(scene, this.mode, undefined, undefined, variant.id), true);
+    button(root, 'Share challenge', 40, 1128, 670, 69, () => {
+      const text = `Speaking Quest · ${scene.level} Stage ${scene.id} · ${scene.title}`;
+      if (!share(text, `level=${scene.level}&scene=${scene.id}`)) {
+        this.message = 'Sharing is unavailable on this device.';
+        this.result();
+      }
+    });
+    if (this.message) text(root, this.message, 40, 1210, 670, 65, 24, palette.muted, false, true);
+    const lastInLevel = scene.id === STAGES_PER_LEVEL[scene.level];
+    const nextLevel = lastInLevel ? LEVELS[LEVELS.indexOf(scene.level) + 1] : scene.level;
+    const nextId = lastInLevel ? 1 : scene.id + 1;
+    if (this.mode === 'official' && this.weeklyWeek === undefined && nextLevel && this.catalog?.[nextLevel][nextId - 1]?.playable &&
+      this.progress.unlocked(nextLevel, nextId)) {
+      button(root, 'Next stage', 40, 1029, 670, 79, () => {
+        this.level = nextLevel;
+        this.indexPage = Math.floor((nextId - 1) / 5);
+        this.message = '';
+        void this.loadScene(nextLevel, nextId);
+      });
+    }
+  }
+
+  private suspend(): void {
+    if (this.mission) { this.mission.suspend(); this.soundtrack.music(); return; }
+    if (!this.session?.node) return;
+    this.soundtrack.music();
+    this.saveCheckpoint();
+    if (this.phase === 'starting' || this.phase === 'recording' || this.phase === 'judging') this.voice.cancel();
+    this.stopAudio();
+  }
+
+  private resumeAudio(): void {
+    if (this.mission) this.mission.resumeAudio();
+    else if (this.session?.node?.speaker === 'npc' && this.phase === 'npc') this.step();
+  }
+
+  private leave(): void {
+    this.screenGeneration++;
+    this.saveCheckpoint();
+    this.session = undefined;
+    this.weeklyWeek = undefined;
+    this.challengeVariant = undefined;
+    this.voice.cancel();
+    this.stopAudio();
+    this.message = '';
+    this.menu();
+  }
+}

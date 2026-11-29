@@ -1,0 +1,96 @@
+# 开发交接
+
+## 项目入口
+
+工程使用 Cocos Creator 3.8.8，入口 `assets/scenes/Boot.scene`。A1、A2、B1、B2、C1、C2 分别有 20、20、40、80、80、160 关。A 级每关 2 套变体，B/C 级每关 3 套。`assets/scripts/domain/asset-layout.ts` 决定场景包。微信含 15 个内容分包，以及 `catalog` 关卡目录、`cast` 素材录音和 `world_art` 场内美术分包。
+
+## 任务关入口
+
+`Quest` 按 `missionIds(level, id)` 将 A1-03、A1-04、A1-05 和 B2-01 接到专属任务选择页。其余对话由 `FieldMap` 按主题选择公共场地、柜台或办公室布局。关卡需要查任务信息、走到 NPC 处对话、到提交点完成任务。地图、热区、问路、问价、订单和会议状态由 `assets/scripts/domain/mission` 维护。Cocos 地图、行走表现、声控和任务提示位于 `assets/scripts/ui/mission`。
+
+- `maps.ts` 定义每张地图的可行走区域、出生点、角色热区及 `variant`。`variant` 决定关卡入口和可复用的原台本语音。`navigation.ts` 负责问路、复述、地标和到达。`shopping.ts` 负责价格、数量、预算、付款和取货。
+- 练习与正式任务都只接收麦克风识别结果。普通对话用 **What to say** 显示 `hint`，**Example** 展开节点的 `example`。专属任务用当前世界状态的 `guidance()` 生成目标和例句。普通对话和专属任务的提示均可免费查看。独立完成是专属地图部分三星目标的条件，专属地图只在展开例句时记录提示使用。玩家在走近角色后听 NPC 语音，随后用麦克风作答。没有识别服务时入口说明设备限制。
+- 咖啡订单确认接受肯定回答或完整复述。修改字段时保留草稿等待再次确认。相同音频不会在重试中自动连播，可主动点 Replay。[Heard] 转写回显保存在当前界面内存中，切换互动时清除。
+- `eqg_tasks_v1` 按专属地图和模式保存位置、世界快照、制作进度和任务最佳星数。正式任务成绩同时写入该变体的主线榜。`eqg_progress_v1` 的数据版本为 2，读取旧版统计并保留原已开放级别。普通场景在完成语音后可以保存待交付状态，重新进入后再交付计分。
+- 回归用例位于 `tests/mission.test.mjs`。验证地标门槛、购物预算、重复付款、杯子权属、两条会议路线和快照恢复。 [2D 任务玩法设计](GAMEPLAY.md)
+
+### 社区咖啡店美术和动作
+
+`assets/scripts/ui/mission/cafe-stage.ts` 绘制建筑与地板，并根据同一张订单更新小票、咖啡机、门和取餐灯。`map-view.ts` 调度走路、起脚、错单反应和杯子转交。角色、桌椅和小物分别从 `assets/cast/cafe/` 异步加载，沿用 `cast` 分包。图集由内置 imagegen 生成，裁切成 11 张透明 PNG，玩家拆成身体和两只靴子。正式练习仍复用已生成的台词录音，操作音效复用现有文件。
+
+<details>
+<summary>内置 imagegen 原始提示词</summary>
+
+**家具精灵**
+
+```text
+Use case: stylized-concept. Asset type: transparent six-part furnishing spritesheet for a premium vertical 2.5D cozy café game. Generate precisely six SEPARATE object cutouts using an evenly aligned three columns by two rows grid on one 1536x1024 canvas; preserve clear transparent gutters so a developer can slice exact equal grid cells. Each silhouette occupies at most 78% of its respective cell, centered, no common background, all six assets integrated with the same near-front orthographic 55 degree top-down viewing angle from the south, no rotational diagonal or isometric diamond footprint. Row one left: professional retro two-head espresso machine in faded ivory and brass with teal side panels, with one handle and coffee cups atop. Row one middle: a glass-bottom café bakery display with croissants and cookies on walnut base, rounded cream trim; front and top visible. Row one right: a freestanding low café table with visibly round polished walnut top, two upholstered dark teal chairs touching the table at left and right, a ceramic plate on the table. Row two left: an upright indoor bushy potted olive tree, wide terracotta ceramic planter, visible leaves in loose clusters. Row two middle: a vintage outdoor green-painted low two-seat bench, light wood slats; sit level orthogonal facing our camera. Row two right: a walnut café pickup tray with empty center and a square dark teal napkin, brass rim, NO drink on tray. Style: polished commercially produced cozy town videogame prop art with graphic, hand-painted rounded shapes, precise silhouettes, light material microtexture, soft local occlusion and golden sunlight from upper left, heroic craft level with jewel tones. Warm walnut #754934, dark pine #284941, teal #417B73, ivory #F6DDB0 and subtle burnt orange. No text, no lettering, no floor, no wall, shadows very small directly under the assets, no UI, no outlines on cell borders. True alpha transparency and assets fully visible, no pose cropped. Render only the sprite atlas.
+```
+
+**角色精灵**
+
+```text
+Use case: stylized-concept; Asset type: 2D game character cutouts on a single transparent sprite sheet. Exactly THREE isolated full-body characters side by side in THREE EQUAL COLUMNS of a 1536x1024 landscape canvas, each fully contained in their own equal cell, feet below waist and in view and around 140px of clear transparent outer padding. All characters face the foreground and stand upright, hands resting near body, in the same orthographic top-down 42-degree side view like polished 2.5D cozy videogame actors. Left: playable young adult with dark espresso short wavy hair, earthy burnt coral chore jacket, ivory shirt, charcoal blue rolled jeans, brown chelsea boots, small cinnamon crossbody satchel, warm tan skin. Center: young adult woman NPC barista Lily, warm beige skin, dark brown hair neatly tied back, dark pine apron over a cream rolled-sleeve shirt and caramel skirt, brown boots. Right: Avery, young adult woman waiting outside, medium brown skin, thick dark curls, heather plum cardigan, light chambray jeans, ivory sneakers, looking patient and cheerful. Premium stylized miniature figurines, expressive warm faces, lovely silhouettes read at 52 pixels tall, no black outlines, costume folds and hand-painted diffuse materials match an intimate walnut and teal European corner coffee shop. Very important: the negative space past the exact silhouette of each character is FULLY TRANSPARENT alpha zero, do not render paper, checkerboard, noise, shadows under feet or other environmental elements. No style text, captions, collage dividers or accessories off-body. This is a game asset to layer over the world.
+```
+
+</details>
+
+### 全关卡场内美术
+
+`assets/world_art/people` 放置七位新增的透明全身角色。`assets/world_art/props` 放置 18 个透明道具。玩家、Lily 和 Avery 沿用咖啡店中已有的同一套精灵。共用布局按 13 个主题设置地板、场地陈设和提交点，并按底边位置渲染人物和家具，使移动时的前后遮挡随站位变化。专属地图用各自的固定陈设层和交互物品层。角色说话状态由实际语音播放和录音状态驱动。场地美术由 `placeWorldSprite` 通过独立分包按需加载，步行网格由地图域定义。
+
+<details>
+<summary>全关卡美术的内置 imagegen 原始提示词</summary>
+
+**人物精灵**
+
+```text
+Use case: stylized-concept. Asset type: single production sprite atlas for seven distinct adult characters in an original polished cozy English-learning adventure game. A 1536 by 1024 sheet divided exactly into four equal columns and two equal rows with wide genuinely fully transparent gutters and all silhouettes fully inside individual cells. Row 1 from left: Tom, warm light skin, dark side-parted hair, slate-blue field jacket and chinos; Maya, tan skin, black bob, gold cardigan and moss trousers; Morgan, deep brown skin, close hair, forest-teal airport vest and navy trousers; Sam, light beige skin, slightly wavy short hair and round glasses, sky-blue clerk shirt and navy chinos. Row 2 from left: Priya, medium brown skin, dark low braid, plum blouse with soft lilac jacket, charcoal trousers; Alex, warm olive skin, short brown curls, olive jacket and cream sneakers; Jordan, medium tan skin, dark wavy hair and short beard, warm rust office blazer and slate trousers; leave the eighth tile completely empty. Full figures, natural upright standing, toes visible, top of head visible, relaxed arms. Higher-than-eye-level, orthographic view from the front at about 35 degrees downward, all seven in consistent three-head-tall compact game proportions with larger readable faces and strong costume silhouettes. Same hand-painted dimensional style, subtle outlines and a limited warm walnut and teal cozy storybook video game palette. Soft key light from upper left, clean silhouette edges, detail designed for icons under 75 pixels tall. No floor, no shadows outside the exact outline, no noise in the transparent areas, no lettering, no labels, no weapons, no background, no grid lines, no decorative extras. Export with genuine fully clear alpha-zero transparency between figures.
+```
+
+**家具与道具**
+
+```text
+Use case: stylized-concept. Asset type: 4-column by 3-row transparent production props atlas, 1536x1024, for a premium cozy top-down adventure game. Twelve isolated assets with a transparent gutter of at least 24 pixels around every cell, each centered and completely inside its exact equal-size cell; no overlapping, no shared backdrop, no shadows outside silhouettes. Common view is an orthographic high front three-quarter view, 55 degrees down from horizontal; fronts along a single horizontal axis with no diagonal isometric rotation. Row 1: 1 elegant wide café checkout counter, cream quartz top and vertical pine-green slats, empty top; 2 warm walnut meeting table with two cream papers resting flat and a small leafy planter on one end, no chairs; 3 blue-green curved information desk with a slim brass plaque without letters; 4 medium vintage framed notice board, pinned ivory pages with illegible drawn strokes. Row 2: 5 closed cardboard takeaway box with green band; 6 warm ivory disposable coffee cup with burnt-red paper sleeve and opaque lid; 7 cold translucent cup with teal paper sleeve and bright visible square ice under clear lid; 8 cream clipboard with pale blank paper, gold clip and ink pen. Row 3: 9 reusable sienna grocery canvas bag with green apples visible; 10 glass water bottle with soft teal label and ivory cap; 11 low cobalt electronics shelf with small tidy pastel boxes; 12 wooden two-bin open fruit display with yellow apples and green leaves. Hand-painted 2.5D polished cozy indie game prop style, high material craft, clean readable silhouettes, stylized cozy geometry, restrained warm walnut, forest-teal, brass and parchment palette, soft daylight. NO lettering, legible text, characters, glyphs, outline boxes or mockups. True alpha-zero transparency outside the exact item silhouettes.
+```
+
+**场地装饰**
+
+```text
+Use case: stylized-concept. Asset type: isolated 3-column by 2-row production environment spritesheet, 1536 by 1024, for a cozy 2.5D high-angle game map. Each sprite occupies its own exact grid cell, all have alpha-zero transparent gutters at least 28px wide, no shared scene or floor. Orthographic front view with a slight downward view matching a top-down scene; all ledges face the same way. Top row left: a dark pine double glass door in a porcelain and brass frame with soft reflections, closed as an isolated storefront door unit. Top row middle: wide recessed airport departures board with midnight-blue framed stripes, faint small cream line markers and a few golden status lights, all blank of letters or numbers. Top row right: a cream and burnt-red striped awning over a dark teal timber bakery hatch, no writing. Bottom row left: clean satin silver two-panel elevator doors in a blue-green narrow frame with a tiny blank amber lamp above. Bottom row middle: a warm medium-oak waist-high bookcase, neatly filled with restrained colorful book spines and one cream horizontal book, no writing. Bottom row right: a teal metal clinic supply cabinet with translucent upper glass panels, ivory sample boxes and a handle, professional neutral medical furnishing. Premium hand-painted stylized game art with restrained materials, strong silhouettes, amber lighting from upper left and simple shapes that read under 96px tall. No shadows beyond each silhouette, no scene, no characters, no type, no labels, no UI, true transparent outside each sprite.
+```
+
+</details>
+
+## 内容和语音
+
+- `content/*.tsv` 保存 109 关原始提纲和 70 组情景案例。`advanced-cases.tsv` 的每组案例含 3 个具体场景、建议行动和核实行动。编译器按级别从案例生成 280 关，C2 后 70 关聚焦证据核验。`npm run compile:content` 重建 389 个 JSON 台本。A1 前十关和 B2 首关的手写台本位于 `assets/resources/levels`。
+- 台本改动时执行 `npm run check:content`。检查项包括英文内容、对话路径、轮数、录音覆盖，以及每个玩家节点的完整参考句能否满足该节点的内容门槛。发布过的判定语义或节点发生变化时递增台本 `revision`。
+- `voice-lines.ts` 负责配音回退。扩展台本的 `recorded` 指向同角色、同英文台词的云端录音，或 `cast/voice` 内的完整短句。简报单独提供情景事实。`node tools/prepare-voice-cues.mjs` 从已有录音重建短句。
+- `npm run generate:audio` 优先调用腾讯云，额度耗尽时调用 Azure Speech。按 `--only` 或 `--select` 选取局部音频，`--missing-only` 保留现有文件。扩展内容的许多固定话题由多个场景共享录音，内容校验会检查发音角色和台词匹配。 [Azure Speech 合成接口](https://learn.microsoft.com/zh-cn/azure/ai-services/speech-service/rest-text-to-speech)
+- 场景图和 NPC 头像在 `assets/resources/art`，平台图标在 `content/brand/app-icon.png`，分享卡在 `platform/wechat/share.jpg`。
+
+## 场景动效
+
+所有台本的 `theme` 都映射到 `assets/scripts/ui/scene-motion.ts` 的场景图与环境效果。使用 Cocos 遮罩、Sprite 和 Graphics 合成环境、角色及光影。对话换轮时只重绘字幕与操作层。新增主题需配置插画及小动效。玩家录音和判定期间暂停环境动画。旧存档沿用浏览器的减少动态效果偏好，用户在设置中切换后优先使用设备上的游戏设置。
+
+### 角色立绘
+
+使用内置 imagegen。参考原有九人角色图，提示词保留身份、发型、服装与暖色 3D 绘本质感，要求正面平视镜头、头部到胸口、真实透明背景。主图为 3×3 可切片图集，Avery 使用原头像单独生成并补齐。九张 PNG 已纳入 `assets/cast/`，由各角色英文名匹配。原小头像用作角色资源加载失败时的备用图。
+
+## 构建和平台接入
+
+使用 `npm run build:web`、`npm run build:wechat`。微信脚本在 Cocos 构建后写入分包映射、开放数据域和平台配置，检查主包及总包体积。 [Cocos Creator 小游戏分包](https://docs.cocos.com/creator/3.8/manual/zh/editor/publish/subpackage.html)
+
+按目标微信小游戏配置以下开发环境变量。使用真实 AppID 时须在公众平台开通相应能力。
+
+| 配置 | 用途 |
+| --- | --- |
+| `EQG_WECHAT_APP_ID` | 目标微信小游戏 AppID |
+| `EQG_WECHAT_SI_VERSION` | 目标小游戏获准的 WechatSI 插件版本 |
+| `EQG_WECHAT_RANKINGS=1` | 启用开放数据域好友星级榜与变体收集榜 |
+| `EQG_WECHAT_REWARD_AD_UNIT` | 启用激励广告与跳级试玩 |
+
+好友数据只在开放数据域绘制。广告奖励在完成观看后提供，跳级试玩独立结算。日访问、周挑战和收集成就走版本化本地存档，旧存档中的提示券字段继续兼容读取。正式通关只更新对应关卡进度或周挑战进度。
+
+本机微信开发者工具 CLI 服务端口关闭，环境未提供目标小游戏的配置。平台包已构建，正式微信验收仍需真实 AppID 和 iOS/Android 设备。检查麦克风隐私、权限拒绝与恢复、英文识别、广告关闭回调、好友云数据、分享打开指定关卡、子包下载和断网。腾讯 WechatSI 原始示例的宿主是小程序，小游戏适用性须以目标 AppID 实测。 [腾讯微信同声传译示例](https://github.com/Tencent/Face2FaceTranslator/blob/master/README.md) · [微信开发者工具命令行](https://developers.weixin.qq.com/miniprogram/dev/devtools/cli.html)

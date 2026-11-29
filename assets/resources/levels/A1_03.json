@@ -1,0 +1,181 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 3,
+  "title": "Ask for Directions",
+  "objective": "Ask politely and confirm the direction.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_03_A",
+      "location": "On the street",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "You look a little lost. Can I help?",
+          "audio": "A1_03_A_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Ask how to find the library.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "where is",
+                  "where can i find",
+                  "how do i get to"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "example": "Where can I find the library?"
+        },
+        {
+          "speaker": "npc",
+          "line": "The library is just past the bakery. Go straight, then turn left. Which way do you turn?",
+          "audio": "A1_03_A_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say which way to turn.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "left",
+                  "turn left"
+                ]
+              }
+            ]
+          },
+          "example": "I turn left."
+        },
+        {
+          "speaker": "npc",
+          "line": "That’s right. Do you need me to repeat anything?",
+          "audio": "A1_03_A_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you want the directions repeated.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "i am",
+                  "i do",
+                  "i don't",
+                  "i am not"
+                ]
+              }
+            ]
+          },
+          "example": "No, thanks."
+        },
+        {
+          "speaker": "npc",
+          "line": "You’re welcome. Enjoy your visit.",
+          "audio": "A1_03_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_03_B",
+      "location": "Mall exit",
+      "character": "Sam",
+      "theme": "mall",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi! This is the information desk. What are you looking for?",
+          "audio": "A1_03_B_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Ask where the exit is.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "the exit",
+                  "an exit",
+                  "exit please"
+                ]
+              }
+            ]
+          },
+          "example": "Where is the exit, please?"
+        },
+        {
+          "speaker": "npc",
+          "line": "The exit is on your right, next to the elevator. Which side is it on?",
+          "audio": "A1_03_B_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say which side the exit is on.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "right",
+                  "on the right"
+                ]
+              }
+            ]
+          },
+          "example": "It's on the right."
+        },
+        {
+          "speaker": "npc",
+          "line": "Exactly. Is there anything else I can help with?",
+          "audio": "A1_03_B_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Thank the clerk or confirm you understand.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "thank you",
+                  "thanks",
+                  "got it",
+                  "i see"
+                ]
+              }
+            ]
+          },
+          "example": "Thank you. I got it."
+        },
+        {
+          "speaker": "npc",
+          "line": "You’re welcome. Have a nice day.",
+          "audio": "A1_03_B_4"
+        }
+      ]
+    }
+  ]
+}

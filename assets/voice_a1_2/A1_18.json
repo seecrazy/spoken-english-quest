@@ -1,0 +1,172 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 18,
+  "title": "Say Goodbye",
+  "objective": "End a conversation naturally.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_18_A",
+      "location": "Leaving work",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "That is everything for today. I am heading home.",
+          "audio": "A1_18_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "goodbye. see you tomorrow",
+                  "see tomorrow"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Goodbye. See you tomorrow.",
+          "example": "Goodbye. See you tomorrow."
+        },
+        {
+          "speaker": "npc",
+          "line": "Are you coming in tomorrow morning?",
+          "audio": "A1_18_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i am"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I am.",
+          "example": "Yes, I am."
+        },
+        {
+          "speaker": "npc",
+          "line": "Great. Have a good evening.",
+          "audio": "A1_18_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "thank you. you too",
+                  "thank too"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Thank you. You too.",
+          "example": "Thank you. You too."
+        },
+        {
+          "speaker": "npc",
+          "line": "All right. See you soon.",
+          "audio": "A1_18_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_18_B",
+      "location": "Train station farewell",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "My train is here. It is time to go.",
+          "audio": "A1_18_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "bye. have a good trip",
+                  "good trip",
+                  "trip"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Bye. Have a good trip.",
+          "example": "Bye. Have a good trip."
+        },
+        {
+          "speaker": "npc",
+          "line": "Can I call you when I arrive?",
+          "audio": "A1_18_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, you can"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, you can.",
+          "example": "Yes, you can."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks for coming to the station.",
+          "audio": "A1_18_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "you are welcome",
+                  "you're welcome",
+                  "no problem"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: You are welcome.",
+          "example": "You are welcome."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thank you. That is all I need.",
+          "audio": "A1_18_B_4"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,682 @@
+{
+  "revision": 1,
+  "level": "B2",
+  "id": 1,
+  "title": "Disagree in a Meeting",
+  "objective": "Acknowledge a view, raise an objection, and suggest an alternative.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "B2_01_A",
+      "location": "Launch planning",
+      "character": "Jordan",
+      "theme": "meeting",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "I think the product is ready to launch next week. What do you think?",
+            "audio": "B2_01_A_1",
+            "next": "p0"
+          },
+          "p0": {
+            "speaker": "player",
+            "hint": "State your objection and name the issue.",
+            "expect": {
+              "minSeconds": 3.0,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "launch",
+                    "release",
+                    "testing",
+                    "customer"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "however",
+                    "but",
+                    "that said",
+                    "although"
+                  ],
+                  "followingWords": 1
+                }
+              ],
+              "structures": [
+                {
+                  "label": "Try a phrase that fits this reply",
+                  "any": [
+                    "i see",
+                    "i understand",
+                    "i agree",
+                    "i appreciate",
+                    "i get"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": {
+              "good": "n1_challenge",
+              "ok": "n1_support"
+            },
+            "example": "I see your point, but the launch could put our customers at risk."
+          },
+          "n1_challenge": {
+            "speaker": "npc",
+            "line": "But the latest tests all passed. Why should what you mentioned delay the launch?",
+            "audio": "B2_01_A_2",
+            "next": "p1_challenge"
+          },
+          "n1_support": {
+            "speaker": "npc",
+            "line": "That’s a fair concern. What makes the timing risky?",
+            "audio": "B2_01_A_3",
+            "next": "p1_support"
+          },
+          "p1_challenge": {
+            "speaker": "player",
+            "hint": "Give a specific reason for your concern.",
+            "expect": {
+              "minSeconds": 3.0,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "risk",
+                    "test",
+                    "bug",
+                    "users"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "because",
+                    "due to",
+                    "the reason is"
+                  ],
+                  "followingWords": 1
+                }
+              ],
+              "maxSilence": 0.4
+            },
+            "onPass": "n2",
+            "example": "The risk is still high because we have not tested the busiest workflow."
+          },
+          "p1_support": {
+            "speaker": "player",
+            "hint": "Explain why your concern matters.",
+            "expect": {
+              "minSeconds": 2.6,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "risk",
+                    "test",
+                    "bug",
+                    "users"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "because",
+                    "since",
+                    "the reason is"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": "n2",
+            "example": "This matters because users may still hit the bug."
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "What would you suggest we do before we make the decision?",
+            "audio": "B2_01_A_4",
+            "next": "p2"
+          },
+          "p2": {
+            "speaker": "player",
+            "hint": "Propose a practical alternative.",
+            "expect": {
+              "minSeconds": 2.6,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "pilot",
+                    "test",
+                    "delay",
+                    "review"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "instead",
+                    "we could",
+                    "how about",
+                    "what if"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": "n3",
+            "example": "Instead, we could run a small pilot and review the outcome."
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "What condition would make you comfortable moving forward?",
+            "audio": "B2_01_A_5",
+            "next": "p3"
+          },
+          "p3": {
+            "speaker": "player",
+            "hint": "State a condition for moving forward.",
+            "expect": {
+              "minSeconds": 2.6,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "results",
+                    "feedback",
+                    "tests",
+                    "data"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "if",
+                    "as long as",
+                    "provided that",
+                    "once"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": "n4",
+            "example": "If the pilot results are stable, we can set a date."
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "Okay. Let’s agree on a small test and revisit the date.",
+            "audio": "B2_01_A_6",
+            "next": null
+          }
+        }
+      }
+    },
+    {
+      "id": "B2_01_B",
+      "location": "Budget review",
+      "character": "Priya",
+      "theme": "office",
+      "difficulty": "hard",
+      "rounds": 4,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "We can save money by reducing customer support hours next quarter. Any concerns?",
+            "audio": "B2_01_B_1",
+            "next": "p0"
+          },
+          "p0": {
+            "speaker": "player",
+            "hint": "State your objection and name the issue.",
+            "expect": {
+              "minSeconds": 3.0,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "support",
+                    "hours",
+                    "shift",
+                    "budget"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "however",
+                    "but",
+                    "that said",
+                    "although"
+                  ],
+                  "followingWords": 1
+                }
+              ],
+              "structures": [
+                {
+                  "label": "Try a phrase that fits this reply",
+                  "any": [
+                    "i see",
+                    "i understand",
+                    "i agree",
+                    "i appreciate",
+                    "i get"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": {
+              "good": "n1_challenge",
+              "ok": "n1_support"
+            },
+            "example": "I understand the budget concern, however customers still need support in the evening."
+          },
+          "n1_challenge": {
+            "speaker": "npc",
+            "line": "Most tickets arrive before six. Why keep the late shift anyway?",
+            "audio": "B2_01_B_2",
+            "next": "p1_challenge"
+          },
+          "n1_support": {
+            "speaker": "npc",
+            "line": "I see. Which part of the change worries you?",
+            "audio": "B2_01_B_3",
+            "next": "p1_support"
+          },
+          "p1_challenge": {
+            "speaker": "player",
+            "hint": "Give a specific reason for your concern.",
+            "expect": {
+              "minSeconds": 3.0,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "tickets",
+                    "customers",
+                    "evening",
+                    "coverage"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "because",
+                    "due to",
+                    "the reason is"
+                  ],
+                  "followingWords": 1
+                }
+              ],
+              "maxSilence": 0.4
+            },
+            "onPass": "n2",
+            "example": "I would keep a late shift because important tickets still arrive after six."
+          },
+          "p1_support": {
+            "speaker": "player",
+            "hint": "Explain why your concern matters.",
+            "expect": {
+              "minSeconds": 2.6,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "tickets",
+                    "customers",
+                    "evening",
+                    "coverage"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "because",
+                    "since",
+                    "the reason is"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": "n2",
+            "example": "This matters because customers in other time zones still need coverage."
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "What would you do to control costs and still cover the late shift?",
+            "audio": "B2_01_B_4",
+            "next": "p2"
+          },
+          "p2": {
+            "speaker": "player",
+            "hint": "Propose a practical alternative.",
+            "expect": {
+              "minSeconds": 2.6,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "trial",
+                    "rotate",
+                    "schedule",
+                    "review"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "instead",
+                    "we could",
+                    "how about",
+                    "what if"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": "n3",
+            "example": "Instead, we could rotate the late shift for a two-week trial."
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "What condition would make you revisit that compromise?",
+            "audio": "B2_01_B_5",
+            "next": "p3"
+          },
+          "p3": {
+            "speaker": "player",
+            "hint": "State a condition for moving forward.",
+            "expect": {
+              "minSeconds": 2.6,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "volume",
+                    "data",
+                    "tickets",
+                    "costs"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "if",
+                    "as long as",
+                    "provided that",
+                    "once"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": "n4",
+            "example": "If ticket volume stays low, we can reduce the late shift."
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "All right. We’ll review ticket volume and come back to it.",
+            "audio": "B2_01_B_6",
+            "next": null
+          }
+        }
+      }
+    },
+    {
+      "id": "B2_01_C",
+      "location": "Weekly team meeting",
+      "character": "Alex",
+      "theme": "campus",
+      "difficulty": "easy",
+      "rounds": 4,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "Can we move every team check-in to Monday morning? I think that would make planning easier.",
+            "audio": "B2_01_C_1",
+            "next": "p0"
+          },
+          "p0": {
+            "speaker": "player",
+            "hint": "State your objection and name the issue.",
+            "expect": {
+              "minSeconds": 3.0,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "monday",
+                    "morning",
+                    "schedule",
+                    "meeting"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "however",
+                    "but",
+                    "that said",
+                    "although"
+                  ],
+                  "followingWords": 1
+                }
+              ],
+              "structures": [
+                {
+                  "label": "Try a phrase that fits this reply",
+                  "any": [
+                    "i see",
+                    "i understand",
+                    "i agree",
+                    "i appreciate",
+                    "i get"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": {
+              "good": "n1_challenge",
+              "ok": "n1_support"
+            },
+            "example": "I see why Monday sounds useful, but a morning meeting would clash with our reporting schedule."
+          },
+          "n1_challenge": {
+            "speaker": "npc",
+            "line": "But Monday is when we need the latest numbers. How would a different time help?",
+            "audio": "B2_01_C_2",
+            "next": "p1_challenge"
+          },
+          "n1_support": {
+            "speaker": "npc",
+            "line": "I appreciate the concern. What would be difficult for people?",
+            "audio": "B2_01_C_3",
+            "next": "p1_support"
+          },
+          "p1_challenge": {
+            "speaker": "player",
+            "hint": "Give a specific reason for your concern.",
+            "expect": {
+              "minSeconds": 3.0,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "time",
+                    "people",
+                    "numbers",
+                    "overlap"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "because",
+                    "due to",
+                    "the reason is"
+                  ],
+                  "followingWords": 1
+                }
+              ],
+              "maxSilence": 0.4
+            },
+            "onPass": "n2",
+            "example": "That would be hard because some people are still collecting the numbers."
+          },
+          "p1_support": {
+            "speaker": "player",
+            "hint": "Explain why your concern matters.",
+            "expect": {
+              "minSeconds": 2.6,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "time",
+                    "people",
+                    "numbers",
+                    "overlap"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "because",
+                    "since",
+                    "the reason is"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": "n2",
+            "example": "It matters because the time overlaps with two regional stand-ups."
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "Can you suggest a schedule that still helps us plan the week?",
+            "audio": "B2_01_C_4",
+            "next": "p2"
+          },
+          "p2": {
+            "speaker": "player",
+            "hint": "Propose a practical alternative.",
+            "expect": {
+              "minSeconds": 2.6,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "try",
+                    "move",
+                    "tuesday",
+                    "trial"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "instead",
+                    "we could",
+                    "how about",
+                    "what if"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": "n3",
+            "example": "Instead, we could try a short Tuesday meeting."
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "What condition would help us decide whether to keep the change?",
+            "audio": "B2_01_C_5",
+            "next": "p3"
+          },
+          "p3": {
+            "speaker": "player",
+            "hint": "State a condition for moving forward.",
+            "expect": {
+              "minSeconds": 2.6,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "attendance",
+                    "feedback",
+                    "data",
+                    "results"
+                  ]
+                }
+              ],
+              "connectors": [
+                {
+                  "label": "Link your ideas clearly",
+                  "any": [
+                    "if",
+                    "as long as",
+                    "provided that",
+                    "once"
+                  ],
+                  "followingWords": 1
+                }
+              ]
+            },
+            "onPass": "n4",
+            "example": "If attendance improves, we could keep the new time."
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "Sounds good. Let’s try it for two weeks and review.",
+            "audio": "B2_01_C_6",
+            "next": null
+          }
+        }
+      }
+    }
+  ]
+}

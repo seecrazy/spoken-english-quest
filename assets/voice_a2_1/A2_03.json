@@ -1,0 +1,198 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 3,
+  "title": "Describe Symptoms",
+  "objective": "Describe symptoms and how long they have lasted.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_03_A",
+      "location": "Pharmacy",
+      "character": "Tom",
+      "theme": "clinic",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hello. What is bothering you today?",
+          "audio": "A2_03_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i have a sore throat",
+                  "sore throat",
+                  "throat"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I have a sore throat.",
+          "example": "I have a sore throat."
+        },
+        {
+          "speaker": "npc",
+          "line": "When did it start?",
+          "audio": "A2_03_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it started yesterday",
+                  "started yesterday",
+                  "yesterday"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It started yesterday.",
+          "example": "It started yesterday."
+        },
+        {
+          "speaker": "npc",
+          "line": "Do you have a fever as well?",
+          "audio": "A2_03_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "no, i do not have a fever",
+                  "not fever"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: No, I do not have a fever.",
+          "example": "No, I do not have a fever."
+        },
+        {
+          "speaker": "npc",
+          "line": "All right. See you soon.",
+          "audio": "A2_03_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_03_B",
+      "location": "Community clinic",
+      "character": "Maya",
+      "theme": "clinic",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi. What symptoms have you noticed?",
+          "audio": "A2_03_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i have a headache",
+                  "headache"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I have a headache.",
+          "example": "I have a headache."
+        },
+        {
+          "speaker": "npc",
+          "line": "How long have you had it?",
+          "audio": "A2_03_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i have had it for two days",
+                  "two days",
+                  "i have had it for 2 days",
+                  "2 days"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I have had it for two days.",
+          "example": "I have had it for two days."
+        },
+        {
+          "speaker": "npc",
+          "line": "Does it hurt now?",
+          "audio": "A2_03_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, it still hurts",
+                  "hurts"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, it still hurts.",
+          "example": "Yes, it still hurts."
+        },
+        {
+          "speaker": "npc",
+          "line": "Before you go, can you repeat that one last time?",
+          "audio": "A2_03_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "yes, it still hurts",
+                  "hurts"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: Yes, it still hurts.",
+          "example": "Yes, it still hurts."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thank you. That is all I need.",
+          "audio": "A2_03_B_5"
+        }
+      ]
+    }
+  ]
+}

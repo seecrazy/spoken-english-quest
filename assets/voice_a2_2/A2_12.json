@@ -1,0 +1,199 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 12,
+  "title": "Decline an Invitation",
+  "objective": "Decline politely and offer another time.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_12_A",
+      "location": "Dinner with friends",
+      "character": "Tom",
+      "theme": "restaurant",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Can you come to dinner on Friday?",
+          "audio": "A2_12_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i am sorry, i cannot come on friday",
+                  "come friday"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I am sorry, I cannot come on Friday.",
+          "example": "I am sorry, I cannot come on Friday."
+        },
+        {
+          "speaker": "npc",
+          "line": "When would work for you?",
+          "audio": "A2_12_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "could we have dinner on saturday",
+                  "dinner saturday"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Could we have dinner on Saturday?",
+          "example": "Could we have dinner on Saturday?"
+        },
+        {
+          "speaker": "npc",
+          "line": "Is the same time okay?",
+          "audio": "A2_12_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, the same time is fine",
+                  "same time",
+                  "time"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, the same time is fine.",
+          "example": "Yes, the same time is fine."
+        },
+        {
+          "speaker": "npc",
+          "line": "Got it. See you later.",
+          "audio": "A2_12_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_12_B",
+      "location": "Neighborhood event",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Will you join our neighborhood walk tomorrow morning?",
+          "audio": "A2_12_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "thank you, but i have to work",
+                  "but work"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Thank you, but I have to work.",
+          "example": "Thank you, but I have to work."
+        },
+        {
+          "speaker": "npc",
+          "line": "Could you come next week instead?",
+          "audio": "A2_12_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i can come next sunday",
+                  "come sunday"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I can come next Sunday.",
+          "example": "I can come next Sunday."
+        },
+        {
+          "speaker": "npc",
+          "line": "Would eleven be too late?",
+          "audio": "A2_12_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "eleven would be fine",
+                  "eleven be",
+                  "11 would be fine",
+                  "11 be"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Eleven would be fine.",
+          "example": "Eleven would be fine."
+        },
+        {
+          "speaker": "npc",
+          "line": "Before you go, can you repeat that one last time?",
+          "audio": "A2_12_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "eleven would be fine",
+                  "eleven be",
+                  "11 would be fine",
+                  "11 be"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: Eleven would be fine.",
+          "example": "Eleven would be fine."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks. Have a nice day.",
+          "audio": "A2_12_B_5"
+        }
+      ]
+    }
+  ]
+}

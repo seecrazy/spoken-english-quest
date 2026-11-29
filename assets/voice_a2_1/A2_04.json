@@ -1,0 +1,198 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 4,
+  "title": "Return an Item",
+  "objective": "Explain the issue and ask for a refund or exchange.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_04_A",
+      "location": "Clothing store",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "How can I help with your purchase?",
+          "audio": "A2_04_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like to return this shirt",
+                  "return shirt"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like to return this shirt.",
+          "example": "I would like to return this shirt."
+        },
+        {
+          "speaker": "npc",
+          "line": "What is wrong with it?",
+          "audio": "A2_04_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it is too small",
+                  "too small",
+                  "small"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It is too small.",
+          "example": "It is too small."
+        },
+        {
+          "speaker": "npc",
+          "line": "Do you want a different size or a refund?",
+          "audio": "A2_04_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like a refund",
+                  "refund"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like a refund.",
+          "example": "I would like a refund."
+        },
+        {
+          "speaker": "npc",
+          "line": "Good to know. Thanks.",
+          "audio": "A2_04_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_04_B",
+      "location": "Electronics shop",
+      "character": "Maya",
+      "theme": "shop",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "What seems to be wrong with the headphones?",
+          "audio": "A2_04_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "the left side does not work",
+                  "not work",
+                  "work"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: The left side does not work.",
+          "example": "The left side does not work."
+        },
+        {
+          "speaker": "npc",
+          "line": "Do you still have the receipt?",
+          "audio": "A2_04_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i have the receipt",
+                  "receipt"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I have the receipt.",
+          "example": "Yes, I have the receipt."
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like a replacement?",
+          "audio": "A2_04_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i would like to exchange them",
+                  "exchange them",
+                  "them"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I would like to exchange them.",
+          "example": "Yes, I would like to exchange them."
+        },
+        {
+          "speaker": "npc",
+          "line": "Let me make sure I got that. Could you say your last answer again?",
+          "audio": "A2_04_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "yes, i would like to exchange them",
+                  "exchange them",
+                  "them"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: Yes, I would like to exchange them.",
+          "example": "Yes, I would like to exchange them."
+        },
+        {
+          "speaker": "npc",
+          "line": "Sounds good. Thank you.",
+          "audio": "A2_04_B_5"
+        }
+      ]
+    }
+  ]
+}

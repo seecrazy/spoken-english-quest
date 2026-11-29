@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+build/
+library/
+temp/
+local/
+profiles/
+*.log
+.npc-voice-*/
+__pycache__/

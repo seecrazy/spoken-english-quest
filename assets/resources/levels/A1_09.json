@@ -1,0 +1,192 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 9,
+  "title": "Talk About Abilities",
+  "objective": "Say what you can or cannot do.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_09_A",
+      "location": "Sports chat",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi! Do you play any sports? What can you play?",
+          "audio": "A1_09_A_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say what sport you can or cannot play.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i can",
+                  "i can't",
+                  "i cannot",
+                  "i can not",
+                  "i know how to",
+                  "i don't know how to"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "example": "I can play basketball."
+        },
+        {
+          "speaker": "npc",
+          "line": "Can you swim?",
+          "audio": "A1_09_A_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Answer whether you can play the sport.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "i can",
+                  "i can't",
+                  "i cannot",
+                  "i can not"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, I can."
+        },
+        {
+          "speaker": "npc",
+          "line": "What sport would you like to learn?",
+          "audio": "A1_09_A_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say what you would like to learn.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i'd like to learn",
+                  "i would like to learn",
+                  "i want to learn",
+                  "i want to try"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "example": "I'd like to learn tennis."
+        },
+        {
+          "speaker": "npc",
+          "line": "Nice. We have a class for beginners.",
+          "audio": "A1_09_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_09_B",
+      "location": "Language chat",
+      "character": "Avery",
+      "theme": "campus",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "What languages can you speak?",
+          "audio": "A1_09_B_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say what language you speak.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i can speak",
+                  "i speak",
+                  "i know"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "example": "I can speak Spanish."
+        },
+        {
+          "speaker": "npc",
+          "line": "Can you speak French?",
+          "audio": "A1_09_B_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you speak French.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "i can",
+                  "i can't",
+                  "i cannot",
+                  "i can not"
+                ]
+              }
+            ]
+          },
+          "example": "No, I can't."
+        },
+        {
+          "speaker": "npc",
+          "line": "What language would you like to learn?",
+          "audio": "A1_09_B_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say what language you would like to learn.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i'd like to learn",
+                  "i would like to learn",
+                  "i want to learn"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "example": "I'd like to learn French."
+        },
+        {
+          "speaker": "npc",
+          "line": "Good luck. Let’s practice together sometime.",
+          "audio": "A1_09_B_4"
+        }
+      ]
+    }
+  ]
+}

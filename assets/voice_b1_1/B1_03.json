@@ -1,0 +1,520 @@
+{
+  "revision": 1,
+  "level": "B1",
+  "id": 3,
+  "title": "Share an Experience",
+  "objective": "Tell someone what happened in a clear order.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "B1_03_A",
+      "location": "Club meeting",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 4,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "What is happening here? Here is the situation. Your demonstration did not go as planned.",
+            "next": "p0",
+            "audio": "B1_03_A_1"
+          },
+          "p0": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "structures": [
+                {
+                  "label": "State your view clearly",
+                  "any": [
+                    "i think",
+                    "i would say",
+                    "in my view",
+                    "it seems",
+                    "as i see it",
+                    "my view is"
+                  ],
+                  "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Explain your view and mention experience",
+                  "any": [
+                    "experience",
+                    "as planned",
+                    "planned"
+                  ]
+                }
+              ]
+            },
+            "hint": "Use I think to give your opinion about experience.",
+            "example": "I think the main issue is experience.",
+            "onPass": "n1e"
+          },
+          "n1e": {
+            "speaker": "npc",
+            "line": "What makes that important in this case?",
+            "next": "p1e",
+            "audio": "B1_03_A_2"
+          },
+          "p1e": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "connectors": [
+                {
+                  "label": "Give a reason",
+                  "any": [
+                    "because",
+                    "since",
+                    "given that",
+                    "the reason is",
+                    "one reason is",
+                    "due to"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Give a reason using because or since.",
+            "example": "It matters because your demonstration did not go as planned.",
+            "onPass": "n2"
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "How would you handle the situation? One suggestion is to describe what happened first.",
+            "next": "p2",
+            "audio": "B1_03_A_3"
+          },
+          "p2": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "structures": [
+                {
+                  "label": "Suggest a next step",
+                  "any": [
+                    "we could",
+                    "i suggest",
+                    "i would",
+                    "how about",
+                    "why not",
+                    "let us",
+                    "let's",
+                    "we should"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Make a specific suggestion using We could or I suggest.",
+            "example": "We could describe what happened first.",
+            "onPass": "n3"
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "What would you do if the first attempt did not work?",
+            "next": "p3",
+            "audio": "B1_03_A_4"
+          },
+          "p3": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "connectors": [
+                {
+                  "label": "End with a condition or next step",
+                  "any": [
+                    "if",
+                    "once",
+                    "so that",
+                    "provided that",
+                    "as long as",
+                    "unless",
+                    "therefore"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Say when you would continue or change plans using If or Once.",
+            "example": "If the situation changes, we could describe what happened first.",
+            "onPass": "n4"
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "All right. I appreciate your help.",
+            "next": null,
+            "audio": "B1_03_A_5"
+          }
+        }
+      }
+    },
+    {
+      "id": "B1_03_B",
+      "location": "Lunch chat",
+      "character": "Maya",
+      "theme": "restaurant",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "Can you tell me about the situation? Here is the situation. You got lost on the way here.",
+            "next": "p0",
+            "audio": "B1_03_B_1"
+          },
+          "p0": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "structures": [
+                {
+                  "label": "State your view clearly",
+                  "any": [
+                    "i think",
+                    "i would say",
+                    "in my view",
+                    "it seems",
+                    "as i see it",
+                    "my view is"
+                  ],
+                  "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Explain your view and mention experience",
+                  "any": [
+                    "experience",
+                    "way here",
+                    "here"
+                  ]
+                }
+              ]
+            },
+            "hint": "Use I think to give your opinion about experience.",
+            "example": "I think the main issue is experience.",
+            "onPass": {
+              "good": "n1h",
+              "ok": "n1e"
+            }
+          },
+          "n1e": {
+            "speaker": "npc",
+            "line": "That makes sense. Can you give one reason?",
+            "next": "p1e",
+            "audio": "B1_03_B_2"
+          },
+          "p1e": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "connectors": [
+                {
+                  "label": "Give a reason",
+                  "any": [
+                    "because",
+                    "since",
+                    "given that",
+                    "the reason is",
+                    "one reason is",
+                    "due to"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Give a reason using because or since.",
+            "example": "It matters because you got lost on the way here.",
+            "onPass": "n2"
+          },
+          "n1h": {
+            "speaker": "npc",
+            "line": "Someone here thinks there is a simpler explanation. How would you reply?",
+            "next": "p1h",
+            "interruptible": false,
+            "audio": "B1_03_B_3"
+          },
+          "p1h": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "connectors": [
+                {
+                  "label": "Acknowledge and respond to the other view",
+                  "any": [
+                    "however",
+                    "that said",
+                    "although",
+                    "even so",
+                    "i see your point",
+                    "but"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Address the objection using however, although, or I see your point.",
+            "example": "I see your point, but we should consider experience.",
+            "onPass": "n2"
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "What would be a practical next step? We might describe what happened first.",
+            "next": "p2",
+            "audio": "B1_03_B_4"
+          },
+          "p2": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "structures": [
+                {
+                  "label": "Suggest a next step",
+                  "any": [
+                    "we could",
+                    "i suggest",
+                    "i would",
+                    "how about",
+                    "why not",
+                    "let us",
+                    "let's",
+                    "we should"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Make a specific suggestion using We could or I suggest.",
+            "example": "We could describe what happened first.",
+            "onPass": "n3"
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "What condition should we check before we commit?",
+            "next": "p3",
+            "audio": "B1_03_B_5"
+          },
+          "p3": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "connectors": [
+                {
+                  "label": "End with a condition or next step",
+                  "any": [
+                    "if",
+                    "once",
+                    "so that",
+                    "provided that",
+                    "as long as",
+                    "unless",
+                    "therefore"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Say when you would continue or change plans using If or Once.",
+            "example": "If the situation changes, we could describe what happened first.",
+            "onPass": "n4"
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "Understood. Thanks for checking.",
+            "next": null,
+            "audio": "B1_03_B_6"
+          }
+        }
+      }
+    },
+    {
+      "id": "B1_03_C",
+      "location": "New job",
+      "character": "Morgan",
+      "theme": "street",
+      "difficulty": "hard",
+      "rounds": 4,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "Help me understand what happened. Here is the situation. You had to learn the job quickly.",
+            "next": "p0",
+            "audio": "B1_03_C_1"
+          },
+          "p0": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "structures": [
+                {
+                  "label": "State your view clearly",
+                  "any": [
+                    "i think",
+                    "i would say",
+                    "in my view",
+                    "it seems",
+                    "as i see it",
+                    "my view is"
+                  ],
+                  "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Explain your view and mention experience",
+                  "any": [
+                    "experience",
+                    "job quickly",
+                    "quickly"
+                  ]
+                }
+              ]
+            },
+            "hint": "Use I think to give your opinion about experience.",
+            "example": "I think the main issue is experience.",
+            "onPass": {
+              "good": "n1h",
+              "ok": "n1e"
+            }
+          },
+          "n1e": {
+            "speaker": "npc",
+            "line": "All right. What supports your view?",
+            "next": "p1e",
+            "audio": "B1_03_C_2"
+          },
+          "p1e": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "connectors": [
+                {
+                  "label": "Give a reason",
+                  "any": [
+                    "because",
+                    "since",
+                    "given that",
+                    "the reason is",
+                    "one reason is",
+                    "due to"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Give a reason using because or since.",
+            "example": "It matters because you had to learn the job quickly.",
+            "onPass": "n2"
+          },
+          "n1h": {
+            "speaker": "npc",
+            "line": "I see your point, but what would you say to a person who disagrees?",
+            "next": "p1h",
+            "interruptible": false,
+            "audio": "B1_03_C_3"
+          },
+          "p1h": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "connectors": [
+                {
+                  "label": "Acknowledge and respond to the other view",
+                  "any": [
+                    "however",
+                    "that said",
+                    "although",
+                    "even so",
+                    "i see your point",
+                    "but"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Address the objection using however, although, or I see your point.",
+            "example": "I see your point, but we should consider experience.",
+            "onPass": "n2"
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "Let us move to action. Would it make sense to describe what happened first?",
+            "next": "p2",
+            "audio": "B1_03_C_4"
+          },
+          "p2": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "structures": [
+                {
+                  "label": "Suggest a next step",
+                  "any": [
+                    "we could",
+                    "i suggest",
+                    "i would",
+                    "how about",
+                    "why not",
+                    "let us",
+                    "let's",
+                    "we should"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Make a specific suggestion using We could or I suggest.",
+            "example": "We could describe what happened first.",
+            "onPass": "n3"
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "When would you change the approach?",
+            "next": "p3",
+            "audio": "B1_03_C_5"
+          },
+          "p3": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 1.5,
+              "connectors": [
+                {
+                  "label": "End with a condition or next step",
+                  "any": [
+                    "if",
+                    "once",
+                    "so that",
+                    "provided that",
+                    "as long as",
+                    "unless",
+                    "therefore"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Say when you would continue or change plans using If or Once.",
+            "example": "If the situation changes, we could describe what happened first.",
+            "onPass": "n4"
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "That is all for now. Thank you.",
+            "next": null,
+            "audio": "B1_03_C_6"
+          }
+        }
+      }
+    }
+  ]
+}

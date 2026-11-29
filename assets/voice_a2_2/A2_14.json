@@ -1,0 +1,200 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 14,
+  "title": "Report a Fault",
+  "objective": "Describe a simple fault and ask for help.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_14_A",
+      "location": "Apartment repair",
+      "character": "Tom",
+      "theme": "home",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "What do you need us to repair in your apartment?",
+          "audio": "A2_14_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "the heater is not working",
+                  "not working",
+                  "working"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: The heater is not working.",
+          "example": "The heater is not working."
+        },
+        {
+          "speaker": "npc",
+          "line": "When did it stop working?",
+          "audio": "A2_14_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it stopped working last night",
+                  "last night",
+                  "night"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It stopped working last night.",
+          "example": "It stopped working last night."
+        },
+        {
+          "speaker": "npc",
+          "line": "Can our technician come this afternoon?",
+          "audio": "A2_14_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, this afternoon is fine",
+                  "afternoon"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, this afternoon is fine.",
+          "example": "Yes, this afternoon is fine."
+        },
+        {
+          "speaker": "npc",
+          "line": "Good to know. Thanks.",
+          "audio": "A2_14_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_14_B",
+      "location": "Hotel desk",
+      "character": "Maya",
+      "theme": "hotel",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "You called the hotel desk. What is the problem?",
+          "audio": "A2_14_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "the shower is not working",
+                  "not working",
+                  "working"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: The shower is not working.",
+          "example": "The shower is not working."
+        },
+        {
+          "speaker": "npc",
+          "line": "Is there any hot water?",
+          "audio": "A2_14_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "no, there is no hot water",
+                  "hot water",
+                  "water"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: No, there is no hot water.",
+          "example": "No, there is no hot water."
+        },
+        {
+          "speaker": "npc",
+          "line": "May I send someone up now?",
+          "audio": "A2_14_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, please send someone",
+                  "send someone",
+                  "someone"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, please send someone.",
+          "example": "Yes, please send someone."
+        },
+        {
+          "speaker": "npc",
+          "line": "Could you confirm your last answer before we finish?",
+          "audio": "A2_14_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "yes, please send someone",
+                  "send someone",
+                  "someone"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: Yes, please send someone.",
+          "example": "Yes, please send someone."
+        },
+        {
+          "speaker": "npc",
+          "line": "Sounds good. Thank you.",
+          "audio": "A2_14_B_5"
+        }
+      ]
+    }
+  ]
+}

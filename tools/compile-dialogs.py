@@ -1,0 +1,331 @@
+"""Compile the authored scene outlines into the runtime dialogue format."""
+from pathlib import Path
+import json
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+LEVELS = ROOT / "assets/resources/levels"
+SOURCES = ROOT / "content"
+TIERS = ("A1", "A2", "B1", "B2", "C1", "C2")
+AUTHORED = {"A1": set(range(1, 11)), "B2": {1}}
+STAGES = {"A1": 20, "A2": 20, "B1": 40, "B2": 80, "C1": 80, "C2": 160}
+NAMES = ("Tom", "Maya", "Morgan")
+GROUP_WORDS = {
+    "yes": "yes|yeah|sure|of course", "no": "no|no thanks|not really",
+    "goodbye": "goodbye|bye|see you|take care", "thank you": "thank you|thanks|i appreciate it",
+    "thanks": "thanks|thank you|cheers", "you are welcome": "you are welcome|you're welcome|no problem",
+}
+TIME_WORDS = {"nine fifteen":"9:15", "ten thirty":"10:30", "six":"6", "seven":"7", "eleven":"11",
+              "four":"4", "three":"3", "two":"2", "twelve":"12", "eight":"8", "nine":"9",
+              "seventeen":"17", "at noon":"at twelve|at 12|at 12 p.m.",
+              "fourth":"4th|4", "twelfth":"12th|12"}
+FILTER = set("a an the it is am are was do did have had can will should to by i we on in at for of this that my your what yes no please some would like want then still there first works fine going need you with does and next get going".split())
+PHRASES = {
+    "opener": ["i think", "i would say", "in my view", "it seems", "as i see it", "my view is"],
+    "reason": ["because", "since", "given that", "the reason is", "one reason is", "due to"],
+    "response": ["however", "that said", "although", "even so", "i see your point", "but"],
+    "suggest": ["we could", "i suggest", "i would", "how about", "why not", "let us", "let's", "we should"],
+    "close": ["if", "once", "so that", "provided that", "as long as", "unless", "therefore"],
+    "complex": ["if i were", "had i known", "were it not for", "not only", "never have i",
+                "i would have", "we could have", "the bottom line", "in the grand scheme of things",
+                "it is widely believed", "there is a tendency", "were we to", "only if"],
+}
+OPEN = {
+    "B1": ("What is happening here? ", "Can you tell me about the situation? ", "Help me understand what happened. "),
+    "B2": ("Before we decide, take a position. ", "I would like to hear your view first. ", "Let us think this through. "),
+    "C1": ("We need a clear account before we move on. ", "Can you help the group frame this? ", "Help us make sense of this. "),
+    "C2": ("The decision depends on how we frame this. ", "Let us pin down what is at stake. ", "We have time for one precise account. "),
+}
+REASONS = (
+    "What makes that important in this case?", "What led you to that view?",
+    "Can you explain one reason the group should take that seriously?",
+)
+COUNTERS = (
+    "I am not convinced that explanation fits everyone. Can you respond?",
+    "Someone here thinks there is a simpler explanation. How would you reply?",
+    "I see your point, but what would you say to a person who disagrees?",
+)
+SUPPORT = (
+    "I follow so far. What is the main reason?", "That makes sense. Can you give one reason?",
+    "All right. What supports your view?",
+)
+ENDINGS = (
+    "Thank you. I have what I need.", "Good. That makes sense to me.", "Thanks. I will make a note of that.",
+    "All right. I appreciate your help.", "Understood. Thanks for checking.", "That is all for now. Thank you.",
+)
+BASIC_ENDINGS = (
+    "Great. Thanks for telling me.", "All right. Thank you.", "Perfect. I understand.", "That helps. Thanks.",
+    "Got it. See you later.", "Thanks. Have a nice day.", "All right. See you soon.",
+    "Thank you. That is all I need.", "Good to know. Thanks.", "Sounds good. Thank you.",
+)
+
+
+def alternatives(text, level, scene_id):
+    norm = text.lower().strip(".?!,").replace("’", "'")
+    for prefix, options in GROUP_WORDS.items():
+        if norm == prefix or norm.startswith(prefix + " "):
+            return options.split("|")
+    targets = [word for word in re.findall(r"[a-z]+(?:'[a-z]+)?", norm) if word not in FILTER]
+    if level == "A1" and scene_id == 19:
+        if norm.startswith("my name is") or norm.startswith("i am"):
+            return ["my name is", "i am", "i'm"]
+        if norm.startswith("i am from"):
+            return ["i am from", "i'm from", "i come from"]
+        if norm.startswith("i live in"):
+            return ["i live in", "i live near", "i'm in"]
+        if norm.startswith("i like"):
+            return ["i like", "i enjoy", "i love"]
+    if len(targets) >= 2:
+        joined = " ".join(targets[-2:])
+        candidates = [norm, joined]
+        if joined in norm and targets[-2] not in TIME_WORDS:
+            candidates.append(targets[-1])
+    elif targets:
+        candidates = [norm, targets[0]]
+    else:
+        candidates = [norm]
+    for candidate in candidates[:]:
+        numeric = candidate
+        for written, spoken in TIME_WORDS.items():
+            if re.search(rf"\b{written}\b", numeric):
+                numeric = re.sub(rf"\b{written}\b", spoken.split("|")[0], numeric)
+        if numeric != candidate:
+            candidates.append(numeric)
+    return list(dict.fromkeys(candidates))
+
+
+def npc(line):
+    return {"speaker": "npc", "line": line}
+
+
+def player(seconds, hint, example, **expect):
+    return {"speaker": "player", "expect": {"minSeconds": seconds, **expect}, "hint": hint, "example": example}
+
+
+def phrase(label, candidates, following=0):
+    result = {"label": label, "any": candidates}
+    if following:
+        result["followingWords"] = following
+    return result
+
+
+def basic_dialog(level, idx, letter, parts):
+    dialog = []
+    for turn in range(0, 6, 2):
+        question, sample = parts[turn:turn+2]
+        expect = alternatives(sample, level, idx)
+        following = 1 if level == "A1" and idx == 19 and expect[0].startswith(("my name", "i am", "i live", "i like")) else 0
+        dialog += [npc(question), player(0.65 if level == "A1" else 0.9, f"Try saying: {sample}", sample,
+                                         phrases=[phrase("Include the key detail from this turn", expect, following)])]
+    if level == "A2" and letter == 1:
+        recap = parts[5]
+        follow = (
+            "Before you go, can you repeat that one last time?",
+            "Let me make sure I got that. Could you say your last answer again?",
+            "Could you confirm your last answer before we finish?",
+        )[idx % 3]
+        dialog += [npc(follow), player(0.9, f"Confirm it again: {recap}", recap,
+                                       phrases=[phrase("Repeat the detail you just confirmed", alternatives(recap, level, idx))])]
+    dialog.append(npc(BASIC_ENDINGS[(idx * 2 + letter) % len(BASIC_ENDINGS)]))
+    return dialog
+
+
+def advanced_dialog(level, idx, letter, context, topic, action):
+    seconds = {"B1": 1.5, "B2": 2.3, "C1": 2.6, "C2": 3}[level]
+    first = OPEN[level][letter] + "Here is the situation. " + context[0].upper() + context[1:] + "."
+    actions = [
+        f"How would you handle the situation? One suggestion is to {action}.",
+        f"What would be a practical next step? We might {action}.",
+        f"Let us move to action. Would it make sense to {action}?",
+    ]
+    scenario = phrase(f"Explain your view and mention {topic}", [topic, *alternatives(context, level, idx)[1:]])
+    groups = {
+        "opener": phrase("State your view clearly", PHRASES["opener"], 2),
+        "reason": phrase("Give a reason", PHRASES["reason"], 2),
+        "response": phrase("Acknowledge and respond to the other view", PHRASES["response"], 2),
+        "suggest": phrase("Suggest a next step", PHRASES["suggest"], 2),
+        "close": phrase("End with a condition or next step", PHRASES["close"], 2),
+        "complex": phrase("Use an advanced expression that fits the situation", PHRASES["complex"], 2),
+    }
+    branching = level in ("C1", "C2") or letter > 0
+    after_reason = "n2"
+    nodes = {"n0": {**npc(first), "next": "p0"},
+             "p0": {**player(seconds, f"Use I think to give your opinion about {topic}.", f"I think the main issue is {topic}.",
+                               structures=[groups["opener"]], phrases=[scenario]),
+                    "onPass": {"good": "n1h", "ok": "n1e"} if branching else "n1e"},
+             "n1e": {**npc((SUPPORT if branching else REASONS)[letter]), "next": "p1e"},
+             "p1e": {**player(seconds, "Give a reason using because or since.", f"It matters because {context}.",
+                               connectors=[groups["reason"]]), "onPass": after_reason}}
+    if branching:
+        nodes.update({
+            "n1h": {**npc(COUNTERS[letter]), "next": "p1h", "interruptible": level.startswith("C")},
+            "p1h": {**player(seconds, "Address the objection using however, although, or I see your point.",
+                               f"I see your point, but we should consider {topic}.",
+                               connectors=[groups["response"]]), "onPass": after_reason},
+        })
+    nodes.update({
+        "n2": {**npc(actions[letter]), "next": "p2"},
+        "p2": {**player(seconds, "Make a specific suggestion using We could or I suggest.",
+                         f"We could {action}.", structures=[groups["suggest"]]), "onPass": "n3"},
+        "n3": {**npc(("What would you do if the first attempt did not work?",
+                        "What condition should we check before we commit?",
+                        "When would you change the approach?")[letter]), "next": "p3"},
+        "p3": {**player(seconds, "Say when you would continue or change plans using If or Once.",
+                         f"If the situation changes, we could {action}.",
+                         connectors=[groups["close"]]), "onPass": "n4"},
+    })
+    deep = level == "C2" or (level == "C1" and ((idx + letter) % 2 == 0))
+    if deep:
+        nodes["n4"] = {**npc(("Before we finish, what should the group remember?",
+                               "What is one point you would want recorded?",
+                               "How would you leave the group with a clear takeaway?")[letter]), "next": "p4"}
+        final = [groups["complex"]] if level == "C2" else []
+        nodes["p4"] = {**player(seconds, "End with The bottom line or another summary phrase.",
+                                (f"The bottom line is that we should {action}." if final else f"To sum up, we should {action}."),
+                                **({"complexForms": final} if final else {"structures": [
+                                    phrase("Summarize your point clearly", ["to sum up", "overall", "therefore", "in short"], 2)]})),
+                       "onPass": "n5"}
+    nodes["n5" if deep else "n4"] = {**npc(ENDINGS[(idx + letter) % len(ENDINGS)]), "next": None}
+    return {"entry": "n0", "nodes": nodes}, 5 if deep else 4
+
+
+def write_json(path, value, compact=False):
+    options = {"separators": (",", ":")} if compact else {"indent": 2}
+    content = json.dumps(value, ensure_ascii=False, **options) + "\n"
+    if not path.exists() or path.read_text() != content:
+        path.write_text(content)
+
+
+def compile_catalog():
+    catalog_path = ROOT / "assets/catalog/catalog.json"
+    catalog = json.loads(catalog_path.read_text())
+    count = 0
+    for level in TIERS:
+        outlines = [line.split("|") for line in (SOURCES / f"{level.lower()}.tsv").read_text().splitlines() if line]
+        assert {int(row[0]) for row in outlines} == set(range(1, 21)) - AUTHORED.get(level, set())
+        for row in outlines:
+            idx = int(row[0])
+            entry = catalog[level][idx-1]
+            variants = []
+            for letter, location in enumerate(entry["locations"]):
+                variant_id = f"{level}_{idx:02}_{chr(65 + letter)}"
+                if level.startswith("A"):
+                    assert len(row) == 13
+                    dialog = basic_dialog(level, idx, letter, row[1+letter*6:7+letter*6])
+                    rounds = len(dialog) // 2
+                    nodes = dialog
+                else:
+                    assert len(row) == 6
+                    dialog, rounds = advanced_dialog(level, idx, letter, row[1+letter], row[4], row[5])
+                    nodes = dialog["nodes"].values()
+                for seq, node in enumerate((n for n in nodes if n["speaker"] == "npc"), 1):
+                    node["audio"] = f"{variant_id}_{seq}"
+                variants.append({
+                    "id": variant_id, "location": location, "character": NAMES[letter],
+                    "theme": entry["themes"][letter],
+                    "difficulty": ("easy", "normal", "hard")[letter], "rounds": rounds, "dialog": dialog,
+                })
+            group = 1 if idx <= 10 else 2
+            folder = ROOT / "assets" / f"voice_{level.lower()}_{group}"
+            write_json(folder / f"{level}_{idx:02}.json", {
+                "revision": 1, "level": level, "id": idx, "title": entry["title"],
+                "objective": entry["objective"], "synonymGroups": {}, "variants": variants,
+            })
+            entry["playable"] = True
+            count += 1
+    count += compile_expansion(catalog)
+    write_json(catalog_path, catalog)
+    print(f"{count} compiled scene files; {sum(STAGES.values())} stages in the catalog.")
+
+
+EXPANSION_OBJECTIVES = {
+    "B1": "Explain the problem, give a reason, and agree on a practical next step.",
+    "B2": "Justify a decision, respond to an objection, and state a condition.",
+    "C1": "Adapt to a challenge and explain the terms of your proposal.",
+    "C2": "Defend a conditional agreement and state where the conclusion stops.",
+}
+INTRO_CUES = OPEN["C2"]
+ACTION_CUES = ("How would you handle the situation?", "What would be a practical next step?", "Let us move to action.")
+
+
+def cloud_recordings():
+    recordings = {}
+    for folder in [LEVELS, *sorted((ROOT / "assets").glob("voice_*_[12]"))]:
+        for path in sorted(folder.glob("*.json")):
+            scene = json.loads(path.read_text())
+            for variant in scene["variants"]:
+                dialog = variant["dialog"]
+                nodes = dialog if isinstance(dialog, list) else dialog["nodes"].values()
+                for node in nodes:
+                    if node["speaker"] != "npc":
+                        continue
+                    audio = node["audio"]
+                    audio_folder = LEVELS.parent / "audio/npc" if folder == LEVELS else folder
+                    if (audio_folder / f"{audio}.mp3").exists():
+                        recordings.setdefault((variant["character"], node["line"]), audio)
+    return recordings
+
+
+def expanded_dialog(level, idx, letter, context, topic, action, audit, recordings):
+    graph, rounds = advanced_dialog(level, idx, letter, context, topic, action)
+    nodes = graph["nodes"]
+    intro = nodes["n0"]
+    intro["briefing"] = context[0].upper() + context[1:] + "."
+    intro["line"] = INTRO_CUES[letter] + "Here is the situation. " + intro["briefing"]
+    next_action = nodes["n2"]
+    next_action["briefing"] = ("Evidence review: " if audit else "Action to consider: ") + action[0].upper() + action[1:] + "."
+    next_action["line"] = ACTION_CUES[letter] + " One possible step is to " + action + "."
+    if level in ("C1", "C2"):
+        nodes["p1e"]["expect"]["phrases"] = [phrase("Relate your reason to the case", alternatives(context, level, idx))]
+    if level != "B1":
+        nodes["p2"]["expect"]["phrases"] = [phrase("Name the concrete action on the proposal card", alternatives(action, level, idx))]
+        nodes["p2"]["hint"] = "Say what you would do and name the action on the proposal card."
+    if audit:
+        nodes["p4"]["hint"] = f"State what you can conclude about {topic} only after verifying the evidence."
+        nodes["p4"]["example"] = f"Only if we can {action} can we draw a firm conclusion about {topic}."
+        nodes["p4"]["expect"]["phrases"] = [phrase("Name what your conclusion is about", [topic])]
+    intro["recorded"] = f"cue:c2-intro-{'abc'[letter]}"
+    next_action["recorded"] = f"cue:c2-next-{'abc'[letter]}"
+    for seq, node in enumerate((n for n in nodes.values() if n["speaker"] == "npc"), 1):
+        node["audio"] = f"{level}_{idx:02}_{'ABC'[letter]}_{seq}"
+        if "recorded" not in node:
+            node["recorded"] = recordings[(NAMES[letter], node["line"])]
+    return graph, rounds
+
+
+def compile_expansion(catalog):
+    entries = [row.split("|") for row in (SOURCES / "advanced-cases.tsv").read_text().splitlines() if row.strip()]
+    assert len(entries) == 70 and len({entry[0] for entry in entries}) == 70
+    recordings = cloud_recordings()
+    count = 0
+    for level, objective in EXPANSION_OBJECTIVES.items():
+        del catalog[level][20:]
+        folder = ROOT / "assets" / f"voice_{level.lower()}_3"
+        folder.mkdir(exist_ok=True)
+        for offset in range(STAGES[level] - 20):
+            idx = offset + 21
+            audit = offset >= len(entries)
+            name, topic, location_a, location_b, location_c, proposal, review, theme = entries[offset % len(entries)]
+            locations = [location.split("~", 1) for location in [location_a, location_b, location_c]]
+            title = f"{name}: evidence review" if audit else name
+            goal = "Test an assumption, propose a verification step, and qualify your conclusion." if audit else objective
+            variants = []
+            for letter, (location, context) in enumerate(locations):
+                action = review if audit or level == "C1" else proposal
+                dialog, rounds = expanded_dialog(level, idx, letter, context, topic, action, audit, recordings)
+                variants.append({
+                    "id": f"{level}_{idx:02}_{'ABC'[letter]}", "location": location, "character": NAMES[letter],
+                    "theme": theme, "difficulty": ("easy", "normal", "hard")[letter], "rounds": rounds, "dialog": dialog,
+                })
+            catalog[level].append({"title": title, "objective": goal, "locations": [item[0] for item in locations],
+                                   "themes": [theme] * 3, "playable": True})
+            write_json(folder / f"{level}_{idx:02}.json", {
+                "revision": 1, "level": level, "id": idx, "title": title, "objective": goal,
+                "synonymGroups": {}, "variants": variants,
+            }, compact=True)
+            count += 1
+    return count
+
+
+if __name__ == "__main__":
+    compile_catalog()

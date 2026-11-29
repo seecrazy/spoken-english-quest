@@ -1,0 +1,199 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 11,
+  "title": "Invite a Friend",
+  "objective": "Invite someone and suggest a time and place.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_11_A",
+      "location": "Birthday party",
+      "character": "Tom",
+      "theme": "meeting",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "What are you doing this weekend?",
+          "audio": "A2_11_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "would you like to come to my birthday party",
+                  "birthday party",
+                  "party"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Would you like to come to my birthday party?",
+          "example": "Would you like to come to my birthday party?"
+        },
+        {
+          "speaker": "npc",
+          "line": "What time is the party?",
+          "audio": "A2_11_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it starts at six",
+                  "starts six",
+                  "it starts at 6",
+                  "starts 6"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It starts at six.",
+          "example": "It starts at six."
+        },
+        {
+          "speaker": "npc",
+          "line": "Where is it?",
+          "audio": "A2_11_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it is at my house",
+                  "house"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It is at my house.",
+          "example": "It is at my house."
+        },
+        {
+          "speaker": "npc",
+          "line": "Perfect. I understand.",
+          "audio": "A2_11_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_11_B",
+      "location": "Movie night",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "I am free on Friday. What do you want to do?",
+          "audio": "A2_11_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "do you want to see a movie",
+                  "see movie"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Do you want to see a movie?",
+          "example": "Do you want to see a movie?"
+        },
+        {
+          "speaker": "npc",
+          "line": "When shall we meet?",
+          "audio": "A2_11_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "let us meet at seven",
+                  "meet seven",
+                  "let us meet at 7",
+                  "meet 7"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Let us meet at seven.",
+          "example": "Let us meet at seven."
+        },
+        {
+          "speaker": "npc",
+          "line": "Where should we meet?",
+          "audio": "A2_11_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "we can meet outside the cinema",
+                  "outside cinema"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: We can meet outside the cinema.",
+          "example": "We can meet outside the cinema."
+        },
+        {
+          "speaker": "npc",
+          "line": "Could you confirm your last answer before we finish?",
+          "audio": "A2_11_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "we can meet outside the cinema",
+                  "outside cinema"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: We can meet outside the cinema.",
+          "example": "We can meet outside the cinema."
+        },
+        {
+          "speaker": "npc",
+          "line": "That helps. Thanks.",
+          "audio": "A2_11_B_5"
+        }
+      ]
+    }
+  ]
+}

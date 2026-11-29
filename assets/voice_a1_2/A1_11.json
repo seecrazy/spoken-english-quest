@@ -1,0 +1,177 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 11,
+  "title": "Introduce a Friend",
+  "objective": "Introduce a friend to someone.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_11_A",
+      "location": "Party",
+      "character": "Tom",
+      "theme": "meeting",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "I brought a friend to the party. Who is this?",
+          "audio": "A1_11_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "this is my friend mia",
+                  "friend mia",
+                  "mia"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: This is my friend Mia.",
+          "example": "This is my friend Mia."
+        },
+        {
+          "speaker": "npc",
+          "line": "How do you know Mia?",
+          "audio": "A1_11_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "we go to school together",
+                  "school together",
+                  "together"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: We go to school together.",
+          "example": "We go to school together."
+        },
+        {
+          "speaker": "npc",
+          "line": "What does Mia like?",
+          "audio": "A1_11_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "she likes music",
+                  "likes music",
+                  "music"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: She likes music.",
+          "example": "She likes music."
+        },
+        {
+          "speaker": "npc",
+          "line": "Perfect. I understand.",
+          "audio": "A1_11_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_11_B",
+      "location": "Meeting coworkers",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "A new colleague is here. Who came with you?",
+          "audio": "A1_11_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "this is my teammate dan",
+                  "teammate dan",
+                  "dan"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: This is my teammate Dan.",
+          "example": "This is my teammate Dan."
+        },
+        {
+          "speaker": "npc",
+          "line": "What does Dan do?",
+          "audio": "A1_11_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "he works in sales",
+                  "he sales"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: He works in sales.",
+          "example": "He works in sales."
+        },
+        {
+          "speaker": "npc",
+          "line": "Does he start today?",
+          "audio": "A1_11_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, he starts today",
+                  "starts today",
+                  "today"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, he starts today.",
+          "example": "Yes, he starts today."
+        },
+        {
+          "speaker": "npc",
+          "line": "That helps. Thanks.",
+          "audio": "A1_11_B_4"
+        }
+      ]
+    }
+  ]
+}

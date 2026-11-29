@@ -1,0 +1,209 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 4,
+  "title": "Order Coffee",
+  "objective": "Order a drink.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_04_A",
+      "location": "Neighborhood cafe",
+      "character": "Lily",
+      "theme": "cafe",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi there! What would you like to drink?",
+          "audio": "A1_04_A_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Ask the barista for a drink.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "coffee",
+                  "latte",
+                  "cappuccino",
+                  "americano",
+                  "espresso"
+                ]
+              },
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i'd like",
+                  "i would like",
+                  "can i have",
+                  "could i have",
+                  "please"
+                ]
+              }
+            ]
+          },
+          "example": "I'd like a latte, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Sure. What size would you like?",
+          "audio": "A1_04_A_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say what size you want.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "small",
+                  "medium",
+                  "large",
+                  "regular",
+                  "tall"
+                ]
+              }
+            ]
+          },
+          "example": "Small, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like milk in that?",
+          "audio": "A1_04_A_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you want milk.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "that's right",
+                  "it is",
+                  "it isn't",
+                  "sure"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Perfect. Your coffee will be ready in a minute.",
+          "audio": "A1_04_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_04_B",
+      "location": "Airport coffee bar",
+      "character": "Morgan",
+      "theme": "airport",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Good morning! What can I get you for your flight?",
+          "audio": "A1_04_B_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Ask for a drink.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "coffee",
+                  "latte",
+                  "cappuccino",
+                  "americano",
+                  "espresso"
+                ]
+              },
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "i'd like",
+                  "i would like",
+                  "can i have",
+                  "could i have",
+                  "please"
+                ]
+              }
+            ]
+          },
+          "example": "Can I have an americano, please?"
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like it hot or iced?",
+          "audio": "A1_04_B_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you want it hot or iced.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "hot",
+                  "iced",
+                  "cold"
+                ]
+              }
+            ]
+          },
+          "example": "Hot, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Is that to go, or are you staying here?",
+          "audio": "A1_04_B_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you want it to go.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "to go",
+                  "take away",
+                  "takeaway",
+                  "for here",
+                  "staying here"
+                ]
+              }
+            ]
+          },
+          "example": "To go, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Got it. I’ll make your drink now.",
+          "audio": "A1_04_B_4"
+        }
+      ]
+    }
+  ]
+}

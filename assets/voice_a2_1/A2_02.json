@@ -1,0 +1,201 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 2,
+  "title": "Check In",
+  "objective": "Confirm a booking and check-in time.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_02_A",
+      "location": "City hotel",
+      "character": "Tom",
+      "theme": "hotel",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Welcome to the hotel. Do you have a reservation?",
+          "audio": "A2_02_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i have a reservation under lee",
+                  "under lee",
+                  "lee"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I have a reservation under Lee.",
+          "example": "I have a reservation under Lee."
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like one key or two?",
+          "audio": "A2_02_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "two keys, please",
+                  "two keys",
+                  "2 keys, please",
+                  "2 keys"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Two keys, please.",
+          "example": "Two keys, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Checkout is at eleven. Can you confirm the time?",
+          "audio": "A2_02_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "checkout is at eleven",
+                  "checkout eleven",
+                  "checkout is at 11",
+                  "checkout 11"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Checkout is at eleven.",
+          "example": "Checkout is at eleven."
+        },
+        {
+          "speaker": "npc",
+          "line": "Got it. See you later.",
+          "audio": "A2_02_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_02_B",
+      "location": "Hostel",
+      "character": "Maya",
+      "theme": "hotel",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi! Are you checking in for the dorm room?",
+          "audio": "A2_02_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i booked a bed",
+                  "booked bed"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I booked a bed.",
+          "example": "Yes, I booked a bed."
+        },
+        {
+          "speaker": "npc",
+          "line": "The dorm opens at three. When will you arrive?",
+          "audio": "A2_02_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i will arrive at three",
+                  "arrive three",
+                  "i will arrive at 3",
+                  "arrive 3"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I will arrive at three.",
+          "example": "I will arrive at three."
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like a locker too?",
+          "audio": "A2_02_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i would like a locker",
+                  "locker"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I would like a locker.",
+          "example": "Yes, I would like a locker."
+        },
+        {
+          "speaker": "npc",
+          "line": "Could you confirm your last answer before we finish?",
+          "audio": "A2_02_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "yes, i would like a locker",
+                  "locker"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: Yes, I would like a locker.",
+          "example": "Yes, I would like a locker."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks. Have a nice day.",
+          "audio": "A2_02_B_5"
+        }
+      ]
+    }
+  ]
+}

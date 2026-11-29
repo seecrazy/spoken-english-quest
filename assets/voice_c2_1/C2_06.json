@@ -1,0 +1,660 @@
+{
+  "revision": 1,
+  "level": "C2",
+  "id": 6,
+  "title": "Moderate a Debate",
+  "objective": "Manage interruptions and move several parties toward agreement.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "C2_06_A",
+      "location": "Hearing",
+      "character": "Tom",
+      "theme": "meeting",
+      "difficulty": "easy",
+      "rounds": 5,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "The decision depends on how we frame this. Here is the situation. A hearing has overlapping and conflicting interventions.",
+            "next": "p0",
+            "audio": "C2_06_A_1"
+          },
+          "p0": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "State your view clearly",
+                  "any": [
+                    "i think",
+                    "i would say",
+                    "in my view",
+                    "it seems",
+                    "as i see it",
+                    "my view is"
+                  ],
+                  "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Explain your view and mention consensus",
+                  "any": [
+                    "consensus",
+                    "conflicting interventions",
+                    "interventions"
+                  ]
+                }
+              ]
+            },
+            "hint": "Use I think to give your opinion about consensus.",
+            "example": "I think the main issue is consensus.",
+            "onPass": {
+              "good": "n1h",
+              "ok": "n1e"
+            }
+          },
+          "n1e": {
+            "speaker": "npc",
+            "line": "I follow so far. What is the main reason?",
+            "next": "p1e",
+            "audio": "C2_06_A_2"
+          },
+          "p1e": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Give a reason",
+                  "any": [
+                    "because",
+                    "since",
+                    "given that",
+                    "the reason is",
+                    "one reason is",
+                    "due to"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Give a reason using because or since.",
+            "example": "It matters because a hearing has overlapping and conflicting interventions.",
+            "onPass": "n2"
+          },
+          "n1h": {
+            "speaker": "npc",
+            "line": "I am not convinced that explanation fits everyone. Can you respond?",
+            "next": "p1h",
+            "interruptible": true,
+            "audio": "C2_06_A_3"
+          },
+          "p1h": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Acknowledge and respond to the other view",
+                  "any": [
+                    "however",
+                    "that said",
+                    "although",
+                    "even so",
+                    "i see your point",
+                    "but"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Address the objection using however, although, or I see your point.",
+            "example": "I see your point, but we should consider consensus.",
+            "onPass": "n2"
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "How would you handle the situation? One suggestion is to summarize and test an interim agreement.",
+            "next": "p2",
+            "audio": "C2_06_A_4"
+          },
+          "p2": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "Suggest a next step",
+                  "any": [
+                    "we could",
+                    "i suggest",
+                    "i would",
+                    "how about",
+                    "why not",
+                    "let us",
+                    "let's",
+                    "we should"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Make a specific suggestion using We could or I suggest.",
+            "example": "We could summarize and test an interim agreement.",
+            "onPass": "n3"
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "What would you do if the first attempt did not work?",
+            "next": "p3",
+            "audio": "C2_06_A_5"
+          },
+          "p3": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "End with a condition or next step",
+                  "any": [
+                    "if",
+                    "once",
+                    "so that",
+                    "provided that",
+                    "as long as",
+                    "unless",
+                    "therefore"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Say when you would continue or change plans using If or Once.",
+            "example": "If the situation changes, we could summarize and test an interim agreement.",
+            "onPass": "n4"
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "Before we finish, what should the group remember?",
+            "next": "p4",
+            "audio": "C2_06_A_6"
+          },
+          "p4": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "complexForms": [
+                {
+                  "label": "Use an advanced expression that fits the situation",
+                  "any": [
+                    "if i were",
+                    "had i known",
+                    "were it not for",
+                    "not only",
+                    "never have i",
+                    "i would have",
+                    "we could have",
+                    "the bottom line",
+                    "in the grand scheme of things",
+                    "it is widely believed",
+                    "there is a tendency",
+                    "were we to",
+                    "only if"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "End with The bottom line or another summary phrase.",
+            "example": "The bottom line is that we should summarize and test an interim agreement.",
+            "onPass": "n5"
+          },
+          "n5": {
+            "speaker": "npc",
+            "line": "Thank you. I have what I need.",
+            "next": null,
+            "audio": "C2_06_A_7"
+          }
+        }
+      }
+    },
+    {
+      "id": "C2_06_B",
+      "location": "Board meeting",
+      "character": "Maya",
+      "theme": "meeting",
+      "difficulty": "normal",
+      "rounds": 5,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "Let us pin down what is at stake. Here is the situation. A board debate has stalled on one disputed fact.",
+            "next": "p0",
+            "audio": "C2_06_B_1"
+          },
+          "p0": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "State your view clearly",
+                  "any": [
+                    "i think",
+                    "i would say",
+                    "in my view",
+                    "it seems",
+                    "as i see it",
+                    "my view is"
+                  ],
+                  "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Explain your view and mention consensus",
+                  "any": [
+                    "consensus",
+                    "disputed fact",
+                    "fact"
+                  ]
+                }
+              ]
+            },
+            "hint": "Use I think to give your opinion about consensus.",
+            "example": "I think the main issue is consensus.",
+            "onPass": {
+              "good": "n1h",
+              "ok": "n1e"
+            }
+          },
+          "n1e": {
+            "speaker": "npc",
+            "line": "That makes sense. Can you give one reason?",
+            "next": "p1e",
+            "audio": "C2_06_B_2"
+          },
+          "p1e": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Give a reason",
+                  "any": [
+                    "because",
+                    "since",
+                    "given that",
+                    "the reason is",
+                    "one reason is",
+                    "due to"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Give a reason using because or since.",
+            "example": "It matters because a board debate has stalled on one disputed fact.",
+            "onPass": "n2"
+          },
+          "n1h": {
+            "speaker": "npc",
+            "line": "Someone here thinks there is a simpler explanation. How would you reply?",
+            "next": "p1h",
+            "interruptible": true,
+            "audio": "C2_06_B_3"
+          },
+          "p1h": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Acknowledge and respond to the other view",
+                  "any": [
+                    "however",
+                    "that said",
+                    "although",
+                    "even so",
+                    "i see your point",
+                    "but"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Address the objection using however, although, or I see your point.",
+            "example": "I see your point, but we should consider consensus.",
+            "onPass": "n2"
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "What would be a practical next step? We might summarize and test an interim agreement.",
+            "next": "p2",
+            "audio": "C2_06_B_4"
+          },
+          "p2": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "Suggest a next step",
+                  "any": [
+                    "we could",
+                    "i suggest",
+                    "i would",
+                    "how about",
+                    "why not",
+                    "let us",
+                    "let's",
+                    "we should"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Make a specific suggestion using We could or I suggest.",
+            "example": "We could summarize and test an interim agreement.",
+            "onPass": "n3"
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "What condition should we check before we commit?",
+            "next": "p3",
+            "audio": "C2_06_B_5"
+          },
+          "p3": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "End with a condition or next step",
+                  "any": [
+                    "if",
+                    "once",
+                    "so that",
+                    "provided that",
+                    "as long as",
+                    "unless",
+                    "therefore"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Say when you would continue or change plans using If or Once.",
+            "example": "If the situation changes, we could summarize and test an interim agreement.",
+            "onPass": "n4"
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "What is one point you would want recorded?",
+            "next": "p4",
+            "audio": "C2_06_B_6"
+          },
+          "p4": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "complexForms": [
+                {
+                  "label": "Use an advanced expression that fits the situation",
+                  "any": [
+                    "if i were",
+                    "had i known",
+                    "were it not for",
+                    "not only",
+                    "never have i",
+                    "i would have",
+                    "we could have",
+                    "the bottom line",
+                    "in the grand scheme of things",
+                    "it is widely believed",
+                    "there is a tendency",
+                    "were we to",
+                    "only if"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "End with The bottom line or another summary phrase.",
+            "example": "The bottom line is that we should summarize and test an interim agreement.",
+            "onPass": "n5"
+          },
+          "n5": {
+            "speaker": "npc",
+            "line": "Good. That makes sense to me.",
+            "next": null,
+            "audio": "C2_06_B_7"
+          }
+        }
+      }
+    },
+    {
+      "id": "C2_06_C",
+      "location": "Industry roundtable",
+      "character": "Morgan",
+      "theme": "meeting",
+      "difficulty": "hard",
+      "rounds": 5,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "We have time for one precise account. Here is the situation. A roundtable is running out of time with no agreement.",
+            "next": "p0",
+            "audio": "C2_06_C_1"
+          },
+          "p0": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "State your view clearly",
+                  "any": [
+                    "i think",
+                    "i would say",
+                    "in my view",
+                    "it seems",
+                    "as i see it",
+                    "my view is"
+                  ],
+                  "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Explain your view and mention consensus",
+                  "any": [
+                    "consensus",
+                    "time agreement"
+                  ]
+                }
+              ]
+            },
+            "hint": "Use I think to give your opinion about consensus.",
+            "example": "I think the main issue is consensus.",
+            "onPass": {
+              "good": "n1h",
+              "ok": "n1e"
+            }
+          },
+          "n1e": {
+            "speaker": "npc",
+            "line": "All right. What supports your view?",
+            "next": "p1e",
+            "audio": "C2_06_C_2"
+          },
+          "p1e": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Give a reason",
+                  "any": [
+                    "because",
+                    "since",
+                    "given that",
+                    "the reason is",
+                    "one reason is",
+                    "due to"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Give a reason using because or since.",
+            "example": "It matters because a roundtable is running out of time with no agreement.",
+            "onPass": "n2"
+          },
+          "n1h": {
+            "speaker": "npc",
+            "line": "I see your point, but what would you say to a person who disagrees?",
+            "next": "p1h",
+            "interruptible": true,
+            "audio": "C2_06_C_3"
+          },
+          "p1h": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Acknowledge and respond to the other view",
+                  "any": [
+                    "however",
+                    "that said",
+                    "although",
+                    "even so",
+                    "i see your point",
+                    "but"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Address the objection using however, although, or I see your point.",
+            "example": "I see your point, but we should consider consensus.",
+            "onPass": "n2"
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "Let us move to action. Would it make sense to summarize and test an interim agreement?",
+            "next": "p2",
+            "audio": "C2_06_C_4"
+          },
+          "p2": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "Suggest a next step",
+                  "any": [
+                    "we could",
+                    "i suggest",
+                    "i would",
+                    "how about",
+                    "why not",
+                    "let us",
+                    "let's",
+                    "we should"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Make a specific suggestion using We could or I suggest.",
+            "example": "We could summarize and test an interim agreement.",
+            "onPass": "n3"
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "When would you change the approach?",
+            "next": "p3",
+            "audio": "C2_06_C_5"
+          },
+          "p3": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "End with a condition or next step",
+                  "any": [
+                    "if",
+                    "once",
+                    "so that",
+                    "provided that",
+                    "as long as",
+                    "unless",
+                    "therefore"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Say when you would continue or change plans using If or Once.",
+            "example": "If the situation changes, we could summarize and test an interim agreement.",
+            "onPass": "n4"
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "How would you leave the group with a clear takeaway?",
+            "next": "p4",
+            "audio": "C2_06_C_6"
+          },
+          "p4": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "complexForms": [
+                {
+                  "label": "Use an advanced expression that fits the situation",
+                  "any": [
+                    "if i were",
+                    "had i known",
+                    "were it not for",
+                    "not only",
+                    "never have i",
+                    "i would have",
+                    "we could have",
+                    "the bottom line",
+                    "in the grand scheme of things",
+                    "it is widely believed",
+                    "there is a tendency",
+                    "were we to",
+                    "only if"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "End with The bottom line or another summary phrase.",
+            "example": "The bottom line is that we should summarize and test an interim agreement.",
+            "onPass": "n5"
+          },
+          "n5": {
+            "speaker": "npc",
+            "line": "Thanks. I will make a note of that.",
+            "next": null,
+            "audio": "C2_06_C_7"
+          }
+        }
+      }
+    }
+  ]
+}

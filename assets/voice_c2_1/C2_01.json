@@ -1,0 +1,662 @@
+{
+  "revision": 1,
+  "level": "C2",
+  "id": 1,
+  "title": "Mediate a Negotiation",
+  "objective": "Restate competing interests precisely and seek conditional agreement.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "C2_01_A",
+      "location": "Project arbitration",
+      "character": "Tom",
+      "theme": "office",
+      "difficulty": "easy",
+      "rounds": 5,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "The decision depends on how we frame this. Here is the situation. Two project leads disagree over a contingency budget.",
+            "next": "p0",
+            "audio": "C2_01_A_1"
+          },
+          "p0": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "State your view clearly",
+                  "any": [
+                    "i think",
+                    "i would say",
+                    "in my view",
+                    "it seems",
+                    "as i see it",
+                    "my view is"
+                  ],
+                  "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Explain your view and mention interests",
+                  "any": [
+                    "interests",
+                    "contingency budget",
+                    "budget",
+                    "2 project leads disagree over a contingency budget"
+                  ]
+                }
+              ]
+            },
+            "hint": "Use I think to give your opinion about interests.",
+            "example": "I think the main issue is interests.",
+            "onPass": {
+              "good": "n1h",
+              "ok": "n1e"
+            }
+          },
+          "n1e": {
+            "speaker": "npc",
+            "line": "I follow so far. What is the main reason?",
+            "next": "p1e",
+            "audio": "C2_01_A_2"
+          },
+          "p1e": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Give a reason",
+                  "any": [
+                    "because",
+                    "since",
+                    "given that",
+                    "the reason is",
+                    "one reason is",
+                    "due to"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Give a reason using because or since.",
+            "example": "It matters because two project leads disagree over a contingency budget.",
+            "onPass": "n2"
+          },
+          "n1h": {
+            "speaker": "npc",
+            "line": "I am not convinced that explanation fits everyone. Can you respond?",
+            "next": "p1h",
+            "interruptible": true,
+            "audio": "C2_01_A_3"
+          },
+          "p1h": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Acknowledge and respond to the other view",
+                  "any": [
+                    "however",
+                    "that said",
+                    "although",
+                    "even so",
+                    "i see your point",
+                    "but"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Address the objection using however, although, or I see your point.",
+            "example": "I see your point, but we should consider interests.",
+            "onPass": "n2"
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "How would you handle the situation? One suggestion is to propose a conditional compromise.",
+            "next": "p2",
+            "audio": "C2_01_A_4"
+          },
+          "p2": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "Suggest a next step",
+                  "any": [
+                    "we could",
+                    "i suggest",
+                    "i would",
+                    "how about",
+                    "why not",
+                    "let us",
+                    "let's",
+                    "we should"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Make a specific suggestion using We could or I suggest.",
+            "example": "We could propose a conditional compromise.",
+            "onPass": "n3"
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "What would you do if the first attempt did not work?",
+            "next": "p3",
+            "audio": "C2_01_A_5"
+          },
+          "p3": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "End with a condition or next step",
+                  "any": [
+                    "if",
+                    "once",
+                    "so that",
+                    "provided that",
+                    "as long as",
+                    "unless",
+                    "therefore"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Say when you would continue or change plans using If or Once.",
+            "example": "If the situation changes, we could propose a conditional compromise.",
+            "onPass": "n4"
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "Before we finish, what should the group remember?",
+            "next": "p4",
+            "audio": "C2_01_A_6"
+          },
+          "p4": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "complexForms": [
+                {
+                  "label": "Use an advanced expression that fits the situation",
+                  "any": [
+                    "if i were",
+                    "had i known",
+                    "were it not for",
+                    "not only",
+                    "never have i",
+                    "i would have",
+                    "we could have",
+                    "the bottom line",
+                    "in the grand scheme of things",
+                    "it is widely believed",
+                    "there is a tendency",
+                    "were we to",
+                    "only if"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "End with The bottom line or another summary phrase.",
+            "example": "The bottom line is that we should propose a conditional compromise.",
+            "onPass": "n5"
+          },
+          "n5": {
+            "speaker": "npc",
+            "line": "Good. That makes sense to me.",
+            "next": null,
+            "audio": "C2_01_A_7"
+          }
+        }
+      }
+    },
+    {
+      "id": "C2_01_B",
+      "location": "Cultural partnership",
+      "character": "Maya",
+      "theme": "meeting",
+      "difficulty": "normal",
+      "rounds": 5,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "Let us pin down what is at stake. Here is the situation. Partners have conflicting priorities for a cultural exchange.",
+            "next": "p0",
+            "audio": "C2_01_B_1"
+          },
+          "p0": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "State your view clearly",
+                  "any": [
+                    "i think",
+                    "i would say",
+                    "in my view",
+                    "it seems",
+                    "as i see it",
+                    "my view is"
+                  ],
+                  "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Explain your view and mention interests",
+                  "any": [
+                    "interests",
+                    "cultural exchange",
+                    "exchange"
+                  ]
+                }
+              ]
+            },
+            "hint": "Use I think to give your opinion about interests.",
+            "example": "I think the main issue is interests.",
+            "onPass": {
+              "good": "n1h",
+              "ok": "n1e"
+            }
+          },
+          "n1e": {
+            "speaker": "npc",
+            "line": "That makes sense. Can you give one reason?",
+            "next": "p1e",
+            "audio": "C2_01_B_2"
+          },
+          "p1e": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Give a reason",
+                  "any": [
+                    "because",
+                    "since",
+                    "given that",
+                    "the reason is",
+                    "one reason is",
+                    "due to"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Give a reason using because or since.",
+            "example": "It matters because partners have conflicting priorities for a cultural exchange.",
+            "onPass": "n2"
+          },
+          "n1h": {
+            "speaker": "npc",
+            "line": "Someone here thinks there is a simpler explanation. How would you reply?",
+            "next": "p1h",
+            "interruptible": true,
+            "audio": "C2_01_B_3"
+          },
+          "p1h": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Acknowledge and respond to the other view",
+                  "any": [
+                    "however",
+                    "that said",
+                    "although",
+                    "even so",
+                    "i see your point",
+                    "but"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Address the objection using however, although, or I see your point.",
+            "example": "I see your point, but we should consider interests.",
+            "onPass": "n2"
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "What would be a practical next step? We might propose a conditional compromise.",
+            "next": "p2",
+            "audio": "C2_01_B_4"
+          },
+          "p2": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "Suggest a next step",
+                  "any": [
+                    "we could",
+                    "i suggest",
+                    "i would",
+                    "how about",
+                    "why not",
+                    "let us",
+                    "let's",
+                    "we should"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Make a specific suggestion using We could or I suggest.",
+            "example": "We could propose a conditional compromise.",
+            "onPass": "n3"
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "What condition should we check before we commit?",
+            "next": "p3",
+            "audio": "C2_01_B_5"
+          },
+          "p3": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "End with a condition or next step",
+                  "any": [
+                    "if",
+                    "once",
+                    "so that",
+                    "provided that",
+                    "as long as",
+                    "unless",
+                    "therefore"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Say when you would continue or change plans using If or Once.",
+            "example": "If the situation changes, we could propose a conditional compromise.",
+            "onPass": "n4"
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "What is one point you would want recorded?",
+            "next": "p4",
+            "audio": "C2_01_B_6"
+          },
+          "p4": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "complexForms": [
+                {
+                  "label": "Use an advanced expression that fits the situation",
+                  "any": [
+                    "if i were",
+                    "had i known",
+                    "were it not for",
+                    "not only",
+                    "never have i",
+                    "i would have",
+                    "we could have",
+                    "the bottom line",
+                    "in the grand scheme of things",
+                    "it is widely believed",
+                    "there is a tendency",
+                    "were we to",
+                    "only if"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "End with The bottom line or another summary phrase.",
+            "example": "The bottom line is that we should propose a conditional compromise.",
+            "onPass": "n5"
+          },
+          "n5": {
+            "speaker": "npc",
+            "line": "Thanks. I will make a note of that.",
+            "next": null,
+            "audio": "C2_01_B_7"
+          }
+        }
+      }
+    },
+    {
+      "id": "C2_01_C",
+      "location": "Supplier talks",
+      "character": "Morgan",
+      "theme": "office",
+      "difficulty": "hard",
+      "rounds": 5,
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "We have time for one precise account. Here is the situation. A supplier and buyer dispute a delivery penalty.",
+            "next": "p0",
+            "audio": "C2_01_C_1"
+          },
+          "p0": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "State your view clearly",
+                  "any": [
+                    "i think",
+                    "i would say",
+                    "in my view",
+                    "it seems",
+                    "as i see it",
+                    "my view is"
+                  ],
+                  "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Explain your view and mention interests",
+                  "any": [
+                    "interests",
+                    "delivery penalty",
+                    "penalty"
+                  ]
+                }
+              ]
+            },
+            "hint": "Use I think to give your opinion about interests.",
+            "example": "I think the main issue is interests.",
+            "onPass": {
+              "good": "n1h",
+              "ok": "n1e"
+            }
+          },
+          "n1e": {
+            "speaker": "npc",
+            "line": "All right. What supports your view?",
+            "next": "p1e",
+            "audio": "C2_01_C_2"
+          },
+          "p1e": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Give a reason",
+                  "any": [
+                    "because",
+                    "since",
+                    "given that",
+                    "the reason is",
+                    "one reason is",
+                    "due to"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Give a reason using because or since.",
+            "example": "It matters because a supplier and buyer dispute a delivery penalty.",
+            "onPass": "n2"
+          },
+          "n1h": {
+            "speaker": "npc",
+            "line": "I see your point, but what would you say to a person who disagrees?",
+            "next": "p1h",
+            "interruptible": true,
+            "audio": "C2_01_C_3"
+          },
+          "p1h": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "Acknowledge and respond to the other view",
+                  "any": [
+                    "however",
+                    "that said",
+                    "although",
+                    "even so",
+                    "i see your point",
+                    "but"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Address the objection using however, although, or I see your point.",
+            "example": "I see your point, but we should consider interests.",
+            "onPass": "n2"
+          },
+          "n2": {
+            "speaker": "npc",
+            "line": "Let us move to action. Would it make sense to propose a conditional compromise?",
+            "next": "p2",
+            "audio": "C2_01_C_4"
+          },
+          "p2": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "structures": [
+                {
+                  "label": "Suggest a next step",
+                  "any": [
+                    "we could",
+                    "i suggest",
+                    "i would",
+                    "how about",
+                    "why not",
+                    "let us",
+                    "let's",
+                    "we should"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Make a specific suggestion using We could or I suggest.",
+            "example": "We could propose a conditional compromise.",
+            "onPass": "n3"
+          },
+          "n3": {
+            "speaker": "npc",
+            "line": "When would you change the approach?",
+            "next": "p3",
+            "audio": "C2_01_C_5"
+          },
+          "p3": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "connectors": [
+                {
+                  "label": "End with a condition or next step",
+                  "any": [
+                    "if",
+                    "once",
+                    "so that",
+                    "provided that",
+                    "as long as",
+                    "unless",
+                    "therefore"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "Say when you would continue or change plans using If or Once.",
+            "example": "If the situation changes, we could propose a conditional compromise.",
+            "onPass": "n4"
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "How would you leave the group with a clear takeaway?",
+            "next": "p4",
+            "audio": "C2_01_C_6"
+          },
+          "p4": {
+            "speaker": "player",
+            "expect": {
+              "minSeconds": 3,
+              "complexForms": [
+                {
+                  "label": "Use an advanced expression that fits the situation",
+                  "any": [
+                    "if i were",
+                    "had i known",
+                    "were it not for",
+                    "not only",
+                    "never have i",
+                    "i would have",
+                    "we could have",
+                    "the bottom line",
+                    "in the grand scheme of things",
+                    "it is widely believed",
+                    "there is a tendency",
+                    "were we to",
+                    "only if"
+                  ],
+                  "followingWords": 2
+                }
+              ]
+            },
+            "hint": "End with The bottom line or another summary phrase.",
+            "example": "The bottom line is that we should propose a conditional compromise.",
+            "onPass": "n5"
+          },
+          "n5": {
+            "speaker": "npc",
+            "line": "All right. I appreciate your help.",
+            "next": null,
+            "audio": "C2_01_C_7"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 18,
+  "title": "Recover a Lost Item",
+  "objective": "Describe a lost item and confirm where you left it.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_18_A",
+      "location": "Lost and found",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "How can we help at lost property?",
+          "audio": "A2_18_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i lost my blue backpack",
+                  "blue backpack",
+                  "backpack"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I lost my blue backpack.",
+          "example": "I lost my blue backpack."
+        },
+        {
+          "speaker": "npc",
+          "line": "Where did you last see it?",
+          "audio": "A2_18_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i last saw it in the library",
+                  "saw library"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I last saw it in the library.",
+          "example": "I last saw it in the library."
+        },
+        {
+          "speaker": "npc",
+          "line": "Does it have your name inside?",
+          "audio": "A2_18_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, my name is inside",
+                  "name inside"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, my name is inside.",
+          "example": "Yes, my name is inside."
+        },
+        {
+          "speaker": "npc",
+          "line": "All right. See you soon.",
+          "audio": "A2_18_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_18_B",
+      "location": "Taxi dispatch",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Taxi dispatch. How can I help?",
+          "audio": "A2_18_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i left a phone in a taxi",
+                  "phone taxi"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I left a phone in a taxi.",
+          "example": "I left a phone in a taxi."
+        },
+        {
+          "speaker": "npc",
+          "line": "What color is it?",
+          "audio": "A2_18_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it is black",
+                  "black"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It is black.",
+          "example": "It is black."
+        },
+        {
+          "speaker": "npc",
+          "line": "Where did you get out?",
+          "audio": "A2_18_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i got out at the train station",
+                  "train station",
+                  "station"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I got out at the train station.",
+          "example": "I got out at the train station."
+        },
+        {
+          "speaker": "npc",
+          "line": "Before you go, can you repeat that one last time?",
+          "audio": "A2_18_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "i got out at the train station",
+                  "train station",
+                  "station"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: I got out at the train station.",
+          "example": "I got out at the train station."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thank you. That is all I need.",
+          "audio": "A2_18_B_5"
+        }
+      ]
+    }
+  ]
+}

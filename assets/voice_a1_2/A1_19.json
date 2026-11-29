@@ -1,0 +1,184 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 19,
+  "title": "Give a Personal Introduction",
+  "objective": "Say your name and two details about yourself.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_19_A",
+      "location": "Introductory interview",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Welcome. Tell us your name, please.",
+          "audio": "A1_19_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "my name is",
+                  "i am",
+                  "i'm"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "hint": "Try saying: My name is Alex.",
+          "example": "My name is Alex."
+        },
+        {
+          "speaker": "npc",
+          "line": "Where are you from?",
+          "audio": "A1_19_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "my name is",
+                  "i am",
+                  "i'm"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "hint": "Try saying: I am from Canada.",
+          "example": "I am from Canada."
+        },
+        {
+          "speaker": "npc",
+          "line": "What do you like to do?",
+          "audio": "A1_19_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i like",
+                  "i enjoy",
+                  "i love"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "hint": "Try saying: I like reading.",
+          "example": "I like reading."
+        },
+        {
+          "speaker": "npc",
+          "line": "Good to know. Thanks.",
+          "audio": "A1_19_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_19_B",
+      "location": "Social event",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hi, I am Casey. What is your name?",
+          "audio": "A1_19_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "my name is",
+                  "i am",
+                  "i'm"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "hint": "Try saying: I am Jamie.",
+          "example": "I am Jamie."
+        },
+        {
+          "speaker": "npc",
+          "line": "Where do you live?",
+          "audio": "A1_19_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i live in",
+                  "i live near",
+                  "i'm in"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "hint": "Try saying: I live in London.",
+          "example": "I live in London."
+        },
+        {
+          "speaker": "npc",
+          "line": "What do you like doing on weekends?",
+          "audio": "A1_19_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i like",
+                  "i enjoy",
+                  "i love"
+                ],
+                "followingWords": 1
+              }
+            ]
+          },
+          "hint": "Try saying: I like cooking.",
+          "example": "I like cooking."
+        },
+        {
+          "speaker": "npc",
+          "line": "Sounds good. Thank you.",
+          "audio": "A1_19_B_4"
+        }
+      ]
+    }
+  ]
+}

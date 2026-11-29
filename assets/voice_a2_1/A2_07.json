@@ -1,0 +1,201 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 7,
+  "title": "Describe Your Routine",
+  "objective": "Describe what you do in order.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_07_A",
+      "location": "Host family",
+      "character": "Tom",
+      "theme": "home",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "What do you usually do before school?",
+          "audio": "A2_07_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i usually eat breakfast first",
+                  "eat breakfast",
+                  "breakfast"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I usually eat breakfast first.",
+          "example": "I usually eat breakfast first."
+        },
+        {
+          "speaker": "npc",
+          "line": "What do you do after that?",
+          "audio": "A2_07_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "then i walk to school",
+                  "walk school"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Then I walk to school.",
+          "example": "Then I walk to school."
+        },
+        {
+          "speaker": "npc",
+          "line": "What time do you come home?",
+          "audio": "A2_07_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i get home at four",
+                  "home four",
+                  "i get home at 4",
+                  "home 4"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I get home at four.",
+          "example": "I get home at four."
+        },
+        {
+          "speaker": "npc",
+          "line": "Got it. See you later.",
+          "audio": "A2_07_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_07_B",
+      "location": "English class",
+      "character": "Maya",
+      "theme": "campus",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Tell me about your morning routine.",
+          "audio": "A2_07_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i get up at seven",
+                  "up seven",
+                  "i get up at 7",
+                  "up 7"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I get up at seven.",
+          "example": "I get up at seven."
+        },
+        {
+          "speaker": "npc",
+          "line": "What is the next thing you do?",
+          "audio": "A2_07_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "then i brush my teeth",
+                  "brush teeth"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Then I brush my teeth.",
+          "example": "Then I brush my teeth."
+        },
+        {
+          "speaker": "npc",
+          "line": "What do you do before bed?",
+          "audio": "A2_07_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i read before bed",
+                  "before bed",
+                  "bed"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I read before bed.",
+          "example": "I read before bed."
+        },
+        {
+          "speaker": "npc",
+          "line": "Let me make sure I got that. Could you say your last answer again?",
+          "audio": "A2_07_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "i read before bed",
+                  "before bed",
+                  "bed"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: I read before bed.",
+          "example": "I read before bed."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks. Have a nice day.",
+          "audio": "A2_07_B_5"
+        }
+      ]
+    }
+  ]
+}

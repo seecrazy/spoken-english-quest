@@ -1,0 +1,5934 @@
+{
+  "A1": [
+    {
+      "title": "Introduce Yourself",
+      "objective": "Say your name.",
+      "locations": [
+        "Cafe",
+        "Airport lounge"
+      ],
+      "playable": true,
+      "themes": [
+        "cafe",
+        "airport"
+      ]
+    },
+    {
+      "title": "Say Where You Are From",
+      "objective": "Tell someone where you come from.",
+      "locations": [
+        "Passport control",
+        "International student meetup"
+      ],
+      "playable": true,
+      "themes": [
+        "airport",
+        "campus"
+      ]
+    },
+    {
+      "title": "Ask for Directions",
+      "objective": "Ask politely and confirm the direction.",
+      "locations": [
+        "On the street",
+        "Mall exit"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "mall"
+      ]
+    },
+    {
+      "title": "Order Coffee",
+      "objective": "Order a drink.",
+      "locations": [
+        "Neighborhood cafe",
+        "Airport coffee bar"
+      ],
+      "playable": true,
+      "themes": [
+        "cafe",
+        "airport"
+      ]
+    },
+    {
+      "title": "Ask the Price",
+      "objective": "Ask how much something costs.",
+      "locations": [
+        "Convenience store",
+        "Market stall"
+      ],
+      "playable": true,
+      "themes": [
+        "shop",
+        "mall"
+      ]
+    },
+    {
+      "title": "Tell the Time",
+      "objective": "Say what time it is.",
+      "locations": [
+        "Meeting a friend",
+        "Shuttle stop"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "airport"
+      ]
+    },
+    {
+      "title": "Give a Phone Number",
+      "objective": "Say a phone number clearly.",
+      "locations": [
+        "Exchanging numbers",
+        "Reception desk"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "office"
+      ]
+    },
+    {
+      "title": "Talk About Likes",
+      "objective": "Say what you like.",
+      "locations": [
+        "Music chat",
+        "Food chat"
+      ],
+      "playable": true,
+      "themes": [
+        "music",
+        "cafe"
+      ]
+    },
+    {
+      "title": "Talk About Abilities",
+      "objective": "Say what you can or cannot do.",
+      "locations": [
+        "Sports chat",
+        "Language chat"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "campus"
+      ]
+    },
+    {
+      "title": "Say Where You Live",
+      "objective": "Tell someone where you live.",
+      "locations": [
+        "New neighbor",
+        "Visitor registration"
+      ],
+      "playable": true,
+      "themes": [
+        "home",
+        "office"
+      ]
+    },
+    {
+      "title": "Introduce a Friend",
+      "objective": "Introduce a friend to someone.",
+      "locations": [
+        "Party",
+        "Meeting coworkers"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "street"
+      ]
+    },
+    {
+      "title": "Talk About Weather",
+      "objective": "Describe the weather now.",
+      "locations": [
+        "Heading out",
+        "Video call"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Give a Date",
+      "objective": "Confirm a date.",
+      "locations": [
+        "Making plans",
+        "Checking the schedule"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Order Water",
+      "objective": "Ask for water and confirm the type.",
+      "locations": [
+        "Restaurant",
+        "Room service"
+      ],
+      "playable": true,
+      "themes": [
+        "restaurant",
+        "hotel"
+      ]
+    },
+    {
+      "title": "Say Thank You",
+      "objective": "Thank someone naturally.",
+      "locations": [
+        "Receiving a gift",
+        "Getting help"
+      ],
+      "playable": true,
+      "themes": [
+        "shop",
+        "street"
+      ]
+    },
+    {
+      "title": "Apologize",
+      "objective": "Make a simple apology.",
+      "locations": [
+        "Arriving late",
+        "Bumping into someone"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Ask for a Word",
+      "objective": "Ask how to say something in English.",
+      "locations": [
+        "Language class",
+        "Language exchange"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "street"
+      ]
+    },
+    {
+      "title": "Say Goodbye",
+      "objective": "End a conversation naturally.",
+      "locations": [
+        "Leaving work",
+        "Train station farewell"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Give a Personal Introduction",
+      "objective": "Say your name and two details about yourself.",
+      "locations": [
+        "Introductory interview",
+        "Social event"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "A1 Review",
+      "objective": "Greet someone, answer simple questions, and say goodbye.",
+      "locations": [
+        "Meeting a neighbor",
+        "Seeing an old friend"
+      ],
+      "playable": true,
+      "themes": [
+        "home",
+        "street"
+      ]
+    }
+  ],
+  "A2": [
+    {
+      "title": "Order a Meal",
+      "objective": "Order a main dish and give a preference.",
+      "locations": [
+        "Sit-down restaurant",
+        "Fast-food counter"
+      ],
+      "playable": true,
+      "themes": [
+        "restaurant",
+        "restaurant"
+      ]
+    },
+    {
+      "title": "Check In",
+      "objective": "Confirm a booking and check-in time.",
+      "locations": [
+        "City hotel",
+        "Hostel"
+      ],
+      "playable": true,
+      "themes": [
+        "hotel",
+        "hotel"
+      ]
+    },
+    {
+      "title": "Describe Symptoms",
+      "objective": "Describe symptoms and how long they have lasted.",
+      "locations": [
+        "Pharmacy",
+        "Community clinic"
+      ],
+      "playable": true,
+      "themes": [
+        "clinic",
+        "clinic"
+      ]
+    },
+    {
+      "title": "Return an Item",
+      "objective": "Explain the issue and ask for a refund or exchange.",
+      "locations": [
+        "Clothing store",
+        "Electronics shop"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "shop"
+      ]
+    },
+    {
+      "title": "Change an Appointment",
+      "objective": "Explain a conflict and set a new date.",
+      "locations": [
+        "Hair salon",
+        "Dental reception"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "clinic"
+      ]
+    },
+    {
+      "title": "Buy a Ticket",
+      "objective": "Ask about departure times and ticket types.",
+      "locations": [
+        "Train station",
+        "Coach station"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Describe Your Routine",
+      "objective": "Describe what you do in order.",
+      "locations": [
+        "Host family",
+        "English class"
+      ],
+      "playable": true,
+      "themes": [
+        "home",
+        "campus"
+      ]
+    },
+    {
+      "title": "Compare Options",
+      "objective": "Compare two options and explain your preference.",
+      "locations": [
+        "Choosing a gift",
+        "Choosing a bus route"
+      ],
+      "playable": true,
+      "themes": [
+        "shop",
+        "street"
+      ]
+    },
+    {
+      "title": "Talk About the Weekend",
+      "objective": "Tell someone about a recent experience.",
+      "locations": [
+        "Chatting at work",
+        "Club meetup"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Plan a Trip",
+      "objective": "Describe your plans and check the arrangements.",
+      "locations": [
+        "Day trip",
+        "Visiting friends"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Invite a Friend",
+      "objective": "Invite someone and suggest a time and place.",
+      "locations": [
+        "Birthday party",
+        "Movie night"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "street"
+      ]
+    },
+    {
+      "title": "Decline an Invitation",
+      "objective": "Decline politely and offer another time.",
+      "locations": [
+        "Dinner with friends",
+        "Neighborhood event"
+      ],
+      "playable": true,
+      "themes": [
+        "restaurant",
+        "street"
+      ]
+    },
+    {
+      "title": "Ask About Rules",
+      "objective": "Check what you can and cannot do.",
+      "locations": [
+        "Library",
+        "Swimming pool"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "street"
+      ]
+    },
+    {
+      "title": "Report a Fault",
+      "objective": "Describe a simple fault and ask for help.",
+      "locations": [
+        "Apartment repair",
+        "Hotel desk"
+      ],
+      "playable": true,
+      "themes": [
+        "home",
+        "hotel"
+      ]
+    },
+    {
+      "title": "Send a Parcel",
+      "objective": "Confirm the destination, price, and service.",
+      "locations": [
+        "Post office",
+        "Courier counter"
+      ],
+      "playable": true,
+      "themes": [
+        "shop",
+        "shop"
+      ]
+    },
+    {
+      "title": "Check for Allergens",
+      "objective": "Ask about ingredients and alternatives.",
+      "locations": [
+        "Bakery",
+        "Buffet"
+      ],
+      "playable": true,
+      "themes": [
+        "restaurant",
+        "restaurant"
+      ]
+    },
+    {
+      "title": "Ask for a Repeat",
+      "objective": "Ask someone to repeat and say back the key detail.",
+      "locations": [
+        "Booking by phone",
+        "Information desk"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Recover a Lost Item",
+      "objective": "Describe a lost item and confirm where you left it.",
+      "locations": [
+        "Lost and found",
+        "Taxi dispatch"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Give Directions",
+      "objective": "Explain the steps in a route.",
+      "locations": [
+        "Campus",
+        "Exhibition hall"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "street"
+      ]
+    },
+    {
+      "title": "A2 Review",
+      "objective": "Handle a travel change and confirm the new plan.",
+      "locations": [
+        "Changing a ticket",
+        "Changing a hotel booking"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "hotel"
+      ]
+    }
+  ],
+  "B1": [
+    {
+      "title": "Explain a Problem",
+      "objective": "Describe a problem and answer follow-up questions.",
+      "locations": [
+        "Repair desk",
+        "Project check-in",
+        "Community service"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "office",
+        "street"
+      ]
+    },
+    {
+      "title": "Explain a Trade-off",
+      "objective": "Explain your choice and its drawbacks.",
+      "locations": [
+        "Course selection",
+        "Project planning",
+        "Travel planning"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "office",
+        "street"
+      ]
+    },
+    {
+      "title": "Share an Experience",
+      "objective": "Tell someone what happened in a clear order.",
+      "locations": [
+        "Club meeting",
+        "Lunch chat",
+        "New job"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "restaurant",
+        "street"
+      ]
+    },
+    {
+      "title": "Make a Suggestion",
+      "objective": "Give a practical suggestion and a reason.",
+      "locations": [
+        "Fitness plan",
+        "Study group",
+        "Work schedule"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "campus",
+        "office"
+      ]
+    },
+    {
+      "title": "Welcome a Visitor",
+      "objective": "Show someone around and answer questions.",
+      "locations": [
+        "Office visit",
+        "Campus open day",
+        "Museum"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "campus",
+        "street"
+      ]
+    },
+    {
+      "title": "Give Service Feedback",
+      "objective": "Describe a problem and say what you want done.",
+      "locations": [
+        "Late delivery",
+        "Dining out",
+        "Internet service"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "restaurant",
+        "street"
+      ]
+    },
+    {
+      "title": "Clear Up a Misunderstanding",
+      "objective": "Explain how each person understood the situation.",
+      "locations": [
+        "Group chat",
+        "Shared apartment",
+        "Staff shifts"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "home",
+        "street"
+      ]
+    },
+    {
+      "title": "Talk About Goals",
+      "objective": "Explain a long-term goal and how you will prepare.",
+      "locations": [
+        "Academic advising",
+        "Career chat",
+        "Community group"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Discuss Habits",
+      "objective": "Describe how a habit changed and what happened next.",
+      "locations": [
+        "Health interview",
+        "Time management",
+        "Commute"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Plan by Phone",
+      "objective": "Confirm who does what, when, and what happens next.",
+      "locations": [
+        "Volunteering",
+        "Coworker call",
+        "Family plans"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street",
+        "home"
+      ]
+    },
+    {
+      "title": "Tell a Story",
+      "objective": "Use time markers to put events in order.",
+      "locations": [
+        "Camping",
+        "Getting lost",
+        "Interview"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Explain a Process",
+      "objective": "Walk someone through a task.",
+      "locations": [
+        "Applying for ID",
+        "Making a drink",
+        "Using equipment"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "cafe",
+        "street"
+      ]
+    },
+    {
+      "title": "Give Peer Feedback",
+      "objective": "Give an example and suggest one improvement.",
+      "locations": [
+        "Presentation rehearsal",
+        "Language exchange",
+        "Sports practice"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Respond to a Complaint",
+      "objective": "Apologize and suggest a first step.",
+      "locations": [
+        "Food pickup",
+        "Guest room",
+        "Order support"
+      ],
+      "playable": true,
+      "themes": [
+        "restaurant",
+        "hotel",
+        "street"
+      ]
+    },
+    {
+      "title": "Weigh Pros and Cons",
+      "objective": "Explain benefits and drawbacks and answer questions.",
+      "locations": [
+        "Remote study",
+        "Shared housing",
+        "Online shopping"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "street",
+        "shop"
+      ]
+    },
+    {
+      "title": "Ask for Help",
+      "objective": "Explain the situation and make a specific request.",
+      "locations": [
+        "Tight deadline",
+        "Finding information",
+        "Moving house"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "Summarize a Discussion",
+      "objective": "Restate what was decided and what is still open.",
+      "locations": [
+        "Club meeting",
+        "Weekly meeting",
+        "Event planning"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "meeting",
+        "street"
+      ]
+    },
+    {
+      "title": "Discuss the News",
+      "objective": "Separate known facts from your own judgment.",
+      "locations": [
+        "Community meeting",
+        "Editorial chat",
+        "Classroom"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "street",
+        "campus"
+      ]
+    },
+    {
+      "title": "Talk About Future Changes",
+      "objective": "Make a prediction and explain what it depends on.",
+      "locations": [
+        "Careers",
+        "Education",
+        "Public transit"
+      ],
+      "playable": true,
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ]
+    },
+    {
+      "title": "B1 Review",
+      "objective": "Keep a conversation going and confirm a next step.",
+      "locations": [
+        "Project coordination",
+        "Travel disruption",
+        "Study group"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "street",
+        "campus"
+      ]
+    },
+    {
+      "title": "A station closes early",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Rail control",
+        "School transport office",
+        "Coach concourse"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The freezer alarm",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Grocery stockroom",
+        "Community pantry",
+        "Catering kitchen"
+      ],
+      "themes": [
+        "restaurant",
+        "restaurant",
+        "restaurant"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A hall with two bookings",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Town hall",
+        "School office",
+        "Arts center"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The night clinic queue",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Clinic reception",
+        "Walk-in center",
+        "Community pharmacy"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A noisy shared workspace",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Coworking office",
+        "Public library",
+        "Design studio"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The volunteer rota gaps",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Food bank",
+        "Museum desk",
+        "Neighborhood cleanup"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Customers lose online access",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Subscription desk",
+        "University help desk",
+        "Parcel service"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A refund without a receipt",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Market counter",
+        "Outdoor store",
+        "Bookshop"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A meal with unclear labels",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Hotel buffet",
+        "School kitchen",
+        "Street food stall"
+      ],
+      "themes": [
+        "restaurant",
+        "restaurant",
+        "restaurant"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A package goes to the wrong door",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Apartment lobby",
+        "Office mailroom",
+        "Campus delivery desk"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A crowded airport transfer",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Airport desk",
+        "Shuttle gate",
+        "Transfer lounge"
+      ],
+      "themes": [
+        "airport",
+        "airport",
+        "airport"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A winter room repair",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Apartment block",
+        "Hotel service desk",
+        "Student residence"
+      ],
+      "themes": [
+        "home",
+        "home",
+        "home"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Two dates on the same poster",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Community center",
+        "Campus noticeboard",
+        "Gallery lobby"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A tool with missing instructions",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Workshop",
+        "Science lab",
+        "Community garden"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A tourist asks for a quieter route",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Museum lobby",
+        "Historic square",
+        "Visitor center"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A gig is running late",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Music venue",
+        "Open-air stage",
+        "Radio studio"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A guest leaves valuables behind",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Hotel lobby",
+        "Cinema desk",
+        "Taxi dispatch"
+      ],
+      "themes": [
+        "hotel",
+        "hotel",
+        "hotel"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A community class loses its room",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Learning center",
+        "School annex",
+        "Library classroom"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An unexpected repair bill",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Bike shop",
+        "Landlord office",
+        "Venue office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team handover misses an item",
+      "objective": "Explain the problem, give a reason, and agree on a practical next step.",
+      "locations": [
+        "Hospital admin desk",
+        "Delivery depot",
+        "Student project room"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    }
+  ],
+  "B2": [
+    {
+      "title": "Disagree in a Meeting",
+      "objective": "Acknowledge a view, raise an objection, and suggest an alternative.",
+      "locations": [
+        "Launch planning",
+        "Budget review",
+        "Weekly team meeting"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "office",
+        "campus"
+      ]
+    },
+    {
+      "title": "Persuade a Peer",
+      "objective": "Support a suggestion with evidence and address concerns.",
+      "locations": [
+        "System migration",
+        "Reading event",
+        "Improving the commute"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Respond to Criticism",
+      "objective": "Identify the criticism and explain how you would adjust.",
+      "locations": [
+        "Client review",
+        "Design critique",
+        "Coaching debrief"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Negotiate a Deadline",
+      "objective": "Explain constraints and agree on a schedule.",
+      "locations": [
+        "Project timeline",
+        "Coursework deadline",
+        "Event venue"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "campus",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Compare Policies",
+      "objective": "Compare the cost and value of two measures.",
+      "locations": [
+        "Campus",
+        "Community",
+        "Workplace"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Negotiate with a Client",
+      "objective": "State your needs and make a conditional concession.",
+      "locations": [
+        "Renewal",
+        "Deliveries",
+        "After-sales support"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Discuss Fairness",
+      "objective": "Explain what is fair and answer a counterexample.",
+      "locations": [
+        "Shift allocation",
+        "Group assignments",
+        "Limited places"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Interpret Data",
+      "objective": "Explain a trend and the limits of the conclusion.",
+      "locations": [
+        "User research",
+        "Class statistics",
+        "Operations report"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "office"
+      ]
+    },
+    {
+      "title": "Clarify Responsibility",
+      "objective": "Explain who is responsible and how to improve.",
+      "locations": [
+        "Missed handover",
+        "Event error",
+        "Billing dispute"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Accept a Counterargument",
+      "objective": "Acknowledge a good objection and revise your view.",
+      "locations": [
+        "Team event",
+        "Site selection",
+        "Interview"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Lead a Discussion",
+      "objective": "Guide the conversation and include different views.",
+      "locations": [
+        "Workshop",
+        "Class meeting",
+        "Residents' meeting"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "campus",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Argue for Priorities",
+      "objective": "Rank options based on impact and cost.",
+      "locations": [
+        "Budget meeting",
+        "Engineering schedule",
+        "Charity event"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Discuss Risk",
+      "objective": "Explain what could go wrong and ways to reduce the risk.",
+      "locations": [
+        "Exam planning",
+        "New product",
+        "Travel plans"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Handle Follow-up Questions",
+      "objective": "Answer direct challenges to what you said.",
+      "locations": [
+        "Release briefing",
+        "Mock interview",
+        "Campus forum"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Express Uncertainty",
+      "objective": "Say what remains unknown and how to check it.",
+      "locations": [
+        "Competitor research",
+        "Incident review",
+        "Class debate"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "campus"
+      ]
+    },
+    {
+      "title": "Reach a Group Decision",
+      "objective": "Summarize views and help the group agree.",
+      "locations": [
+        "Board meeting",
+        "Club",
+        "Cross-team meeting"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Set Boundaries",
+      "objective": "Decline extra requests politely and clarify the scope.",
+      "locations": [
+        "Partner meeting",
+        "Coworkers",
+        "Volunteer group"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Discuss an Ethical Conflict",
+      "objective": "Compare two competing values.",
+      "locations": [
+        "Anonymous feedback",
+        "Citing sources",
+        "Resource allocation"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Give an Impromptu Statement",
+      "objective": "State a position and present evidence in order.",
+      "locations": [
+        "Industry talk",
+        "Student forum",
+        "Community proposal"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "campus",
+        "meeting"
+      ]
+    },
+    {
+      "title": "B2 Review",
+      "objective": "Respond to objections and develop an alternative.",
+      "locations": [
+        "Operations decision",
+        "Event debrief",
+        "Work planning"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "meeting",
+        "office"
+      ]
+    },
+    {
+      "title": "A station closes early",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Rail control",
+        "School transport office",
+        "Coach concourse"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The freezer alarm",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Grocery stockroom",
+        "Community pantry",
+        "Catering kitchen"
+      ],
+      "themes": [
+        "restaurant",
+        "restaurant",
+        "restaurant"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A hall with two bookings",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Town hall",
+        "School office",
+        "Arts center"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The night clinic queue",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Clinic reception",
+        "Walk-in center",
+        "Community pharmacy"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A noisy shared workspace",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Coworking office",
+        "Public library",
+        "Design studio"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The volunteer rota gaps",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Food bank",
+        "Museum desk",
+        "Neighborhood cleanup"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Customers lose online access",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Subscription desk",
+        "University help desk",
+        "Parcel service"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A refund without a receipt",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Market counter",
+        "Outdoor store",
+        "Bookshop"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A meal with unclear labels",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Hotel buffet",
+        "School kitchen",
+        "Street food stall"
+      ],
+      "themes": [
+        "restaurant",
+        "restaurant",
+        "restaurant"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A package goes to the wrong door",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Apartment lobby",
+        "Office mailroom",
+        "Campus delivery desk"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A crowded airport transfer",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Airport desk",
+        "Shuttle gate",
+        "Transfer lounge"
+      ],
+      "themes": [
+        "airport",
+        "airport",
+        "airport"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A winter room repair",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Apartment block",
+        "Hotel service desk",
+        "Student residence"
+      ],
+      "themes": [
+        "home",
+        "home",
+        "home"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Two dates on the same poster",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Community center",
+        "Campus noticeboard",
+        "Gallery lobby"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A tool with missing instructions",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Workshop",
+        "Science lab",
+        "Community garden"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A tourist asks for a quieter route",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Museum lobby",
+        "Historic square",
+        "Visitor center"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A gig is running late",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Music venue",
+        "Open-air stage",
+        "Radio studio"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A guest leaves valuables behind",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Hotel lobby",
+        "Cinema desk",
+        "Taxi dispatch"
+      ],
+      "themes": [
+        "hotel",
+        "hotel",
+        "hotel"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A community class loses its room",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Learning center",
+        "School annex",
+        "Library classroom"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An unexpected repair bill",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Bike shop",
+        "Landlord office",
+        "Venue office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team handover misses an item",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Hospital admin desk",
+        "Delivery depot",
+        "Student project room"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The event sells too many seats",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Concert hall",
+        "Lecture theater",
+        "Outdoor festival"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A rota policy favors early shifts",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Cafe back office",
+        "Retail break room",
+        "Call center"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A courier tests an electric fleet",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Urban depot",
+        "Rural depot",
+        "City warehouse"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A book club chooses its venue",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Independent bookshop",
+        "Library annex",
+        "Community cafe"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A loyalty offer confuses customers",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Market office",
+        "Online-support desk",
+        "Hotel reception"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A storm changes the school run",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "School reception",
+        "Street pickup point",
+        "District planning office"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A flexible ticket rule backfires",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Coach terminal",
+        "Sports venue",
+        "Tour desk"
+      ],
+      "themes": [
+        "airport",
+        "airport",
+        "airport"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A new workshop fee",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Training center",
+        "Youth club",
+        "Maker space"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A prize standard is disputed",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Student fair",
+        "Local design contest",
+        "Community grant panel"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A listening service needs longer hours",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Library support desk",
+        "Campus advice line",
+        "Community clinic"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team wants shorter meetings",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Product meeting",
+        "Residents' committee",
+        "Volunteer group"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A roster tool excludes part-timers",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Retail office",
+        "Museum admin",
+        "Help desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A menu price rises overnight",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Cafe counter",
+        "Lunch kiosk",
+        "Hotel bar"
+      ],
+      "themes": [
+        "cafe",
+        "cafe",
+        "cafe"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A water-saving plan divides residents",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Apartment meeting",
+        "Community garden",
+        "Sports center"
+      ],
+      "themes": [
+        "home",
+        "home",
+        "home"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An office tests quiet alarms",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Workplace safety desk",
+        "Hotel corridor",
+        "University residence"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Extra seats for a delayed class",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Training office",
+        "Library program",
+        "Arts classroom"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team seeks emergency funding",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Charity office",
+        "Community meeting",
+        "College department"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A route upgrade benefits one district",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Transit workshop",
+        "Planning desk",
+        "Neighborhood hall"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A public trial collects extra data",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "School research desk",
+        "Library program",
+        "Community survey"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A dress rule affects several groups",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Workshop organizer",
+        "School event team",
+        "Hotel staff office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Weather moves an outdoor show",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Park office",
+        "Music festival desk",
+        "Theater meeting"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A translation changes the promise",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Tourist center",
+        "Hotel bureau",
+        "Conference registration"
+      ],
+      "themes": [
+        "hotel",
+        "hotel",
+        "hotel"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An app test underestimates demand",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Product research room",
+        "Service team",
+        "City technology office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A training program changes criteria",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "College office",
+        "Staff training meeting",
+        "Volunteer training desk"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Unclear authority in a crisis",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Community command room",
+        "School management desk",
+        "Office continuity meeting"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A news briefing uses a weak statistic",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Newsroom",
+        "Public office",
+        "University communications"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A vendor requests a special exception",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Street market office",
+        "Hotel procurement",
+        "School fair"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A shared studio is overbooked",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Art studio",
+        "Recording rooms",
+        "Photo studio"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An award announcement has errors",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "School assembly team",
+        "Charity office",
+        "Industry awards desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Several teams need the same specialist",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Product planning",
+        "Clinic scheduling",
+        "University lab"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A queue gets priority passes",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Station ticket hall",
+        "Clinic lobby",
+        "Food festival"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A customer service pilot scales up",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Support center",
+        "Small business desk",
+        "IT operations room"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A donor asks to approve content",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Museum office",
+        "School project room",
+        "Community studio"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A database uses ambiguous categories",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Research office",
+        "Housing service",
+        "Training records desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A service admits a waiting-list error",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Housing desk",
+        "Arts workshop",
+        "Clinic coordinator"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A speakers’ panel has no shared ground",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Residents’ forum",
+        "Sector conference",
+        "Education meeting"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A trade-off between speed and accuracy",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Parcel office",
+        "Research lab",
+        "Press office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A campaign reports an uncertain gain",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Charity office",
+        "Retail board",
+        "Library program"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "When a team misses a deadline",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Client office",
+        "School project",
+        "Design agency"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A company revises a public pledge",
+      "objective": "Justify a decision, respond to an objection, and state a condition.",
+      "locations": [
+        "Supplier forum",
+        "Conference office",
+        "Local partnership"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    }
+  ],
+  "C1": [
+    {
+      "title": "Defuse Tension",
+      "objective": "Identify each side's concern and reframe the disagreement.",
+      "locations": [
+        "Delivery dispute",
+        "Housemate conflict",
+        "Volunteer group"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "home",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Handle an Interruption",
+      "objective": "Respond to an interruption and return to your point naturally.",
+      "locations": [
+        "Discussion",
+        "Review panel",
+        "Interview"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Qualify a Claim",
+      "objective": "Explain what the evidence does and does not support.",
+      "locations": [
+        "Research talk",
+        "Public Q&A",
+        "Industry meeting"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Persuade a Skeptic",
+      "objective": "Adapt your argument to a specific objection.",
+      "locations": [
+        "Project evaluation",
+        "Curriculum reform",
+        "Community consultation"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "campus",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Coordinate Multiple Parties",
+      "objective": "Summarize different positions and propose a shared next step.",
+      "locations": [
+        "Cross-team meeting",
+        "Tenant meeting",
+        "Partnership talks"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "home",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Give Tactful Criticism",
+      "objective": "Explain a problem and recommend a specific improvement.",
+      "locations": [
+        "Peer review",
+        "Advising students",
+        "Creative critique"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "campus",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Explain a Complex Process",
+      "objective": "Explain in layers and check understanding.",
+      "locations": [
+        "System release",
+        "Exhibition planning",
+        "Research collaboration"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Handle Sensitive Feedback",
+      "objective": "Acknowledge feelings and ask for verifiable details.",
+      "locations": [
+        "Manager meeting",
+        "Client conversation",
+        "Team debrief"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "office",
+        "office"
+      ]
+    },
+    {
+      "title": "Keep the Discussion on Track",
+      "objective": "Bring an off-topic conversation back to the agenda.",
+      "locations": [
+        "Press questions",
+        "Research interview",
+        "Committee"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Balance Majority and Minority Views",
+      "objective": "Recognize agreement and preserve dissenting views.",
+      "locations": [
+        "Working group",
+        "Residents' committee",
+        "Board of directors"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Resolve a Misreading",
+      "objective": "Identify a hidden assumption and restate your point.",
+      "locations": [
+        "Cross-cultural meeting",
+        "Partner correspondence",
+        "Policy exchange"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Explain Uncertainty",
+      "objective": "Explain your confidence and how to test your claim.",
+      "locations": [
+        "Forecast",
+        "Experiment results",
+        "Financial assessment"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "campus",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Compare Options Quickly",
+      "objective": "Summarize options and criteria after an interruption.",
+      "locations": [
+        "Route review",
+        "Course proposal",
+        "Process selection"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "campus",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Report a Disputed Outcome",
+      "objective": "Explain unresolved issues to different audiences.",
+      "locations": [
+        "Project announcement",
+        "School notice",
+        "User update"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "campus",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Set Negotiating Limits",
+      "objective": "Explain what you could concede and under which conditions.",
+      "locations": [
+        "Resource exchange",
+        "Contract renewal",
+        "Project delay"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "office",
+        "office"
+      ]
+    },
+    {
+      "title": "Respond to a Dilemma",
+      "objective": "Acknowledge competing goals and propose a reversible step.",
+      "locations": [
+        "Human resources",
+        "Traffic policy",
+        "Public services"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Admit a Mistake",
+      "objective": "Correct a mistake and explain its impact.",
+      "locations": [
+        "Data correction",
+        "News interview",
+        "Technical review"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Summarize the Opposition",
+      "objective": "Present an opposing view fairly before answering it.",
+      "locations": [
+        "Academic debate",
+        "Moderated meeting",
+        "Roundtable"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Distill a Discussion",
+      "objective": "Separate decisions, points of disagreement, and next actions.",
+      "locations": [
+        "Annual review",
+        "Editorial meeting",
+        "Joint meeting"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "C1 Review",
+      "objective": "Handle interruptions and sustain a line of argument.",
+      "locations": [
+        "Crisis coordination",
+        "Contract dispute",
+        "Public Q&A"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "office",
+        "meeting"
+      ]
+    },
+    {
+      "title": "A station closes early",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Rail control",
+        "School transport office",
+        "Coach concourse"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The freezer alarm",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Grocery stockroom",
+        "Community pantry",
+        "Catering kitchen"
+      ],
+      "themes": [
+        "restaurant",
+        "restaurant",
+        "restaurant"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A hall with two bookings",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Town hall",
+        "School office",
+        "Arts center"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The night clinic queue",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Clinic reception",
+        "Walk-in center",
+        "Community pharmacy"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A noisy shared workspace",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Coworking office",
+        "Public library",
+        "Design studio"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The volunteer rota gaps",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Food bank",
+        "Museum desk",
+        "Neighborhood cleanup"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Customers lose online access",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Subscription desk",
+        "University help desk",
+        "Parcel service"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A refund without a receipt",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Market counter",
+        "Outdoor store",
+        "Bookshop"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A meal with unclear labels",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Hotel buffet",
+        "School kitchen",
+        "Street food stall"
+      ],
+      "themes": [
+        "restaurant",
+        "restaurant",
+        "restaurant"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A package goes to the wrong door",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Apartment lobby",
+        "Office mailroom",
+        "Campus delivery desk"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A crowded airport transfer",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Airport desk",
+        "Shuttle gate",
+        "Transfer lounge"
+      ],
+      "themes": [
+        "airport",
+        "airport",
+        "airport"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A winter room repair",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Apartment block",
+        "Hotel service desk",
+        "Student residence"
+      ],
+      "themes": [
+        "home",
+        "home",
+        "home"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Two dates on the same poster",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Community center",
+        "Campus noticeboard",
+        "Gallery lobby"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A tool with missing instructions",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Workshop",
+        "Science lab",
+        "Community garden"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A tourist asks for a quieter route",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Museum lobby",
+        "Historic square",
+        "Visitor center"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A gig is running late",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Music venue",
+        "Open-air stage",
+        "Radio studio"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A guest leaves valuables behind",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Hotel lobby",
+        "Cinema desk",
+        "Taxi dispatch"
+      ],
+      "themes": [
+        "hotel",
+        "hotel",
+        "hotel"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A community class loses its room",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Learning center",
+        "School annex",
+        "Library classroom"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An unexpected repair bill",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Bike shop",
+        "Landlord office",
+        "Venue office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team handover misses an item",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Hospital admin desk",
+        "Delivery depot",
+        "Student project room"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The event sells too many seats",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Concert hall",
+        "Lecture theater",
+        "Outdoor festival"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A rota policy favors early shifts",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Cafe back office",
+        "Retail break room",
+        "Call center"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A courier tests an electric fleet",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Urban depot",
+        "Rural depot",
+        "City warehouse"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A book club chooses its venue",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Independent bookshop",
+        "Library annex",
+        "Community cafe"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A loyalty offer confuses customers",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Market office",
+        "Online-support desk",
+        "Hotel reception"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A storm changes the school run",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "School reception",
+        "Street pickup point",
+        "District planning office"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A flexible ticket rule backfires",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Coach terminal",
+        "Sports venue",
+        "Tour desk"
+      ],
+      "themes": [
+        "airport",
+        "airport",
+        "airport"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A new workshop fee",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Training center",
+        "Youth club",
+        "Maker space"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A prize standard is disputed",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Student fair",
+        "Local design contest",
+        "Community grant panel"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A listening service needs longer hours",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Library support desk",
+        "Campus advice line",
+        "Community clinic"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team wants shorter meetings",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Product meeting",
+        "Residents' committee",
+        "Volunteer group"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A roster tool excludes part-timers",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Retail office",
+        "Museum admin",
+        "Help desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A menu price rises overnight",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Cafe counter",
+        "Lunch kiosk",
+        "Hotel bar"
+      ],
+      "themes": [
+        "cafe",
+        "cafe",
+        "cafe"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A water-saving plan divides residents",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Apartment meeting",
+        "Community garden",
+        "Sports center"
+      ],
+      "themes": [
+        "home",
+        "home",
+        "home"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An office tests quiet alarms",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Workplace safety desk",
+        "Hotel corridor",
+        "University residence"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Extra seats for a delayed class",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Training office",
+        "Library program",
+        "Arts classroom"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team seeks emergency funding",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Charity office",
+        "Community meeting",
+        "College department"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A route upgrade benefits one district",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Transit workshop",
+        "Planning desk",
+        "Neighborhood hall"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A public trial collects extra data",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "School research desk",
+        "Library program",
+        "Community survey"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A dress rule affects several groups",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Workshop organizer",
+        "School event team",
+        "Hotel staff office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Weather moves an outdoor show",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Park office",
+        "Music festival desk",
+        "Theater meeting"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A translation changes the promise",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Tourist center",
+        "Hotel bureau",
+        "Conference registration"
+      ],
+      "themes": [
+        "hotel",
+        "hotel",
+        "hotel"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An app test underestimates demand",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Product research room",
+        "Service team",
+        "City technology office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A training program changes criteria",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "College office",
+        "Staff training meeting",
+        "Volunteer training desk"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Unclear authority in a crisis",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Community command room",
+        "School management desk",
+        "Office continuity meeting"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A news briefing uses a weak statistic",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Newsroom",
+        "Public office",
+        "University communications"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A vendor requests a special exception",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Street market office",
+        "Hotel procurement",
+        "School fair"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A shared studio is overbooked",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Art studio",
+        "Recording rooms",
+        "Photo studio"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An award announcement has errors",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "School assembly team",
+        "Charity office",
+        "Industry awards desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Several teams need the same specialist",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Product planning",
+        "Clinic scheduling",
+        "University lab"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A queue gets priority passes",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Station ticket hall",
+        "Clinic lobby",
+        "Food festival"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A customer service pilot scales up",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Support center",
+        "Small business desk",
+        "IT operations room"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A donor asks to approve content",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Museum office",
+        "School project room",
+        "Community studio"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A database uses ambiguous categories",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Research office",
+        "Housing service",
+        "Training records desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A service admits a waiting-list error",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Housing desk",
+        "Arts workshop",
+        "Clinic coordinator"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A speakers’ panel has no shared ground",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Residents’ forum",
+        "Sector conference",
+        "Education meeting"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A trade-off between speed and accuracy",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Parcel office",
+        "Research lab",
+        "Press office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A campaign reports an uncertain gain",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Charity office",
+        "Retail board",
+        "Library program"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "When a team misses a deadline",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Client office",
+        "School project",
+        "Design agency"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A company revises a public pledge",
+      "objective": "Adapt to a challenge and explain the terms of your proposal.",
+      "locations": [
+        "Supplier forum",
+        "Conference office",
+        "Local partnership"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    }
+  ],
+  "C2": [
+    {
+      "title": "Mediate a Negotiation",
+      "objective": "Restate competing interests precisely and seek conditional agreement.",
+      "locations": [
+        "Project arbitration",
+        "Cultural partnership",
+        "Supplier talks"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "meeting",
+        "office"
+      ]
+    },
+    {
+      "title": "Give an Impromptu Speech",
+      "objective": "Adapt the pace and argument to the audience's response.",
+      "locations": [
+        "Forum",
+        "Fundraiser",
+        "Academic celebration"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "campus"
+      ]
+    },
+    {
+      "title": "Reframe the Problem",
+      "objective": "Find the underlying assumptions and offer a better frame.",
+      "locations": [
+        "Product evaluation",
+        "Policy review",
+        "Research meeting"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "campus"
+      ]
+    },
+    {
+      "title": "Correct a Public Statement",
+      "objective": "Clarify an ambiguous statement or an overgeneralization.",
+      "locations": [
+        "Press launch",
+        "Editorial review",
+        "Risk briefing"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Reason Counterfactually",
+      "objective": "Use conditionals to compare plausible past outcomes.",
+      "locations": [
+        "Incident debrief",
+        "Budget review",
+        "Experiment analysis"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "office",
+        "campus"
+      ]
+    },
+    {
+      "title": "Moderate a Debate",
+      "objective": "Manage interruptions and move several parties toward agreement.",
+      "locations": [
+        "Hearing",
+        "Board meeting",
+        "Industry roundtable"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Communicate Across Cultures",
+      "objective": "Adapt phrasing to avoid implicit misunderstandings.",
+      "locations": [
+        "International partnership",
+        "Joint class",
+        "Distributed team"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "office"
+      ]
+    },
+    {
+      "title": "Handle High-pressure Questions",
+      "objective": "Separate assumptions from questions and answer precisely.",
+      "locations": [
+        "Interview",
+        "Committee hearing",
+        "Incident briefing"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Interpret Irony",
+      "objective": "Explain implied meaning and respond in an appropriate tone.",
+      "locations": [
+        "Editorial meeting",
+        "Arts forum",
+        "Team gathering"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Limit a Commitment",
+      "objective": "State the scope, conditions, and exceptions to a commitment.",
+      "locations": [
+        "External negotiation",
+        "Joint launch",
+        "Volunteer group"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "office",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Evaluate Conflicting Evidence",
+      "objective": "Weigh conflicting evidence and explain the limits of an inference.",
+      "locations": [
+        "Peer review",
+        "Research presentation",
+        "Dispute debrief"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Unpack Implicit Values",
+      "objective": "Identify assumptions about values and suggest compatible interpretations.",
+      "locations": [
+        "Class debate",
+        "Professional ethics",
+        "Community deliberation"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Communicate Risk Under Uncertainty",
+      "objective": "Express the severity of a risk when information is incomplete.",
+      "locations": [
+        "Operations incident",
+        "Weather alert",
+        "Supply disruption"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "meeting",
+        "office"
+      ]
+    },
+    {
+      "title": "Broker a Compromise",
+      "objective": "Describe a workable compromise with precise qualifications.",
+      "locations": [
+        "Budget allocation",
+        "Shift negotiation",
+        "Multilateral agreement"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "office",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Contrast Arguments",
+      "objective": "State the other argument accurately and identify your disagreement.",
+      "locations": [
+        "Book club",
+        "Industry debate",
+        "Specialist interview"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Recover from a Misstep",
+      "objective": "Correct an awkward statement and recover your persuasive footing.",
+      "locations": [
+        "Pitch",
+        "Public speaking",
+        "Debate"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Adapt Your Register",
+      "objective": "Restate the same idea for expert and general audiences.",
+      "locations": [
+        "Research outreach",
+        "Campus briefing",
+        "Media interview"
+      ],
+      "playable": true,
+      "themes": [
+        "campus",
+        "campus",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Unpack a Vague Accusation",
+      "objective": "Ask for evidence and restate a claim that can be checked.",
+      "locations": [
+        "Project debrief",
+        "Client dispute",
+        "Anonymous feedback"
+      ],
+      "playable": true,
+      "themes": [
+        "office",
+        "office",
+        "meeting"
+      ]
+    },
+    {
+      "title": "Summarize Opposing Arguments",
+      "objective": "Retain important disagreements and propose how to test them.",
+      "locations": [
+        "Panel discussion",
+        "Dispute review",
+        "Expert consultation"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "C2 Review",
+      "objective": "Maintain a position under pressure and move toward a decision.",
+      "locations": [
+        "Joint statement",
+        "Resource arbitration",
+        "Public forum"
+      ],
+      "playable": true,
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ]
+    },
+    {
+      "title": "A station closes early",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Rail control",
+        "School transport office",
+        "Coach concourse"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The freezer alarm",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Grocery stockroom",
+        "Community pantry",
+        "Catering kitchen"
+      ],
+      "themes": [
+        "restaurant",
+        "restaurant",
+        "restaurant"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A hall with two bookings",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Town hall",
+        "School office",
+        "Arts center"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The night clinic queue",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Clinic reception",
+        "Walk-in center",
+        "Community pharmacy"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A noisy shared workspace",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Coworking office",
+        "Public library",
+        "Design studio"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The volunteer rota gaps",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Food bank",
+        "Museum desk",
+        "Neighborhood cleanup"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Customers lose online access",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Subscription desk",
+        "University help desk",
+        "Parcel service"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A refund without a receipt",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Market counter",
+        "Outdoor store",
+        "Bookshop"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A meal with unclear labels",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Hotel buffet",
+        "School kitchen",
+        "Street food stall"
+      ],
+      "themes": [
+        "restaurant",
+        "restaurant",
+        "restaurant"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A package goes to the wrong door",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Apartment lobby",
+        "Office mailroom",
+        "Campus delivery desk"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A crowded airport transfer",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Airport desk",
+        "Shuttle gate",
+        "Transfer lounge"
+      ],
+      "themes": [
+        "airport",
+        "airport",
+        "airport"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A winter room repair",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Apartment block",
+        "Hotel service desk",
+        "Student residence"
+      ],
+      "themes": [
+        "home",
+        "home",
+        "home"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Two dates on the same poster",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Community center",
+        "Campus noticeboard",
+        "Gallery lobby"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A tool with missing instructions",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Workshop",
+        "Science lab",
+        "Community garden"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A tourist asks for a quieter route",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Museum lobby",
+        "Historic square",
+        "Visitor center"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A gig is running late",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Music venue",
+        "Open-air stage",
+        "Radio studio"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A guest leaves valuables behind",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Hotel lobby",
+        "Cinema desk",
+        "Taxi dispatch"
+      ],
+      "themes": [
+        "hotel",
+        "hotel",
+        "hotel"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A community class loses its room",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Learning center",
+        "School annex",
+        "Library classroom"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An unexpected repair bill",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Bike shop",
+        "Landlord office",
+        "Venue office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team handover misses an item",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Hospital admin desk",
+        "Delivery depot",
+        "Student project room"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The event sells too many seats",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Concert hall",
+        "Lecture theater",
+        "Outdoor festival"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A rota policy favors early shifts",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Cafe back office",
+        "Retail break room",
+        "Call center"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A courier tests an electric fleet",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Urban depot",
+        "Rural depot",
+        "City warehouse"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A book club chooses its venue",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Independent bookshop",
+        "Library annex",
+        "Community cafe"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A loyalty offer confuses customers",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Market office",
+        "Online-support desk",
+        "Hotel reception"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A storm changes the school run",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "School reception",
+        "Street pickup point",
+        "District planning office"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A flexible ticket rule backfires",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Coach terminal",
+        "Sports venue",
+        "Tour desk"
+      ],
+      "themes": [
+        "airport",
+        "airport",
+        "airport"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A new workshop fee",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Training center",
+        "Youth club",
+        "Maker space"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A prize standard is disputed",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Student fair",
+        "Local design contest",
+        "Community grant panel"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A listening service needs longer hours",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Library support desk",
+        "Campus advice line",
+        "Community clinic"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team wants shorter meetings",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Product meeting",
+        "Residents' committee",
+        "Volunteer group"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A roster tool excludes part-timers",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Retail office",
+        "Museum admin",
+        "Help desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A menu price rises overnight",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Cafe counter",
+        "Lunch kiosk",
+        "Hotel bar"
+      ],
+      "themes": [
+        "cafe",
+        "cafe",
+        "cafe"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A water-saving plan divides residents",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Apartment meeting",
+        "Community garden",
+        "Sports center"
+      ],
+      "themes": [
+        "home",
+        "home",
+        "home"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An office tests quiet alarms",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Workplace safety desk",
+        "Hotel corridor",
+        "University residence"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Extra seats for a delayed class",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Training office",
+        "Library program",
+        "Arts classroom"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team seeks emergency funding",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Charity office",
+        "Community meeting",
+        "College department"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A route upgrade benefits one district",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Transit workshop",
+        "Planning desk",
+        "Neighborhood hall"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A public trial collects extra data",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "School research desk",
+        "Library program",
+        "Community survey"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A dress rule affects several groups",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Workshop organizer",
+        "School event team",
+        "Hotel staff office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Weather moves an outdoor show",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Park office",
+        "Music festival desk",
+        "Theater meeting"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A translation changes the promise",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Tourist center",
+        "Hotel bureau",
+        "Conference registration"
+      ],
+      "themes": [
+        "hotel",
+        "hotel",
+        "hotel"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An app test underestimates demand",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Product research room",
+        "Service team",
+        "City technology office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A training program changes criteria",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "College office",
+        "Staff training meeting",
+        "Volunteer training desk"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Unclear authority in a crisis",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Community command room",
+        "School management desk",
+        "Office continuity meeting"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A news briefing uses a weak statistic",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Newsroom",
+        "Public office",
+        "University communications"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A vendor requests a special exception",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Street market office",
+        "Hotel procurement",
+        "School fair"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A shared studio is overbooked",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Art studio",
+        "Recording rooms",
+        "Photo studio"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An award announcement has errors",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "School assembly team",
+        "Charity office",
+        "Industry awards desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Several teams need the same specialist",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Product planning",
+        "Clinic scheduling",
+        "University lab"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A queue gets priority passes",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Station ticket hall",
+        "Clinic lobby",
+        "Food festival"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A customer service pilot scales up",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Support center",
+        "Small business desk",
+        "IT operations room"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A donor asks to approve content",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Museum office",
+        "School project room",
+        "Community studio"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A database uses ambiguous categories",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Research office",
+        "Housing service",
+        "Training records desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A service admits a waiting-list error",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Housing desk",
+        "Arts workshop",
+        "Clinic coordinator"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A speakers’ panel has no shared ground",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Residents’ forum",
+        "Sector conference",
+        "Education meeting"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A trade-off between speed and accuracy",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Parcel office",
+        "Research lab",
+        "Press office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A campaign reports an uncertain gain",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Charity office",
+        "Retail board",
+        "Library program"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "When a team misses a deadline",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Client office",
+        "School project",
+        "Design agency"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A company revises a public pledge",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Supplier forum",
+        "Conference office",
+        "Local partnership"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A negotiator offers a one-time deal",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Venue negotiation",
+        "Logistics meeting",
+        "Supplier call"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Staff report a near miss",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Warehouse office",
+        "Laboratory meeting",
+        "Event operations"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A canceled trial leaves mixed evidence",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Planning office",
+        "Research discussion",
+        "Operations meeting"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A community fund sets new boundaries",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Community fund meeting",
+        "Arts council",
+        "Neighborhood trust"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A familiar word causes a dispute",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "International team call",
+        "Workshop planning",
+        "College exchange"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A late change to a shared schedule",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Shared studio",
+        "Conference hall",
+        "Staff canteen"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "One vote changes a long-term plan",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Community assembly",
+        "School governing group",
+        "Organization board"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A platform changes its moderation rule",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Online forum office",
+        "Research community",
+        "Event chat team"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A complex failure has two explanations",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Engineering review",
+        "Delivery investigation",
+        "Course evaluation"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Credit for shared work",
+      "objective": "Defend a conditional agreement and state where the conclusion stops.",
+      "locations": [
+        "Research team",
+        "Community group",
+        "Design review"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A station closes early: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Rail control",
+        "School transport office",
+        "Coach concourse"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The freezer alarm: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Grocery stockroom",
+        "Community pantry",
+        "Catering kitchen"
+      ],
+      "themes": [
+        "restaurant",
+        "restaurant",
+        "restaurant"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A hall with two bookings: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Town hall",
+        "School office",
+        "Arts center"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The night clinic queue: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Clinic reception",
+        "Walk-in center",
+        "Community pharmacy"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A noisy shared workspace: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Coworking office",
+        "Public library",
+        "Design studio"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The volunteer rota gaps: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Food bank",
+        "Museum desk",
+        "Neighborhood cleanup"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Customers lose online access: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Subscription desk",
+        "University help desk",
+        "Parcel service"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A refund without a receipt: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Market counter",
+        "Outdoor store",
+        "Bookshop"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A meal with unclear labels: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Hotel buffet",
+        "School kitchen",
+        "Street food stall"
+      ],
+      "themes": [
+        "restaurant",
+        "restaurant",
+        "restaurant"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A package goes to the wrong door: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Apartment lobby",
+        "Office mailroom",
+        "Campus delivery desk"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A crowded airport transfer: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Airport desk",
+        "Shuttle gate",
+        "Transfer lounge"
+      ],
+      "themes": [
+        "airport",
+        "airport",
+        "airport"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A winter room repair: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Apartment block",
+        "Hotel service desk",
+        "Student residence"
+      ],
+      "themes": [
+        "home",
+        "home",
+        "home"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Two dates on the same poster: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Community center",
+        "Campus noticeboard",
+        "Gallery lobby"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A tool with missing instructions: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Workshop",
+        "Science lab",
+        "Community garden"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A tourist asks for a quieter route: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Museum lobby",
+        "Historic square",
+        "Visitor center"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A gig is running late: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Music venue",
+        "Open-air stage",
+        "Radio studio"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A guest leaves valuables behind: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Hotel lobby",
+        "Cinema desk",
+        "Taxi dispatch"
+      ],
+      "themes": [
+        "hotel",
+        "hotel",
+        "hotel"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A community class loses its room: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Learning center",
+        "School annex",
+        "Library classroom"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An unexpected repair bill: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Bike shop",
+        "Landlord office",
+        "Venue office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team handover misses an item: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Hospital admin desk",
+        "Delivery depot",
+        "Student project room"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "The event sells too many seats: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Concert hall",
+        "Lecture theater",
+        "Outdoor festival"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A rota policy favors early shifts: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Cafe back office",
+        "Retail break room",
+        "Call center"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A courier tests an electric fleet: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Urban depot",
+        "Rural depot",
+        "City warehouse"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A book club chooses its venue: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Independent bookshop",
+        "Library annex",
+        "Community cafe"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A loyalty offer confuses customers: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Market office",
+        "Online-support desk",
+        "Hotel reception"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A storm changes the school run: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "School reception",
+        "Street pickup point",
+        "District planning office"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A flexible ticket rule backfires: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Coach terminal",
+        "Sports venue",
+        "Tour desk"
+      ],
+      "themes": [
+        "airport",
+        "airport",
+        "airport"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A new workshop fee: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Training center",
+        "Youth club",
+        "Maker space"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A prize standard is disputed: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Student fair",
+        "Local design contest",
+        "Community grant panel"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A listening service needs longer hours: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Library support desk",
+        "Campus advice line",
+        "Community clinic"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team wants shorter meetings: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Product meeting",
+        "Residents' committee",
+        "Volunteer group"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A roster tool excludes part-timers: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Retail office",
+        "Museum admin",
+        "Help desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A menu price rises overnight: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Cafe counter",
+        "Lunch kiosk",
+        "Hotel bar"
+      ],
+      "themes": [
+        "cafe",
+        "cafe",
+        "cafe"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A water-saving plan divides residents: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Apartment meeting",
+        "Community garden",
+        "Sports center"
+      ],
+      "themes": [
+        "home",
+        "home",
+        "home"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An office tests quiet alarms: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Workplace safety desk",
+        "Hotel corridor",
+        "University residence"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Extra seats for a delayed class: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Training office",
+        "Library program",
+        "Arts classroom"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A team seeks emergency funding: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Charity office",
+        "Community meeting",
+        "College department"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A route upgrade benefits one district: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Transit workshop",
+        "Planning desk",
+        "Neighborhood hall"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A public trial collects extra data: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "School research desk",
+        "Library program",
+        "Community survey"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A dress rule affects several groups: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Workshop organizer",
+        "School event team",
+        "Hotel staff office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Weather moves an outdoor show: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Park office",
+        "Music festival desk",
+        "Theater meeting"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A translation changes the promise: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Tourist center",
+        "Hotel bureau",
+        "Conference registration"
+      ],
+      "themes": [
+        "hotel",
+        "hotel",
+        "hotel"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An app test underestimates demand: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Product research room",
+        "Service team",
+        "City technology office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A training program changes criteria: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "College office",
+        "Staff training meeting",
+        "Volunteer training desk"
+      ],
+      "themes": [
+        "campus",
+        "campus",
+        "campus"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Unclear authority in a crisis: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Community command room",
+        "School management desk",
+        "Office continuity meeting"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A news briefing uses a weak statistic: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Newsroom",
+        "Public office",
+        "University communications"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A vendor requests a special exception: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Street market office",
+        "Hotel procurement",
+        "School fair"
+      ],
+      "themes": [
+        "shop",
+        "shop",
+        "shop"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A shared studio is overbooked: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Art studio",
+        "Recording rooms",
+        "Photo studio"
+      ],
+      "themes": [
+        "music",
+        "music",
+        "music"
+      ],
+      "playable": true
+    },
+    {
+      "title": "An award announcement has errors: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "School assembly team",
+        "Charity office",
+        "Industry awards desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Several teams need the same specialist: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Product planning",
+        "Clinic scheduling",
+        "University lab"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A queue gets priority passes: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Station ticket hall",
+        "Clinic lobby",
+        "Food festival"
+      ],
+      "themes": [
+        "street",
+        "street",
+        "street"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A customer service pilot scales up: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Support center",
+        "Small business desk",
+        "IT operations room"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A donor asks to approve content: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Museum office",
+        "School project room",
+        "Community studio"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A database uses ambiguous categories: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Research office",
+        "Housing service",
+        "Training records desk"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A service admits a waiting-list error: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Housing desk",
+        "Arts workshop",
+        "Clinic coordinator"
+      ],
+      "themes": [
+        "clinic",
+        "clinic",
+        "clinic"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A speakers’ panel has no shared ground: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Residents’ forum",
+        "Sector conference",
+        "Education meeting"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A trade-off between speed and accuracy: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Parcel office",
+        "Research lab",
+        "Press office"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A campaign reports an uncertain gain: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Charity office",
+        "Retail board",
+        "Library program"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "When a team misses a deadline: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Client office",
+        "School project",
+        "Design agency"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A company revises a public pledge: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Supplier forum",
+        "Conference office",
+        "Local partnership"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A negotiator offers a one-time deal: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Venue negotiation",
+        "Logistics meeting",
+        "Supplier call"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Staff report a near miss: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Warehouse office",
+        "Laboratory meeting",
+        "Event operations"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A canceled trial leaves mixed evidence: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Planning office",
+        "Research discussion",
+        "Operations meeting"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A community fund sets new boundaries: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Community fund meeting",
+        "Arts council",
+        "Neighborhood trust"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A familiar word causes a dispute: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "International team call",
+        "Workshop planning",
+        "College exchange"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A late change to a shared schedule: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Shared studio",
+        "Conference hall",
+        "Staff canteen"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "One vote changes a long-term plan: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Community assembly",
+        "School governing group",
+        "Organization board"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A platform changes its moderation rule: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Online forum office",
+        "Research community",
+        "Event chat team"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "A complex failure has two explanations: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Engineering review",
+        "Delivery investigation",
+        "Course evaluation"
+      ],
+      "themes": [
+        "office",
+        "office",
+        "office"
+      ],
+      "playable": true
+    },
+    {
+      "title": "Credit for shared work: evidence review",
+      "objective": "Test an assumption, propose a verification step, and qualify your conclusion.",
+      "locations": [
+        "Research team",
+        "Community group",
+        "Design review"
+      ],
+      "themes": [
+        "meeting",
+        "meeting",
+        "meeting"
+      ],
+      "playable": true
+    }
+  ]
+}

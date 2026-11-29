@@ -1,0 +1,195 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 9,
+  "title": "Talk About the Weekend",
+  "objective": "Tell someone about a recent experience.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_09_A",
+      "location": "Chatting at work",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "How was your weekend?",
+          "audio": "A2_09_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it was great",
+                  "great"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It was great.",
+          "example": "It was great."
+        },
+        {
+          "speaker": "npc",
+          "line": "What did you do on Saturday?",
+          "audio": "A2_09_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i visited a museum",
+                  "visited museum"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I visited a museum.",
+          "example": "I visited a museum."
+        },
+        {
+          "speaker": "npc",
+          "line": "Who went with you?",
+          "audio": "A2_09_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i went with my sister",
+                  "went sister"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I went with my sister.",
+          "example": "I went with my sister."
+        },
+        {
+          "speaker": "npc",
+          "line": "Good to know. Thanks.",
+          "audio": "A2_09_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_09_B",
+      "location": "Club meetup",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Did you do anything interesting on Sunday?",
+          "audio": "A2_09_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i went hiking",
+                  "went hiking",
+                  "hiking"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I went hiking.",
+          "example": "Yes, I went hiking."
+        },
+        {
+          "speaker": "npc",
+          "line": "Where did you go?",
+          "audio": "A2_09_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i went to the park",
+                  "went park"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I went to the park.",
+          "example": "I went to the park."
+        },
+        {
+          "speaker": "npc",
+          "line": "What was the weather like?",
+          "audio": "A2_09_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "it was warm and sunny",
+                  "warm sunny"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: It was warm and sunny.",
+          "example": "It was warm and sunny."
+        },
+        {
+          "speaker": "npc",
+          "line": "Before you go, can you repeat that one last time?",
+          "audio": "A2_09_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "it was warm and sunny",
+                  "warm sunny"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: It was warm and sunny.",
+          "example": "It was warm and sunny."
+        },
+        {
+          "speaker": "npc",
+          "line": "Sounds good. Thank you.",
+          "audio": "A2_09_B_5"
+        }
+      ]
+    }
+  ]
+}

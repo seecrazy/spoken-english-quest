@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "8e8049e7-472b-4ac8-a0a5-b4622df2763b",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "voice_c2_3",
+    "bundleConfigID": "default",
+    "priority": 1
+  }
+}

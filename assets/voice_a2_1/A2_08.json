@@ -1,0 +1,194 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 8,
+  "title": "Compare Options",
+  "objective": "Compare two options and explain your preference.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_08_A",
+      "location": "Choosing a gift",
+      "character": "Tom",
+      "theme": "shop",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "We need a gift. Which one costs less, the mug or the bag?",
+          "audio": "A2_08_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "the mug is cheaper",
+                  "mug cheaper"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: The mug is cheaper.",
+          "example": "The mug is cheaper."
+        },
+        {
+          "speaker": "npc",
+          "line": "Which thing is easier to carry?",
+          "audio": "A2_08_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "the mug is easier to carry",
+                  "easier carry"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: The mug is easier to carry.",
+          "example": "The mug is easier to carry."
+        },
+        {
+          "speaker": "npc",
+          "line": "Which one should we buy?",
+          "audio": "A2_08_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i think we should buy the mug",
+                  "buy mug"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I think we should buy the mug.",
+          "example": "I think we should buy the mug."
+        },
+        {
+          "speaker": "npc",
+          "line": "All right. See you soon.",
+          "audio": "A2_08_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_08_B",
+      "location": "Choosing a bus route",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "We can take the bus or the train. Which one is faster?",
+          "audio": "A2_08_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "the train is faster",
+                  "train faster"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: The train is faster.",
+          "example": "The train is faster."
+        },
+        {
+          "speaker": "npc",
+          "line": "Which one costs less?",
+          "audio": "A2_08_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "the bus is cheaper",
+                  "bus cheaper"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: The bus is cheaper.",
+          "example": "The bus is cheaper."
+        },
+        {
+          "speaker": "npc",
+          "line": "Which would you choose today?",
+          "audio": "A2_08_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would take the train",
+                  "take train"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would take the train.",
+          "example": "I would take the train."
+        },
+        {
+          "speaker": "npc",
+          "line": "Could you confirm your last answer before we finish?",
+          "audio": "A2_08_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "i would take the train",
+                  "take train"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: I would take the train.",
+          "example": "I would take the train."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thank you. That is all I need.",
+          "audio": "A2_08_B_5"
+        }
+      ]
+    }
+  ]
+}

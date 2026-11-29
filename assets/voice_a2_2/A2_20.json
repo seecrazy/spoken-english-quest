@@ -1,0 +1,205 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 20,
+  "title": "A2 Review",
+  "objective": "Handle a travel change and confirm the new plan.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_20_A",
+      "location": "Changing a ticket",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Your train to York is cancelled. What would you like to do?",
+          "audio": "A2_20_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like to change my ticket",
+                  "change ticket"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like to change my ticket.",
+          "example": "I would like to change my ticket."
+        },
+        {
+          "speaker": "npc",
+          "line": "There is a train at four. Is that suitable?",
+          "audio": "A2_20_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, four works for me",
+                  "four me",
+                  "yes, 4 works for me",
+                  "4 me"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, four works for me.",
+          "example": "Yes, four works for me."
+        },
+        {
+          "speaker": "npc",
+          "line": "Please confirm the new destination and time.",
+          "audio": "A2_20_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "the train to york is at four",
+                  "york four",
+                  "the train to york is at 4",
+                  "york 4"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: The train to York is at four.",
+          "example": "The train to York is at four."
+        },
+        {
+          "speaker": "npc",
+          "line": "Great. Thanks for telling me.",
+          "audio": "A2_20_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_20_B",
+      "location": "Changing a hotel booking",
+      "character": "Maya",
+      "theme": "hotel",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Your booked room is unavailable. What would you like instead?",
+          "audio": "A2_20_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like a room with two beds",
+                  "two beds",
+                  "i would like a room with 2 beds",
+                  "2 beds"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like a room with two beds.",
+          "example": "I would like a room with two beds."
+        },
+        {
+          "speaker": "npc",
+          "line": "We have one starting tomorrow. Can you arrive tomorrow?",
+          "audio": "A2_20_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, i can arrive tomorrow",
+                  "arrive tomorrow",
+                  "tomorrow"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, I can arrive tomorrow.",
+          "example": "Yes, I can arrive tomorrow."
+        },
+        {
+          "speaker": "npc",
+          "line": "Can you confirm what we have agreed?",
+          "audio": "A2_20_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "a room with two beds starting tomorrow",
+                  "starting tomorrow",
+                  "tomorrow",
+                  "a room with 2 beds starting tomorrow"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: A room with two beds starting tomorrow.",
+          "example": "A room with two beds starting tomorrow."
+        },
+        {
+          "speaker": "npc",
+          "line": "Could you confirm your last answer before we finish?",
+          "audio": "A2_20_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "a room with two beds starting tomorrow",
+                  "starting tomorrow",
+                  "tomorrow",
+                  "a room with 2 beds starting tomorrow"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: A room with two beds starting tomorrow.",
+          "example": "A room with two beds starting tomorrow."
+        },
+        {
+          "speaker": "npc",
+          "line": "All right. Thank you.",
+          "audio": "A2_20_B_5"
+        }
+      ]
+    }
+  ]
+}

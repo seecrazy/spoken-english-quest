@@ -1,0 +1,196 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 5,
+  "title": "Ask the Price",
+  "objective": "Ask how much something costs.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_05_A",
+      "location": "Convenience store",
+      "character": "Sam",
+      "theme": "shop",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Can I help you? Are you looking at the bottle of water?",
+          "audio": "A1_05_A_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Ask how much the water costs.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "how much",
+                  "what's the price",
+                  "what is the price",
+                  "what does it cost"
+                ]
+              }
+            ]
+          },
+          "example": "How much is the water?"
+        },
+        {
+          "speaker": "npc",
+          "line": "It’s two dollars. Did you hear the price?",
+          "audio": "A1_05_A_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say the price back.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "two dollars",
+                  "2 dollars",
+                  "$2",
+                  "$2.00"
+                ]
+              }
+            ]
+          },
+          "example": "Two dollars."
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like to buy it?",
+          "audio": "A1_05_A_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether you want to buy the water.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "i'll take it",
+                  "i will take it",
+                  "not today"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, I'll take it."
+        },
+        {
+          "speaker": "npc",
+          "line": "Okay. Have a nice day!",
+          "audio": "A1_05_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_05_B",
+      "location": "Market stall",
+      "character": "Maya",
+      "theme": "mall",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hello! Feel free to look at the apples.",
+          "audio": "A1_05_B_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Ask the price of the apples.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "how much",
+                  "what's the price",
+                  "what is the price",
+                  "what does it cost"
+                ]
+              }
+            ]
+          },
+          "example": "How much are the apples?"
+        },
+        {
+          "speaker": "npc",
+          "line": "They’re three dollars a bag. Do you want one bag or two?",
+          "audio": "A1_05_B_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say how many bags you want.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "one bag",
+                  "1 bag",
+                  "two bags",
+                  "2 bags",
+                  "just one",
+                  "just two"
+                ]
+              }
+            ]
+          },
+          "example": "Two bags, please."
+        },
+        {
+          "speaker": "npc",
+          "line": "Would you like anything else today?",
+          "audio": "A1_05_B_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Tell the vendor you are finished and say thanks.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "no",
+                  "that's all",
+                  "that is all",
+                  "that's it",
+                  "nothing else"
+                ]
+              },
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "thanks",
+                  "thank you",
+                  "cheers"
+                ]
+              }
+            ]
+          },
+          "example": "That's all, thanks."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks for stopping by.",
+          "audio": "A1_05_B_4"
+        }
+      ]
+    }
+  ]
+}

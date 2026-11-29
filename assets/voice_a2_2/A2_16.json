@@ -1,0 +1,198 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 16,
+  "title": "Check for Allergens",
+  "objective": "Ask about ingredients and alternatives.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_16_A",
+      "location": "Bakery",
+      "character": "Tom",
+      "theme": "restaurant",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "What can I get you from the bakery?",
+          "audio": "A2_16_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "does this cake contain nuts",
+                  "contain nuts",
+                  "nuts"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Does this cake contain nuts?",
+          "example": "Does this cake contain nuts?"
+        },
+        {
+          "speaker": "npc",
+          "line": "Yes, it contains almonds. Would you like something else?",
+          "audio": "A2_16_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "is there a cake without nuts",
+                  "without nuts",
+                  "nuts"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Is there a cake without nuts?",
+          "example": "Is there a cake without nuts?"
+        },
+        {
+          "speaker": "npc",
+          "line": "This plain sponge has no nuts on the ingredient list. What would you like?",
+          "audio": "A2_16_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like the plain sponge",
+                  "plain sponge",
+                  "sponge"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like the plain sponge.",
+          "example": "I would like the plain sponge."
+        },
+        {
+          "speaker": "npc",
+          "line": "Perfect. I understand.",
+          "audio": "A2_16_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_16_B",
+      "location": "Buffet",
+      "character": "Maya",
+      "theme": "restaurant",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Hello. What would you like from the buffet?",
+          "audio": "A2_16_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "does this dish have milk in it",
+                  "dish milk"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Does this dish have milk in it?",
+          "example": "Does this dish have milk in it?"
+        },
+        {
+          "speaker": "npc",
+          "line": "Yes. Would you like to ask about another dish?",
+          "audio": "A2_16_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "does the rice have any milk",
+                  "any milk",
+                  "milk"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Does the rice have any milk?",
+          "example": "Does the rice have any milk?"
+        },
+        {
+          "speaker": "npc",
+          "line": "The rice is listed without milk. What would you like?",
+          "audio": "A2_16_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i would like the rice",
+                  "rice"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I would like the rice.",
+          "example": "I would like the rice."
+        },
+        {
+          "speaker": "npc",
+          "line": "Let me make sure I got that. Could you say your last answer again?",
+          "audio": "A2_16_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "i would like the rice",
+                  "rice"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: I would like the rice.",
+          "example": "I would like the rice."
+        },
+        {
+          "speaker": "npc",
+          "line": "That helps. Thanks.",
+          "audio": "A2_16_B_5"
+        }
+      ]
+    }
+  ]
+}

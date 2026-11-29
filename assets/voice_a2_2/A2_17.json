@@ -1,0 +1,201 @@
+{
+  "revision": 1,
+  "level": "A2",
+  "id": 17,
+  "title": "Ask for a Repeat",
+  "objective": "Ask someone to repeat and say back the key detail.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A2_17_A",
+      "location": "Booking by phone",
+      "character": "Tom",
+      "theme": "street",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Your appointment is on Thursday at fifteen past nine.",
+          "audio": "A2_17_A_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "could you say that again, please",
+                  "say again"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Could you say that again, please?",
+          "example": "Could you say that again, please?"
+        },
+        {
+          "speaker": "npc",
+          "line": "Yes. Thursday, nine fifteen. Can you say it back?",
+          "audio": "A2_17_A_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "thursday at nine fifteen",
+                  "nine fifteen",
+                  "thursday at 9:15",
+                  "9:15"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Thursday at nine fifteen.",
+          "example": "Thursday at nine fifteen."
+        },
+        {
+          "speaker": "npc",
+          "line": "Did you also get the address?",
+          "audio": "A2_17_A_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "no, please repeat the address",
+                  "repeat address"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: No, please repeat the address.",
+          "example": "No, please repeat the address."
+        },
+        {
+          "speaker": "npc",
+          "line": "Got it. See you later.",
+          "audio": "A2_17_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A2_17_B",
+      "location": "Information desk",
+      "character": "Maya",
+      "theme": "street",
+      "difficulty": "normal",
+      "rounds": 4,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "The gate has changed to seventeen.",
+          "audio": "A2_17_B_1"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "could you repeat the gate number",
+                  "gate number",
+                  "number"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Could you repeat the gate number?",
+          "example": "Could you repeat the gate number?"
+        },
+        {
+          "speaker": "npc",
+          "line": "It is gate seventeen. What gate do you need?",
+          "audio": "A2_17_B_2"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "i need gate seventeen",
+                  "gate seventeen",
+                  "seventeen",
+                  "i need gate 17",
+                  "gate 17",
+                  "17"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: I need gate seventeen.",
+          "example": "I need gate seventeen."
+        },
+        {
+          "speaker": "npc",
+          "line": "Do you want the departure time too?",
+          "audio": "A2_17_B_3"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Include the key detail from this turn",
+                "any": [
+                  "yes, please tell me the time",
+                  "me time"
+                ]
+              }
+            ]
+          },
+          "hint": "Try saying: Yes, please tell me the time.",
+          "example": "Yes, please tell me the time."
+        },
+        {
+          "speaker": "npc",
+          "line": "Could you confirm your last answer before we finish?",
+          "audio": "A2_17_B_4"
+        },
+        {
+          "speaker": "player",
+          "expect": {
+            "minSeconds": 0.9,
+            "phrases": [
+              {
+                "label": "Repeat the detail you just confirmed",
+                "any": [
+                  "yes, please tell me the time",
+                  "me time"
+                ]
+              }
+            ]
+          },
+          "hint": "Confirm it again: Yes, please tell me the time.",
+          "example": "Yes, please tell me the time."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks. Have a nice day.",
+          "audio": "A2_17_B_5"
+        }
+      ]
+    }
+  ]
+}

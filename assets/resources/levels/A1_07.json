@@ -1,0 +1,166 @@
+{
+  "revision": 1,
+  "level": "A1",
+  "id": 7,
+  "title": "Give a Phone Number",
+  "objective": "Say a phone number clearly.",
+  "synonymGroups": {},
+  "variants": [
+    {
+      "id": "A1_07_A",
+      "location": "Exchanging numbers",
+      "character": "Avery",
+      "theme": "campus",
+      "difficulty": "easy",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "If we get separated, how can I reach you? For practice, use an imaginary seven-digit number.",
+          "audio": "A1_07_A_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Make up a seven-digit phone number and say it clearly.",
+          "expect": {
+            "minSeconds": 1.4,
+            "digits": {
+              "length": 7,
+              "label": "Say all 7 digits"
+            }
+          },
+          "example": "Two zero two five five five one."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thanks. Is it okay if I text you?",
+          "audio": "A1_07_A_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say whether the other person can text you.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "yes",
+                  "no",
+                  "that's right",
+                  "it is",
+                  "it isn't",
+                  "sure"
+                ]
+              }
+            ]
+          },
+          "example": "Yes, you can text me."
+        },
+        {
+          "speaker": "npc",
+          "line": "All right. I’ll see you at the station.",
+          "audio": "A1_07_A_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say goodbye naturally.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "see you",
+                  "bye",
+                  "goodbye"
+                ]
+              }
+            ]
+          },
+          "example": "See you at the station!"
+        },
+        {
+          "speaker": "npc",
+          "line": "See you soon!",
+          "audio": "A1_07_A_4"
+        }
+      ]
+    },
+    {
+      "id": "A1_07_B",
+      "location": "Reception desk",
+      "character": "Morgan",
+      "theme": "office",
+      "difficulty": "normal",
+      "rounds": 3,
+      "dialog": [
+        {
+          "speaker": "npc",
+          "line": "Welcome to the front desk. Let’s practice checking in. Can you give me a made-up seven-digit contact number?",
+          "audio": "A1_07_B_1"
+        },
+        {
+          "speaker": "player",
+          "hint": "Give an imaginary seven-digit number.",
+          "expect": {
+            "minSeconds": 1.4,
+            "digits": {
+              "length": 7,
+              "label": "Say all 7 digits"
+            }
+          },
+          "example": "Two zero two five five five one."
+        },
+        {
+          "speaker": "npc",
+          "line": "Thank you. Can you also give me a made-up four-digit extension?",
+          "audio": "A1_07_B_2"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say a four-digit extension.",
+          "expect": {
+            "minSeconds": 1,
+            "digits": {
+              "length": 4,
+              "label": "Say all 4 digits"
+            }
+          },
+          "example": "One two three four."
+        },
+        {
+          "speaker": "npc",
+          "line": "I have what I need. Do you need any help before you go?",
+          "audio": "A1_07_B_3"
+        },
+        {
+          "speaker": "player",
+          "hint": "Say goodbye or decline any further help.",
+          "expect": {
+            "minSeconds": 0.65,
+            "phrases": [
+              {
+                "label": "Include the key detail in your reply",
+                "any": [
+                  "bye",
+                  "goodbye",
+                  "thank you",
+                  "thanks",
+                  "you too",
+                  "have a nice day"
+                ]
+              }
+            ]
+          },
+          "example": "Thank you. Have a nice day."
+        },
+        {
+          "speaker": "npc",
+          "line": "You’re all set. Welcome!",
+          "audio": "A1_07_B_4"
+        }
+      ]
+    }
+  ]
+}
