@@ -19,24 +19,71 @@ function progress() {
   return { session: new Progress(disk), disk };
 }
 
-test('400 stages can be unlocked in order, with 1,160 variants and 5,180 response rounds', () => {
-  let rounds = 0;
-  let variants = 0;
-  const { session } = progress();
+function completeEveryPath(scene, variant) {
+  const pending = [{}];
+  const results = [];
+  while (pending.length) {
+    const { save, choice } = pending.pop();
+    let game = new Session(scene, variant, save);
+    let steps = 0;
+    let chooseSavedBranch = choice;
+    while (game.node) {
+      const before = game.snapshot();
+      const location = `${variant.id}/${before.node}`;
+      assert.ok(++steps <= variant.rounds * 2 + 1, `Dialogue did not terminate: ${location}`);
+      assert.equal(game.result, undefined, location);
+      const node = game.node;
+      if (node.speaker === 'npc') {
+        game.advanceNpc();
+        continue;
+      }
+      if (before.node === 'followup-p1') {
+        assert.equal(game.respond({ text: '', duration: 2 }).pass, false, location);
+        assert.equal(game.snapshot().node, before.node, location);
+        const resume = JSON.parse(JSON.stringify(game.snapshot()));
+        game = new Session(scene, variant, resume);
+        assert.deepEqual(game.snapshot(), resume, location);
+      }
+      const branches = typeof node.onPass !== 'string' && node.onPass.good !== node.onPass.ok ? node.onPass : undefined;
+      if (branches && !chooseSavedBranch) pending.push({ save: before, choice: 'ok' });
+      const quality = chooseSavedBranch ?? 'good';
+      chooseSavedBranch = undefined;
+      const verdict = game.respond({
+        text: node.example, duration: Math.max(1.4, node.expect.minSeconds), silenceRatio: quality === 'ok' ? 0.31 : 0.1,
+      });
+      assert.equal(verdict.pass, true, verdict.message ?? location);
+      if (branches) assert.equal(game.snapshot().node, branches[quality], location);
+    }
+    assert.equal(game.result?.responses.length, variant.rounds, variant.id);
+    assert.equal(game.result.retries, 1, variant.id);
+    assert.equal(game.result.stars, 2, variant.id);
+    results.push(game.result);
+  }
+  return results;
+}
+
+test('all 400 stages and every dialogue branch play, retry, resume, score, and unlock in order', () => {
+  let rounds = 0, variants = 0, paths = 0;
+  const { session, disk } = progress();
+  const allowed = { A1: [6], A2: [6, 8], B1: [8], B2: [8], C1: [12, 15], C2: [15] };
   for (const level of LEVELS) {
     for (let id = 1; id <= STAGES_PER_LEVEL[level]; id++) {
       assert.equal(session.unlocked(level, id), true);
       const scene = readScene(level, id);
       for (const variant of scene.variants) {
+        assert.ok(allowed[level].includes(variant.rounds), variant.id);
+        const results = completeEveryPath(scene, variant);
+        paths += results.length;
         variants++;
         rounds += variant.rounds;
-        session.complete(level, id, variant.id, 3);
+        session.complete(level, id, variant.id, results[0].stars);
       }
     }
   }
-  assert.equal(rounds, 5180);
+  assert.equal(rounds, 13840);
   assert.equal(variants, 1160);
-  assert.deepEqual(session.totals(), { cleared: 400, stars: 1200, variants: 1160, highest: 'C2' });
+  assert.equal(paths, 2121);
+  assert.deepEqual(new Progress(disk).totals(), { cleared: 400, stars: 800, variants: 1160, highest: 'C2' });
 });
 
 test('all stage variants can walk to the briefing, host, and submission station', () => {
@@ -82,10 +129,32 @@ test('legacy unlocked levels and new three-digit checkpoints survive reload', ()
   migrated.checkpoint(field.snapshot());
   const saved = new Progress(disk).resume;
   assert.equal(saved.node, null);
-  assert.equal(new Session(scene, scene.variants[0], saved).result?.responses.length, 5);
+  assert.equal(new Session(scene, scene.variants[0], saved).result?.responses.length, 15);
   const oldBrowser = { ...saved, responses: saved.responses.map((reply) => ({ ...reply, matches: [{}] })) };
   const restored = new Session(scene, scene.variants[0], oldBrowser);
-  assert.deepEqual(restored.result?.responses.map(({ matches }) => matches), [[], [], [], [], []]);
+  assert.deepEqual(restored.result?.responses.map(({ matches }) => matches), Array.from({ length: 15 }, () => []));
+});
+
+test('a revision-one checkpoint keeps its branch and enters the new rounds before delivery', () => {
+  const scene = readScene('C2', 160);
+  const variant = scene.variants[0];
+  const { followUp, ...legacyData } = variant;
+  const legacy = new Session({ ...scene, revision: 1 }, { ...legacyData, rounds: 5 });
+  legacy.advanceNpc();
+  assert.equal(legacy.respond({ text: legacy.node.example, duration: 3 }).quality, 'good');
+  const early = legacy.snapshot();
+  const resumed = new Session(scene, variant, early).snapshot();
+  assert.deepEqual(resumed, { ...early, revision: 2 });
+
+  while (legacy.node) {
+    if (legacy.node.speaker === 'npc') legacy.advanceNpc();
+    else assert.equal(legacy.respond({ text: legacy.node.example, duration: 4 }).pass, true);
+  }
+  assert.equal(legacy.result.responses.length, 5);
+  const extended = new Session(scene, variant, legacy.snapshot());
+  assert.equal(extended.snapshot().responses.length, 5);
+  assert.equal(extended.snapshot().node, 'followup-n1');
+  assert.equal(extended.result, undefined);
 });
 
 test('C1 strong opening reaches an interruptible challenge and C2 requires a complex ending', () => {
@@ -106,8 +175,15 @@ test('C1 strong opening reaches an interruptible challenge and C2 requires a com
   debate.advanceNpc();
   assert.equal(debate.respond({ text: 'We should think about the best decision tomorrow.', duration: 4 }).pass, false);
   assert.equal(debate.respond({ text: debate.node.example, duration: 4 }).pass, true);
+  for (;;) {
+    debate.advanceNpc();
+    if (debate.snapshot().node === 'followup-p10') break;
+    assert.equal(debate.respond({ text: debate.node.example, duration: 4 }).pass, true);
+  }
+  assert.equal(debate.respond({ text: 'I would record the concern about negotiation.', duration: 4 }).pass, false);
+  assert.equal(debate.respond({ text: debate.node.example, duration: 4 }).pass, true);
   debate.advanceNpc();
-  assert.equal(debate.result.responses.length, 5);
+  assert.equal(debate.result.responses.length, 15);
 });
 
 test('daily rewards are idempotent and weekly results leave campaign progress untouched', () => {

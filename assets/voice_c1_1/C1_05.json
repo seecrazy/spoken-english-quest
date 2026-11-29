@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 5,
   "title": "Coordinate Multiple Parties",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -186,6 +185,11 @@
             "audio": "C1_05_A_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "coordination",
+        "action": "identify a shared next step"
       }
     },
     {
@@ -194,7 +198,6 @@
       "character": "Maya",
       "theme": "home",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -393,6 +396,11 @@
             "audio": "C1_05_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "coordination",
+        "action": "identify a shared next step"
       }
     },
     {
@@ -401,7 +409,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -574,6 +581,11 @@
             "audio": "C1_05_C_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "coordination",
+        "action": "identify a shared next step"
       }
     }
   ]

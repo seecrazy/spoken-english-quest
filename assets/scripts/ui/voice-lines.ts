@@ -85,6 +85,7 @@ export function missionVoice(id: MissionId, target: Target, line: string, exact:
 
 /** The long original C2 line can be used as a briefing if its recording is unavailable. */
 export function dialogueVoiceFallback(node: NpcLine): VoiceLine | undefined {
+  if (node.spokenFallback) return node.spokenFallback;
   if (node.recorded) {
     if (!node.recorded.startsWith('cue:')) return clip(node.recorded, node.line);
     const fallback = cue(node.recorded.slice(4));

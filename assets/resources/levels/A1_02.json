@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A1",
   "id": 2,
   "title": "Say Where You Are From",
@@ -23,7 +23,7 @@
       "character": "Morgan",
       "theme": "airport",
       "difficulty": "easy",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -95,7 +95,8 @@
           "line": "Thanks. Enjoy your stay.",
           "audio": "A1_02_A_4"
         }
-      ]
+      ],
+      "followUp": true
     },
     {
       "id": "A1_02_B",
@@ -103,7 +104,7 @@
       "character": "Avery",
       "theme": "campus",
       "difficulty": "normal",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -176,7 +177,8 @@
           "line": "Nice talking to you. See you in class.",
           "audio": "A1_02_B_4"
         }
-      ]
+      ],
+      "followUp": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 2,
   "title": "Handle an Interruption",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -212,6 +211,11 @@
             "audio": "C1_02_A_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "interruption",
+        "action": "return to the main point"
       }
     },
     {
@@ -220,7 +224,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -393,6 +396,11 @@
             "audio": "C1_02_B_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "interruption",
+        "action": "return to the main point"
       }
     },
     {
@@ -401,7 +409,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -600,6 +607,11 @@
             "audio": "C1_02_C_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "interruption",
+        "action": "return to the main point"
       }
     }
   ]

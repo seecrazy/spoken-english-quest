@@ -30,6 +30,7 @@ export interface NpcLine {
   line: string;
   audio: string;
   recorded?: string;
+  spokenFallback?: { audio: string; line: string };
   briefing?: string;
   interruptible?: boolean;
 }
@@ -55,6 +56,7 @@ export interface Variant {
   difficulty: 'easy' | 'normal' | 'hard';
   rounds: number;
   dialog: Line[] | Graph;
+  followUp?: true | { topic: string; action: string };
 }
 export interface Scene {
   revision: number;

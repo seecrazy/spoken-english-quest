@@ -11,6 +11,13 @@ const a1 = readScene('A1_01');
 const b2 = readScene('B2_01');
 const sample = (text, duration = 2) => ({ text, duration });
 
+function finishFollowUps(session) {
+  while (session.node) {
+    if (session.node.speaker === 'npc') session.advanceNpc();
+    else assert.equal(session.respond(sample(session.node.example, 4)).pass, true);
+  }
+}
+
 test('normalizes contractions and matches phrase boundaries and required trailing words', () => {
   const leadIn = { minSeconds: 0.5, groups: ['name'] };
   assert.equal(judge('A1', sample('Hi, I’m Alex!'), leadIn, a1.synonymGroups).pass, true);
@@ -29,9 +36,11 @@ test('a failed response retries the same node and carries the retry after resume
     assert.equal(restored.respond(sample(answer)).pass, true);
     restored.advanceNpc();
   });
+  assert.equal(restored.result, undefined);
+  finishFollowUps(restored);
   assert.equal(restored.result.stars, 2);
   assert.equal(restored.result.retries, 1);
-  assert.equal(restored.result.responses.length, 3);
+  assert.equal(restored.result.responses.length, 6);
 });
 
 test('a short recognized beginner answer can pass without lowering advanced minimums', () => {
@@ -41,7 +50,7 @@ test('a short recognized beginner answer can pass without lowering advanced mini
   assert.equal(judge('B2', sample('Yes.', 0.32), expected, {}).pass, false);
 });
 
-test('both B2 branches remain stable after restoring, with four judged rounds', () => {
+test('both B2 branches remain stable after restoring, with eight judged rounds', () => {
   for (const [duration, branch] of [[4, 'challenge'], [12, 'support']]) {
     let session = new Session(b2, b2.variants[0]);
     session.advanceNpc();
@@ -55,7 +64,9 @@ test('both B2 branches remain stable after restoring, with four judged rounds', 
       assert.equal(session.respond(sample(answer, 4)).pass, true);
       session.advanceNpc();
     });
-    assert.equal(session.result.responses.length, 4);
+    assert.equal(session.result, undefined);
+    finishFollowUps(session);
+    assert.equal(session.result.responses.length, 8);
   }
 });
 

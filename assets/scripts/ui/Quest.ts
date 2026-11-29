@@ -401,7 +401,7 @@ export class Quest extends Component {
           () => void this.authorizeMission(scene, id, 'official'), true);
       }
     });
-    button(root, 'Dialogue stage', 39, 1029, 247, 64, () => this.chooseMode(scene, true));
+    button(root, `Dialogue stage · ${scene.variants[0].rounds} turns`, 39, 1029, 283, 64, () => this.chooseMode(scene, true));
     text(root, this.message || (this.voice.canRecognize
       ? 'Listen to the characters, then answer through your microphone.'
       : 'Speech recognition is unavailable here. Open the game in a supported browser with a microphone.'),
@@ -437,7 +437,7 @@ export class Quest extends Component {
     const replies = new Map<string, string>();
     if (sourceVariant) {
       for (const node of Object.values(loadDialog(sourceVariant).nodes)) {
-        if (node.speaker === 'npc') replies.set(node.line, node.audio);
+        if (node.speaker === 'npc' && !node.spokenFallback) replies.set(node.line, node.audio);
       }
     }
     let lastVoice = '';
@@ -587,7 +587,10 @@ export class Quest extends Component {
         this.fieldMessage = first?.speaker === 'npc' && first.briefing ? first.briefing : session.scene.objective;
       } else if (target === 'speak' && this.briefRead) {
         this.step();
-        if (session.node?.speaker === 'player' && this.lastNpc) this.playNpc(this.lastNpc, () => this.game());
+        if (session.node?.speaker === 'player' && this.lastNpc) {
+          this.playNpc(this.lastNpc, () => this.game());
+          this.updateMic();
+        }
         return;
       } else {
         this.fieldMessage = this.briefRead ? `Talk to ${session.variant.character} first.` : `Check the ${field.plan.brief.toLowerCase()} first.`;
@@ -622,7 +625,7 @@ export class Quest extends Component {
     text(root, variant.location, 36, 118, 472, 60, 41, palette.white, true);
     const progress = Math.min(variant.rounds, snapshot.responses.length + 1);
     text(root, `Turn ${progress} / ${variant.rounds}`, 533, 133, 183, 47, 25, palette.white, true, true);
-    const gap = 8;
+    const gap = variant.rounds > 8 ? 4 : 8;
     const stepWidth = (194 - (variant.rounds - 1) * gap) / variant.rounds;
     for (let i = 0; i < variant.rounds; i++) {
       const tint = i < snapshot.responses.length ? palette.gold : i < progress ? palette.coral : '#718095';

@@ -64,10 +64,11 @@ Use case: stylized-concept. Asset type: isolated 3-column by 2-row production en
 
 ## 内容和语音
 
-- `content/*.tsv` 保存 109 关原始提纲和 70 组情景案例。`advanced-cases.tsv` 的每组案例含 3 个具体场景、建议行动和核实行动。编译器按级别从案例生成 280 关，C2 后 70 关聚焦证据核验。`npm run compile:content` 重建 389 个 JSON 台本。A1 前十关和 B2 首关的手写台本位于 `assets/resources/levels`。
-- 台本改动时执行 `npm run check:content`。检查项包括英文内容、对话路径、轮数、录音覆盖，以及每个玩家节点的完整参考句能否满足该节点的内容门槛。发布过的判定语义或节点发生变化时递增台本 `revision`。
+- `content/*.tsv` 保存 109 关原始提纲、70 组进阶情景案例及扩轮提问。`npm run compile:content` 重建 389 个 JSON 台本并更新 11 个手写台本的轮数及扩轮配置。扩轮描述由 `follow-ups.ts` 展开并插入原结尾之前。已存在的节点 ID 保持可识别，版本 1 续玩点会迁移到版本 2。
+- 台本改动时执行 `npm run check:content` 和 `npm run test:runtime`。前者检查每轮参考句和录音资源，后者从音频结束事件逐步驱动真实状态机，覆盖 2,121 条完整路径的重试、续玩、评分及解锁。`npm run test:browser` 额外验证实际构建输出、全部资源包及触控口语流程。
 - `voice-lines.ts` 负责配音回退。扩展台本的 `recorded` 指向同角色、同英文台词的云端录音，或 `cast/voice` 内的完整短句。简报单独提供情景事实。`node tools/prepare-voice-cues.mjs` 从已有录音重建短句。
 - `npm run generate:audio` 优先调用腾讯云，额度耗尽时调用 Azure Speech。按 `--only` 或 `--select` 选取局部音频，`--missing-only` 保留现有文件。扩展内容的许多固定话题由多个场景共享录音，内容校验会检查发音角色和台词匹配。 [Azure Speech 合成接口](https://learn.microsoft.com/zh-cn/azure/ai-services/speech-service/rest-text-to-speech)
+- 执行 `npm run generate:audio -- --select 'followup-.*' --missing-only` 补齐专属扩轮录音。新增提问使用 `follow-up-prompts.tsv`，已有录音回退来自 `follow-up-recorded.tsv`。专属录音缺失时，字幕显示听到的录音和具体英文任务，麦克风与判定照常工作。
 - 场景图和 NPC 头像在 `assets/resources/art`，平台图标在 `content/brand/app-icon.png`，分享卡在 `platform/wechat/share.jpg`。
 
 ## 场景动效

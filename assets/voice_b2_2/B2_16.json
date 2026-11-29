@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B2",
   "id": 16,
   "title": "Reach a Group Decision",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -153,6 +152,11 @@
             "audio": "B2_16_A_5"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "consensus",
+        "action": "identify a shared objective"
       }
     },
     {
@@ -161,7 +165,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -333,6 +336,11 @@
             "audio": "B2_16_B_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "consensus",
+        "action": "identify a shared objective"
       }
     },
     {
@@ -341,7 +349,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -515,6 +522,11 @@
             "audio": "B2_16_C_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "consensus",
+        "action": "identify a shared objective"
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A2",
   "id": 2,
   "title": "Check In",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "hotel",
       "difficulty": "easy",
-      "rounds": 3,
       "dialog": [
         {
           "speaker": "npc",
@@ -90,7 +89,9 @@
           "line": "Got it. See you later.",
           "audio": "A2_02_A_4"
         }
-      ]
+      ],
+      "rounds": 6,
+      "followUp": true
     },
     {
       "id": "A2_02_B",
@@ -98,7 +99,6 @@
       "character": "Maya",
       "theme": "hotel",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": [
         {
           "speaker": "npc",
@@ -195,7 +195,9 @@
           "line": "Thanks. Have a nice day.",
           "audio": "A2_02_B_5"
         }
-      ]
+      ],
+      "rounds": 8,
+      "followUp": true
     }
   ]
 }

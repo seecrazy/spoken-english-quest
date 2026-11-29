@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A1",
   "id": 17,
   "title": "Ask for a Word",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "campus",
       "difficulty": "easy",
-      "rounds": 3,
       "dialog": [
         {
           "speaker": "npc",
@@ -85,7 +84,9 @@
           "line": "Got it. See you later.",
           "audio": "A1_17_A_4"
         }
-      ]
+      ],
+      "rounds": 6,
+      "followUp": true
     },
     {
       "id": "A1_17_B",
@@ -93,7 +94,6 @@
       "character": "Maya",
       "theme": "street",
       "difficulty": "normal",
-      "rounds": 3,
       "dialog": [
         {
           "speaker": "npc",
@@ -166,7 +166,9 @@
           "line": "Thanks. Have a nice day.",
           "audio": "A1_17_B_4"
         }
-      ]
+      ],
+      "rounds": 6,
+      "followUp": true
     }
   ]
 }

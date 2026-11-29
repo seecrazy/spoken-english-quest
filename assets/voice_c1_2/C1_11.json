@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 11,
   "title": "Resolve a Misreading",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -184,6 +183,11 @@
             "audio": "C1_11_A_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "assumption",
+        "action": "clarify the original wording"
       }
     },
     {
@@ -192,7 +196,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -393,6 +396,11 @@
             "audio": "C1_11_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "assumption",
+        "action": "clarify the original wording"
       }
     },
     {
@@ -401,7 +409,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -574,6 +581,11 @@
             "audio": "C1_11_C_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "assumption",
+        "action": "clarify the original wording"
       }
     }
   ]

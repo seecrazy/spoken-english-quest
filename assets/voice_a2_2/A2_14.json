@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A2",
   "id": 14,
   "title": "Report a Fault",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "home",
       "difficulty": "easy",
-      "rounds": 3,
       "dialog": [
         {
           "speaker": "npc",
@@ -87,7 +86,9 @@
           "line": "Good to know. Thanks.",
           "audio": "A2_14_A_4"
         }
-      ]
+      ],
+      "rounds": 6,
+      "followUp": true
     },
     {
       "id": "A2_14_B",
@@ -95,7 +96,6 @@
       "character": "Maya",
       "theme": "hotel",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": [
         {
           "speaker": "npc",
@@ -194,7 +194,9 @@
           "line": "Sounds good. Thank you.",
           "audio": "A2_14_B_5"
         }
-      ]
+      ],
+      "rounds": 8,
+      "followUp": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A1",
   "id": 3,
   "title": "Ask for Directions",
@@ -12,7 +12,7 @@
       "character": "Maya",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -91,7 +91,8 @@
           "line": "You’re welcome. Enjoy your visit.",
           "audio": "A1_03_A_4"
         }
-      ]
+      ],
+      "followUp": true
     },
     {
       "id": "A1_03_B",
@@ -99,7 +100,7 @@
       "character": "Sam",
       "theme": "mall",
       "difficulty": "normal",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -175,7 +176,8 @@
           "line": "You’re welcome. Have a nice day.",
           "audio": "A1_03_B_4"
         }
-      ]
+      ],
+      "followUp": true
     }
   ]
 }

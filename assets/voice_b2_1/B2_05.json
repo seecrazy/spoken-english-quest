@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B2",
   "id": 5,
   "title": "Compare Policies",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "campus",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -152,6 +151,11 @@
             "audio": "B2_05_A_5"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "impact",
+        "action": "compare the costs"
       }
     },
     {
@@ -160,7 +164,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -333,6 +336,11 @@
             "audio": "B2_05_B_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "impact",
+        "action": "compare the costs"
       }
     },
     {
@@ -341,7 +349,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -514,6 +521,11 @@
             "audio": "B2_05_C_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "impact",
+        "action": "compare the costs"
       }
     }
   ]

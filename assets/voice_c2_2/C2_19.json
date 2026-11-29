@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C2",
   "id": 19,
   "title": "Summarize Opposing Arguments",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -221,6 +220,11 @@
             "audio": "C2_19_A_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "distinction",
+        "action": "state the unresolved issue and a next test"
       }
     },
     {
@@ -229,7 +233,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -439,6 +442,11 @@
             "audio": "C2_19_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "distinction",
+        "action": "state the unresolved issue and a next test"
       }
     },
     {
@@ -447,7 +455,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -655,6 +662,11 @@
             "audio": "C2_19_C_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "distinction",
+        "action": "state the unresolved issue and a next test"
       }
     }
   ]

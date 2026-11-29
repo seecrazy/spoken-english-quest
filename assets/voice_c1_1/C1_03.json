@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 3,
   "title": "Qualify a Claim",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "campus",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -185,6 +184,11 @@
             "audio": "C1_03_A_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "evidence",
+        "action": "state the boundary of the claim"
       }
     },
     {
@@ -193,7 +197,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -393,6 +396,11 @@
             "audio": "C1_03_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "evidence",
+        "action": "state the boundary of the claim"
       }
     },
     {
@@ -401,7 +409,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -574,6 +581,11 @@
             "audio": "C1_03_C_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "evidence",
+        "action": "state the boundary of the claim"
       }
     }
   ]

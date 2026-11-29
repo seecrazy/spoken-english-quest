@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A1",
   "id": 6,
   "title": "Tell the Time",
@@ -12,7 +12,7 @@
       "character": "Avery",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -94,7 +94,8 @@
           "line": "Great. See you at seven thirty!",
           "audio": "A1_06_A_4"
         }
-      ]
+      ],
+      "followUp": true
     },
     {
       "id": "A1_06_B",
@@ -102,7 +103,7 @@
       "character": "Tom",
       "theme": "airport",
       "difficulty": "normal",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -180,7 +181,8 @@
           "line": "That’s right. Have a good trip!",
           "audio": "A1_06_B_4"
         }
-      ]
+      ],
+      "followUp": true
     }
   ]
 }

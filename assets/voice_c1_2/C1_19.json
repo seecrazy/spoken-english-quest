@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 19,
   "title": "Distill a Discussion",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -186,6 +185,11 @@
             "audio": "C1_19_A_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "summary",
+        "action": "assign owners for follow-up"
       }
     },
     {
@@ -194,7 +198,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -394,6 +397,11 @@
             "audio": "C1_19_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "summary",
+        "action": "assign owners for follow-up"
       }
     },
     {
@@ -402,7 +410,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -576,6 +583,11 @@
             "audio": "C1_19_C_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "summary",
+        "action": "assign owners for follow-up"
       }
     }
   ]

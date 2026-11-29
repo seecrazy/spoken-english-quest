@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 16,
   "title": "Respond to a Dilemma",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -212,6 +211,11 @@
             "audio": "C1_16_A_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "dilemma",
+        "action": "propose a reversible change"
       }
     },
     {
@@ -220,7 +224,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -393,6 +396,11 @@
             "audio": "C1_16_B_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "dilemma",
+        "action": "propose a reversible change"
       }
     },
     {
@@ -401,7 +409,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -601,6 +608,11 @@
             "audio": "C1_16_C_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "dilemma",
+        "action": "propose a reversible change"
       }
     }
   ]

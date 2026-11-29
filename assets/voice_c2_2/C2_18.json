@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C2",
   "id": 18,
   "title": "Unpack a Vague Accusation",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "office",
       "difficulty": "easy",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -221,6 +220,11 @@
             "audio": "C2_18_A_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "details",
+        "action": "ask for verifiable evidence"
       }
     },
     {
@@ -229,7 +233,6 @@
       "character": "Maya",
       "theme": "office",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -438,6 +441,11 @@
             "audio": "C2_18_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "details",
+        "action": "ask for verifiable evidence"
       }
     },
     {
@@ -446,7 +454,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -654,6 +661,11 @@
             "audio": "C2_18_C_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "details",
+        "action": "ask for verifiable evidence"
       }
     }
   ]

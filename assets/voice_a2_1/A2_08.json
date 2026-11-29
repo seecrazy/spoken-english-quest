@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A2",
   "id": 8,
   "title": "Compare Options",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "shop",
       "difficulty": "easy",
-      "rounds": 3,
       "dialog": [
         {
           "speaker": "npc",
@@ -85,7 +84,9 @@
           "line": "All right. See you soon.",
           "audio": "A2_08_A_4"
         }
-      ]
+      ],
+      "rounds": 6,
+      "followUp": true
     },
     {
       "id": "A2_08_B",
@@ -93,7 +94,6 @@
       "character": "Maya",
       "theme": "street",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": [
         {
           "speaker": "npc",
@@ -188,7 +188,9 @@
           "line": "Thank you. That is all I need.",
           "audio": "A2_08_B_5"
         }
-      ]
+      ],
+      "rounds": 8,
+      "followUp": true
     }
   ]
 }

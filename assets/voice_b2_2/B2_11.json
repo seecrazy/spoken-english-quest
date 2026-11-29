@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B2",
   "id": 11,
   "title": "Lead a Discussion",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "office",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -152,6 +151,11 @@
             "audio": "B2_11_A_5"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "agenda",
+        "action": "invite another speaker"
       }
     },
     {
@@ -160,7 +164,6 @@
       "character": "Maya",
       "theme": "campus",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -333,6 +336,11 @@
             "audio": "B2_11_B_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "agenda",
+        "action": "invite another speaker"
       }
     },
     {
@@ -341,7 +349,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -514,6 +521,11 @@
             "audio": "B2_11_C_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "agenda",
+        "action": "invite another speaker"
       }
     }
   ]

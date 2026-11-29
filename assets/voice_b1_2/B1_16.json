@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B1",
   "id": 16,
   "title": "Ask for Help",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -151,6 +150,11 @@
             "audio": "B1_16_A_5"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "help",
+        "action": "request one specific task"
       }
     },
     {
@@ -159,7 +163,6 @@
       "character": "Maya",
       "theme": "street",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -332,6 +335,11 @@
             "audio": "B1_16_B_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "help",
+        "action": "request one specific task"
       }
     },
     {
@@ -340,7 +348,6 @@
       "character": "Morgan",
       "theme": "street",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -512,6 +519,11 @@
             "audio": "B1_16_C_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "help",
+        "action": "request one specific task"
       }
     }
   ]

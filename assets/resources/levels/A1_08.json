@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A1",
   "id": 8,
   "title": "Talk About Likes",
@@ -12,7 +12,7 @@
       "character": "Avery",
       "theme": "music",
       "difficulty": "easy",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -94,7 +94,8 @@
           "line": "Thanks. I’ll add something you like.",
           "audio": "A1_08_A_4"
         }
-      ]
+      ],
+      "followUp": true
     },
     {
       "id": "A1_08_B",
@@ -102,7 +103,7 @@
       "character": "Sam",
       "theme": "cafe",
       "difficulty": "normal",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -185,7 +186,8 @@
           "line": "Sounds good. Let’s go.",
           "audio": "A1_08_B_4"
         }
-      ]
+      ],
+      "followUp": true
     }
   ]
 }

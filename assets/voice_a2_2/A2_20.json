@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A2",
   "id": 20,
   "title": "A2 Review",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 3,
       "dialog": [
         {
           "speaker": "npc",
@@ -89,7 +88,9 @@
           "line": "Great. Thanks for telling me.",
           "audio": "A2_20_A_4"
         }
-      ]
+      ],
+      "rounds": 6,
+      "followUp": true
     },
     {
       "id": "A2_20_B",
@@ -97,7 +98,6 @@
       "character": "Maya",
       "theme": "hotel",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": [
         {
           "speaker": "npc",
@@ -199,7 +199,9 @@
           "line": "All right. Thank you.",
           "audio": "A2_20_B_5"
         }
-      ]
+      ],
+      "rounds": 8,
+      "followUp": true
     }
   ]
 }

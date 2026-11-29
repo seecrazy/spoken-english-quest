@@ -44,6 +44,30 @@ VOICES = {
 }
 
 
+def voice_parameters(text, character):
+    return {"Text": text.replace("’", "'"), "VoiceType": VOICES.get(character, 101050),
+            "PrimaryLanguage": 2, "SampleRate": 16000, "Speed": 0, "Codec": "mp3", "ModelType": 1}
+
+
+def follow_up_clips():
+    prompts = dict(row.split("|", 1) for row in (ROOT / "content/follow-up-prompts.tsv").read_text().splitlines())
+    voices = ("Tom", "Maya", "Morgan")
+    basic = ("detail", "clarify", "farewell")
+    core = ("question", "risk", "owner", "check")
+    profiles = (
+        ("a1", "A1", basic, (*voices, "Lily", "Avery")),
+        ("a2", "A2", basic, ("Tom",)),
+        ("a2", "A2", (*basic, "confirm"), ("Maya",)),
+        ("b1", "B1", core, voices),
+        ("upper", "B2", tuple(prompts)[4:], voices),
+    )
+    for profile, level, keys, characters in profiles:
+        for character in characters:
+            for key in keys:
+                name = f"followup-{profile}-{character.lower()}-{key}"
+                yield name, voice_parameters(prompts[key], character), SPEEDS[level]
+
+
 def clips():
     paths = [*LEVELS.glob("*.json"), *(ROOT / "assets").glob("voice_*/*.json")]
     for path in sorted(paths):
@@ -58,15 +82,13 @@ def clips():
                     name = node["audio"]
                     if not re.fullmatch(r"[A-C][12]_\d{2,3}_[A-C]_\d+", name):
                         raise ValueError(f"Invalid audio ID: {name}")
-                    yield name, {
-                        "Text": node["line"].replace("’", "'"),
-                        "VoiceType": VOICES.get(variant["character"], 101050),
-                        "PrimaryLanguage": 2, "SampleRate": 16000,
-                        "Speed": 0, "Codec": "mp3", "ModelType": 1,
-                    }, SPEEDS[scene["level"]]
+                    yield name, voice_parameters(node["line"], variant["character"]), SPEEDS[scene["level"]]
+    yield from follow_up_clips()
 
 
 def destination(name):
+    if name.startswith("followup-"):
+        return ROOT / "assets/cast/voice" / f"{name}.mp3", "16k"
     level, scene, _, _ = name.split("_")
     existing = (level == "A1" and int(scene) <= 10) or (level == "B2" and int(scene) == 1)
     if existing:

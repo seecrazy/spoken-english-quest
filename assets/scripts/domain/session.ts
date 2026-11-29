@@ -1,4 +1,4 @@
-import { loadDialog } from './dialog';
+import { FOLLOW_UP_ENTRY, loadDialog } from './dialog';
 import { judge } from './judge';
 import type { DialogNode, Graph, Level, Quality, Scene, Variant, VoiceSample } from './model';
 
@@ -36,6 +36,7 @@ export class Session {
       scene: sceneKey(scene.level, scene.id), revision: scene.revision, variant: variant.id,
       node: this.graph.entry, path: [this.graph.entry], responses: [], retries: 0,
     };
+    if (saved) saved = this.upgradeCheckpoint(saved);
     if (saved && this.canRestore(saved)) {
       this.state = { ...saved, path: saved.path.slice(), responses: saved.responses.map((response) => ({
         ...response, matches: response.matches.filter((match) => typeof match === 'string'),
@@ -85,6 +86,16 @@ export class Session {
   private advance(next: string | null): void {
     this.state.node = next;
     if (next !== null) this.state.path.push(next);
+  }
+
+  private upgradeCheckpoint(saved: Checkpoint): Checkpoint {
+    if (saved.revision !== 1 || this.scene.revision !== 2 || !this.variant.followUp || !Array.isArray(saved.path)) return saved;
+    const last = saved.path[saved.path.length - 1];
+    const node = last === undefined ? undefined : this.graph.nodes[last];
+    if (node?.speaker === 'npc' && node.next === null && (saved.node === last || saved.node === null)) {
+      return { ...saved, revision: this.scene.revision, node: FOLLOW_UP_ENTRY, path: [...saved.path.slice(0, -1), FOLLOW_UP_ENTRY] };
+    }
+    return { ...saved, revision: this.scene.revision };
   }
 
   private canRestore(saved: Checkpoint): boolean {

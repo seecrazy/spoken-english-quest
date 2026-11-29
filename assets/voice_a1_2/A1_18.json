@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A1",
   "id": 18,
   "title": "Say Goodbye",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 3,
       "dialog": [
         {
           "speaker": "npc",
@@ -84,7 +83,9 @@
           "line": "All right. See you soon.",
           "audio": "A1_18_A_4"
         }
-      ]
+      ],
+      "rounds": 6,
+      "followUp": true
     },
     {
       "id": "A1_18_B",
@@ -92,7 +93,6 @@
       "character": "Maya",
       "theme": "street",
       "difficulty": "normal",
-      "rounds": 3,
       "dialog": [
         {
           "speaker": "npc",
@@ -166,7 +166,9 @@
           "line": "Thank you. That is all I need.",
           "audio": "A1_18_B_4"
         }
-      ]
+      ],
+      "rounds": 6,
+      "followUp": true
     }
   ]
 }

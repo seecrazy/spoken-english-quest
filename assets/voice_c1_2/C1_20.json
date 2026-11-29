@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 20,
   "title": "C1 Review",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -212,6 +211,11 @@
             "audio": "C1_20_A_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "response",
+        "action": "return to the issue and define a follow-up"
       }
     },
     {
@@ -220,7 +224,6 @@
       "character": "Maya",
       "theme": "office",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -392,6 +395,11 @@
             "audio": "C1_20_B_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "response",
+        "action": "return to the issue and define a follow-up"
       }
     },
     {
@@ -400,7 +408,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -599,6 +606,11 @@
             "audio": "C1_20_C_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "response",
+        "action": "return to the issue and define a follow-up"
       }
     }
   ]

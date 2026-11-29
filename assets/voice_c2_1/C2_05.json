@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C2",
   "id": 5,
   "title": "Reason Counterfactually",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -221,6 +220,11 @@
             "audio": "C2_05_A_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "counterfactual",
+        "action": "compare a realistic alternative"
       }
     },
     {
@@ -229,7 +233,6 @@
       "character": "Maya",
       "theme": "office",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -438,6 +441,11 @@
             "audio": "C2_05_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "counterfactual",
+        "action": "compare a realistic alternative"
       }
     },
     {
@@ -446,7 +454,6 @@
       "character": "Morgan",
       "theme": "campus",
       "difficulty": "hard",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -654,6 +661,11 @@
             "audio": "C2_05_C_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "counterfactual",
+        "action": "compare a realistic alternative"
       }
     }
   ]

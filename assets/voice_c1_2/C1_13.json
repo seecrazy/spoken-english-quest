@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 13,
   "title": "Compare Options Quickly",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -186,6 +185,11 @@
             "audio": "C1_13_A_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "criteria",
+        "action": "name a decisive criterion"
       }
     },
     {
@@ -194,7 +198,6 @@
       "character": "Maya",
       "theme": "campus",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -394,6 +397,11 @@
             "audio": "C1_13_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "criteria",
+        "action": "name a decisive criterion"
       }
     },
     {
@@ -402,7 +410,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -574,6 +581,11 @@
             "audio": "C1_13_C_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "criteria",
+        "action": "name a decisive criterion"
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B1",
   "id": 6,
   "title": "Give Service Feedback",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -153,6 +152,11 @@
             "audio": "B1_06_A_5"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "service",
+        "action": "ask for a replacement"
       }
     },
     {
@@ -161,7 +165,6 @@
       "character": "Maya",
       "theme": "restaurant",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -334,6 +337,11 @@
             "audio": "B1_06_B_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "service",
+        "action": "ask for a replacement"
       }
     },
     {
@@ -342,7 +350,6 @@
       "character": "Morgan",
       "theme": "street",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -515,6 +522,11 @@
             "audio": "B1_06_C_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "service",
+        "action": "ask for a replacement"
       }
     }
   ]

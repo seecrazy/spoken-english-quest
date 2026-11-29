@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A1",
   "id": 13,
   "title": "Give a Date",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 3,
       "dialog": [
         {
           "speaker": "npc",
@@ -89,7 +88,9 @@
           "line": "All right. See you soon.",
           "audio": "A1_13_A_4"
         }
-      ]
+      ],
+      "rounds": 6,
+      "followUp": true
     },
     {
       "id": "A1_13_B",
@@ -97,7 +98,6 @@
       "character": "Maya",
       "theme": "street",
       "difficulty": "normal",
-      "rounds": 3,
       "dialog": [
         {
           "speaker": "npc",
@@ -173,7 +173,9 @@
           "line": "Thank you. That is all I need.",
           "audio": "A1_13_B_4"
         }
-      ]
+      ],
+      "rounds": 6,
+      "followUp": true
     }
   ]
 }

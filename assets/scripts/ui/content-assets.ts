@@ -45,7 +45,9 @@ export function fetchClip(level: Level, id: number, audio: string): Promise<Audi
 
 export function fetchVoice(audio: string): Promise<AudioClip> {
   if (audio.startsWith('cue:')) return loadBundle('cast').then((bundle) => new Promise((resolve, reject) => {
-    bundle.load(`voice/${audio.slice(4)}`, AudioClip, (error, clip) => error ? reject(error) : resolve(clip));
+    const path = `voice/${audio.slice(4)}`;
+    if (!bundle.getInfoWithPath(path, AudioClip)) { reject(new Error('No full voice recording.')); return; }
+    bundle.load(path, AudioClip, (error, clip) => error ? reject(error) : resolve(clip));
   }));
   const [level, stage] = audio.split('_');
   if (!LEVELS.includes(level as Level)) return Promise.reject(new Error('Invalid voice asset.'));

@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A1",
   "id": 1,
   "title": "Introduce Yourself",
@@ -34,7 +34,7 @@
       "character": "Lily",
       "theme": "cafe",
       "difficulty": "easy",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -99,7 +99,8 @@
           "line": "Great! See you around.",
           "audio": "A1_01_A_4"
         }
-      ]
+      ],
+      "followUp": true
     },
     {
       "id": "A1_01_B",
@@ -107,7 +108,7 @@
       "character": "Tom",
       "theme": "airport",
       "difficulty": "normal",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -178,7 +179,8 @@
           "line": "Thanks! See you at the gate.",
           "audio": "A1_01_B_4"
         }
-      ]
+      ],
+      "followUp": true
     }
   ]
 }

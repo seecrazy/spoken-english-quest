@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C2",
   "id": 2,
   "title": "Give an Impromptu Speech",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -220,6 +219,11 @@
             "audio": "C2_02_A_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "audience",
+        "action": "adapt the example and keep the central claim"
       }
     },
     {
@@ -228,7 +232,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -437,6 +440,11 @@
             "audio": "C2_02_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "audience",
+        "action": "adapt the example and keep the central claim"
       }
     },
     {
@@ -445,7 +453,6 @@
       "character": "Morgan",
       "theme": "campus",
       "difficulty": "hard",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -654,6 +661,11 @@
             "audio": "C2_02_C_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "audience",
+        "action": "adapt the example and keep the central claim"
       }
     }
   ]

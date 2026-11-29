@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A1",
   "id": 9,
   "title": "Talk About Abilities",
@@ -12,7 +12,7 @@
       "character": "Maya",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -97,7 +97,8 @@
           "line": "Nice. We have a class for beginners.",
           "audio": "A1_09_A_4"
         }
-      ]
+      ],
+      "followUp": true
     },
     {
       "id": "A1_09_B",
@@ -105,7 +106,7 @@
       "character": "Avery",
       "theme": "campus",
       "difficulty": "normal",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -186,7 +187,8 @@
           "line": "Good luck. Let’s practice together sometime.",
           "audio": "A1_09_B_4"
         }
-      ]
+      ],
+      "followUp": true
     }
   ]
 }

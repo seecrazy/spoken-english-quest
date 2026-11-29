@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B1",
   "id": 1,
   "title": "Explain a Problem",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -152,6 +151,11 @@
             "audio": "B1_01_A_5"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "timing",
+        "action": "check the schedule"
       }
     },
     {
@@ -160,7 +164,6 @@
       "character": "Maya",
       "theme": "office",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -332,6 +335,11 @@
             "audio": "B1_01_B_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "timing",
+        "action": "check the schedule"
       }
     },
     {
@@ -340,7 +348,6 @@
       "character": "Morgan",
       "theme": "street",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -513,6 +520,11 @@
             "audio": "B1_01_C_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "timing",
+        "action": "check the schedule"
       }
     }
   ]

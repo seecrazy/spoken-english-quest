@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C2",
   "id": 11,
   "title": "Evaluate Conflicting Evidence",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -222,6 +221,11 @@
             "audio": "C2_11_A_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "evidence",
+        "action": "explain what would resolve the conflict"
       }
     },
     {
@@ -230,7 +234,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -440,6 +443,11 @@
             "audio": "C2_11_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "evidence",
+        "action": "explain what would resolve the conflict"
       }
     },
     {
@@ -448,7 +456,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -657,6 +664,11 @@
             "audio": "C2_11_C_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "evidence",
+        "action": "explain what would resolve the conflict"
       }
     }
   ]

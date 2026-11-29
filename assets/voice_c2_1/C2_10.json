@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C2",
   "id": 10,
   "title": "Limit a Commitment",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "office",
       "difficulty": "easy",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -220,6 +219,11 @@
             "audio": "C2_10_A_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "commitment",
+        "action": "state the exception and written conditions"
       }
     },
     {
@@ -228,7 +232,6 @@
       "character": "Maya",
       "theme": "office",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -436,6 +439,11 @@
             "audio": "C2_10_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "commitment",
+        "action": "state the exception and written conditions"
       }
     },
     {
@@ -444,7 +452,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -653,6 +660,11 @@
             "audio": "C2_10_C_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "commitment",
+        "action": "state the exception and written conditions"
       }
     }
   ]

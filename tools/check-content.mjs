@@ -32,6 +32,8 @@ const expected = new Set();
 const clips = new Set();
 const originals = new Map();
 const borrowed = [];
+const followUpAudio = new Set();
+const availableFollowUpAudio = new Set();
 const requireAudio = process.argv.includes('--require-audio');
 const availableClips = new Set();
 let reusablePrompts = 0;
@@ -84,11 +86,24 @@ for (const level of LEVELS) {
       const visited = new Set();
       const rounds = validatePath(graph, graph.entry, 0, [], visited);
       assert.equal(visited.size, Object.keys(graph.nodes).length, `Unreachable nodes in ${variant.id}`);
-      const allowed = { A1: [3], A2: [3, 4], B1: [4], B2: [4], C1: [4, 5], C2: [5] };
+      const allowed = { A1: [6], A2: [6, 8], B1: [8], B2: [8], C1: [12, 15], C2: [15] };
       assert(allowed[level].includes(variant.rounds));
       assert(rounds.every((count) => count === variant.rounds), `Wrong round count in ${variant.id}`);
       for (const node of Object.values(graph.nodes)) {
         if (node.speaker === 'npc') {
+          if (node.audio.startsWith('cue:followup-')) {
+            followUpAudio.add(node.audio);
+            assert(node.line.trim() && !/\p{Script=Han}/u.test(node.line));
+            const recorded = dialogueVoiceFallback(node);
+            assert(recorded && recorded.line.trim(), `Missing follow-up audio fallback in ${variant.id}`);
+            if (recorded.audio.startsWith('cue:')) {
+              assert.equal(RECORDED_CUES[recorded.audio.slice(4)], recorded.line);
+            } else borrowed.push({ fallback: recorded, source: node.audio });
+            if (existsSync(new URL(`cast/voice/${node.audio.slice(4)}.mp3`, assets))) {
+              availableFollowUpAudio.add(node.audio);
+            }
+            continue;
+          }
           assert(node.line.trim() && node.audio.startsWith(`${variant.id}_`));
           assert(!clips.has(node.audio), `Duplicate clip id ${node.audio}`);
           const path = new URL(`${node.audio}.mp3`, locate(node.audio, audio));
@@ -106,7 +121,8 @@ for (const level of LEVELS) {
         } else {
           responseNodes++;
           const { expect } = node;
-          assert(node.hint.trim() && expect.minSeconds >= 0.5 && expect.minSeconds <= ROUND_LIMIT[level]);
+          assert(node.hint.trim() && !/\p{Script=Han}/u.test(node.hint + node.example) &&
+            expect.minSeconds >= 0.5 && expect.minSeconds <= ROUND_LIMIT[level]);
           if (expect.maxSilence !== undefined) assert(expect.maxSilence >= 0 && expect.maxSilence <= 1);
           const sets = [...(expect.groups ?? []).map((key) => scene.synonymGroups[key]),
             ...(expect.phrases ?? []), ...(expect.structures ?? []), ...(expect.connectors ?? []), ...(expect.complexForms ?? [])];
@@ -130,7 +146,7 @@ for (const level of LEVELS) {
 assert.deepEqual(new Set([root, ...packages.map((name) => new URL(name + '/', assets))].flatMap((folder) => readdirSync(folder).filter((name) => name.endsWith('.json')))), expected);
 for (const { fallback, character, source } of borrowed) {
   const original = originals.get(fallback.audio);
-  assert(original && original.line === fallback.line && original.character === character, `Voice mismatch for ${source}`);
+  assert(original && original.line === fallback.line && (!character || original.character === character), `Voice mismatch for ${source}`);
 }
 const files = [audio, ...packages.map((name) => new URL(name + '/', assets))].flatMap((folder) =>
   existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.mp3')) : []);
@@ -139,20 +155,25 @@ for (const name of Object.keys(RECORDED_CUES)) {
   assert(existsSync(new URL(`cast/voice/${name}.mp3`, assets)), `Missing recorded cue ${name}`);
 }
 if (requireAudio) {
-  const toGenerate = [...clips].filter((clip) => !availableClips.has(clip));
+  const toGenerate = [...clips].filter((clip) => !availableClips.has(clip))
+    .concat([...followUpAudio].filter((clip) => !availableFollowUpAudio.has(clip)));
   assert(!toGenerate.length, `Missing ${toGenerate.length} NPC audio files (first: ${toGenerate.slice(0, 3).join(', ')}). Run the configured TTS generator.`);
-  for (let index = 0; index < files.length; index += 8) {
-    await Promise.all(files.slice(index, index + 8).map(async (name) => {
-    const path = fileURLToPath(new URL(name, locate(name, audio)));
-    const probe = JSON.parse((await run('ffprobe', ['-v', 'error', '-select_streams', 'a',
-      '-show_entries', 'format=duration:format_tags=artist:stream=codec_name,sample_rate,channels', '-of', 'json', path],
-      { encoding: 'utf8' })).stdout);
-    const duration = Number(probe.format.duration);
-    assert(!probe.format.tags?.artist?.startsWith('macOS '), `System voice in ${name}`);
-    assert(Number.isFinite(duration) && duration >= 0.2, `Invalid clip ${name}`);
-    assert.deepEqual(probe.streams, [{ codec_name: 'mp3', sample_rate: '16000', channels: 1 }],
-      `Expected 16 kHz mono MP3 in ${name}`);
+  const recordings = [
+    ...files.map((name) => new URL(name, locate(name, audio))),
+    ...[...availableFollowUpAudio].map((id) => new URL(`cast/voice/${id.slice(4)}.mp3`, assets)),
+  ];
+  for (let index = 0; index < recordings.length; index += 8) {
+    await Promise.all(recordings.slice(index, index + 8).map(async (file) => {
+      const path = fileURLToPath(file);
+      const probe = JSON.parse((await run('ffprobe', ['-v', 'error', '-select_streams', 'a',
+        '-show_entries', 'format=duration:format_tags=artist:stream=codec_name,sample_rate,channels', '-of', 'json', path],
+        { encoding: 'utf8' })).stdout);
+      const duration = Number(probe.format.duration);
+      assert(!probe.format.tags?.artist?.startsWith('macOS '), `System voice in ${path}`);
+      assert(Number.isFinite(duration) && duration >= 0.2, `Invalid clip ${path}`);
+      assert.deepEqual(probe.streams, [{ codec_name: 'mp3', sample_rate: '16000', channels: 1 }],
+        `Expected 16 kHz mono MP3 in ${path}`);
     }));
   }
 }
-console.log(`${STAGE_COUNT} English stages · ${scenes} playable scenes · ${variants} variants · ${responseNodes} response nodes · ${availableClips.size}/${clips.size} full NPC clips · ${reusablePrompts} recorded cue fallbacks`);
+console.log(`${STAGE_COUNT} English stages · ${scenes} playable scenes · ${variants} variants · ${responseNodes} response nodes · ${availableClips.size}/${clips.size} original NPC clips · ${reusablePrompts} original cue fallbacks · ${availableFollowUpAudio.size}/${followUpAudio.size} dedicated follow-up clips (recorded coverage for all)`);

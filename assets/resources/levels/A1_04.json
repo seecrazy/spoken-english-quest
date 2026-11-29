@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "A1",
   "id": 4,
   "title": "Order Coffee",
@@ -12,7 +12,7 @@
       "character": "Lily",
       "theme": "cafe",
       "difficulty": "easy",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -105,7 +105,8 @@
           "line": "Perfect. Your coffee will be ready in a minute.",
           "audio": "A1_04_A_4"
         }
-      ]
+      ],
+      "followUp": true
     },
     {
       "id": "A1_04_B",
@@ -113,7 +114,7 @@
       "character": "Morgan",
       "theme": "airport",
       "difficulty": "normal",
-      "rounds": 3,
+      "rounds": 6,
       "dialog": [
         {
           "speaker": "npc",
@@ -203,7 +204,8 @@
           "line": "Got it. I’ll make your drink now.",
           "audio": "A1_04_B_4"
         }
-      ]
+      ],
+      "followUp": true
     }
   ]
 }

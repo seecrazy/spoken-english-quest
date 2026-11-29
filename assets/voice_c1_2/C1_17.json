@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 17,
   "title": "Admit a Mistake",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -185,6 +184,11 @@
             "audio": "C1_17_A_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "error",
+        "action": "correct the record and explain the impact"
       }
     },
     {
@@ -193,7 +197,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -392,6 +395,11 @@
             "audio": "C1_17_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "error",
+        "action": "correct the record and explain the impact"
       }
     },
     {
@@ -400,7 +408,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -573,6 +580,11 @@
             "audio": "C1_17_C_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "error",
+        "action": "correct the record and explain the impact"
       }
     }
   ]

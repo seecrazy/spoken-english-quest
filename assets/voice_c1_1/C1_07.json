@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 7,
   "title": "Explain a Complex Process",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "office",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -185,6 +184,11 @@
             "audio": "C1_07_A_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "sequence",
+        "action": "summarize the stages"
       }
     },
     {
@@ -193,7 +197,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -393,6 +396,11 @@
             "audio": "C1_07_B_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "sequence",
+        "action": "summarize the stages"
       }
     },
     {
@@ -401,7 +409,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -575,6 +582,11 @@
             "audio": "C1_07_C_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "sequence",
+        "action": "summarize the stages"
       }
     }
   ]

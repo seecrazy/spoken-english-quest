@@ -50,8 +50,10 @@ for (const [id, samples] of Object.entries(cases)) {
         assert.equal(session.respond(speech(sample)).pass, true, sample);
         session.advanceNpc();
       });
-      assert.equal(session.result.responses.length, 3);
-      assert.equal(session.result.stars, 1);
+      assert.equal(session.result, undefined);
+      assert.equal(session.snapshot().responses.length, 3);
+      assert.equal(session.snapshot().retries, 3);
+      assert.equal(session.snapshot().node, 'followup-p1');
     });
   });
 }

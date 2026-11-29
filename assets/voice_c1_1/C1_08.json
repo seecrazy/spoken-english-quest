@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "C1",
   "id": 8,
   "title": "Handle Sensitive Feedback",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -212,6 +211,11 @@
             "audio": "C1_08_A_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "concern",
+        "action": "ask for one concrete example"
       }
     },
     {
@@ -220,7 +224,6 @@
       "character": "Maya",
       "theme": "office",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -393,6 +396,11 @@
             "audio": "C1_08_B_6"
           }
         }
+      },
+      "rounds": 12,
+      "followUp": {
+        "topic": "concern",
+        "action": "ask for one concrete example"
       }
     },
     {
@@ -401,7 +409,6 @@
       "character": "Morgan",
       "theme": "office",
       "difficulty": "hard",
-      "rounds": 5,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -601,6 +608,11 @@
             "audio": "C1_08_C_7"
           }
         }
+      },
+      "rounds": 15,
+      "followUp": {
+        "topic": "concern",
+        "action": "ask for one concrete example"
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B2",
   "id": 18,
   "title": "Discuss an Ethical Conflict",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "meeting",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -152,6 +151,11 @@
             "audio": "B2_18_A_5"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "ethics",
+        "action": "state a principle and test it"
       }
     },
     {
@@ -160,7 +164,6 @@
       "character": "Maya",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -332,6 +335,11 @@
             "audio": "B2_18_B_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "ethics",
+        "action": "state a principle and test it"
       }
     },
     {
@@ -340,7 +348,6 @@
       "character": "Morgan",
       "theme": "meeting",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -513,6 +520,11 @@
             "audio": "B2_18_C_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "ethics",
+        "action": "state a principle and test it"
       }
     }
   ]

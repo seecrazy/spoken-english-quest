@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B1",
   "id": 12,
   "title": "Explain a Process",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -152,6 +151,11 @@
             "audio": "B1_12_A_5"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "steps",
+        "action": "demonstrate the first step"
       }
     },
     {
@@ -160,7 +164,6 @@
       "character": "Maya",
       "theme": "cafe",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -332,6 +335,11 @@
             "audio": "B1_12_B_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "steps",
+        "action": "demonstrate the first step"
       }
     },
     {
@@ -340,7 +348,6 @@
       "character": "Morgan",
       "theme": "street",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -512,6 +519,11 @@
             "audio": "B1_12_C_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "steps",
+        "action": "demonstrate the first step"
       }
     }
   ]

@@ -1,59 +1,87 @@
-# 英语口语闯情关
+<p align="center">
+  <img src="content/brand/app-icon.png" width="104" alt="Speaking Quest 的麦克风与对话气泡图标">
+</p>
 
-Cocos Creator 3.8.8 微信小游戏，游戏内英文名为 Speaking Quest。共 400 关、1,160 套英语情景和 5,180 个完整路径回应轮次。
+# 英语口语闯情关 · Speaking Quest
 
-| 级别 | A1 | A2 | B1 | B2 | C1 | C2 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 关卡 | 20 | 20 | 40 | 80 | 80 | 160 |
-| 每套回应轮数 | 3 | 3–4 | 4 | 4 | 4–5 | 5 |
+一款用英语开口推进任务的 2D 闯关游戏。走到 NPC 身边听问题，用麦克风回答，再去场景里的交付点完成任务。游戏内使用英文，支持网页预览和微信小游戏。
 
-## 2D 任务关
+[快速开始](#快速开始) · [关卡与玩法](#关卡与玩法) · [测试](#测试) · [开发与贡献](#开发与贡献) · [许可证](#许可证)
 
-- **A1 第 3 关 问路**可在街头找图书馆，或在商场找出口。问清地点、确认转向后，亲自核对面包店或电梯，走到入口完成任务。
-- **A1 第 4 关 买咖啡**有社区咖啡店和机场咖啡吧两张可操作地图。社区咖啡店是场景表现样板，点地面行走会留下路线，靠近时玻璃门打开。确认后打印小票、咖啡机开始萃取，取餐灯亮后可以报号拿杯，把咖啡实际交到 Avery 手中。拿错可以回柜台改口。
-- **A1 第 5 关 问价钱**可去便利店用 $2 买一瓶水，或去市集用 $6 买两袋苹果。可以看价签、开口问价并纠正商品或数量，确认后付款，再去取货点拿走商品。
-- **B2 第 1 关 会议提反对意见**可走到与会者或白板前收集资料。周五试点、周二全量两条路线均可签发，计划会更新到白板。
-- 选择 **Speaking practice** 可用麦克风练习。解锁后选择 **Play mission** 记录主线完成情况。听 NPC 说完后按 **Hold to speak**，也可在设置里改用 **Tap to speak**。每轮有英文表达目标，按 **Example** 可免费展开一句参照当前情景的完整例句，随后用麦克风回答。触控还可用于移动、取物和交付。
-- 录音后可查看 **Heard:**，检查识别结果。要重听 NPC 时使用 **Replay** 或 **Replay audio**。咖啡店可以说 **Yes, please** 或直接复述正确的完整订单进行确认。
+## 关卡与玩法
 
-## 打开工程
+| 级别 | 关卡数 | 每关情景数 | 每套对话回应轮数 |
+| --- | ---: | ---: | ---: |
+| A1 | 20 | 2 | 6 |
+| A2 | 20 | 2 | 6–8 |
+| B1 | 40 | 3 | 8 |
+| B2 | 80 | 3 | 8 |
+| C1 | 80 | 3 | 12–15 |
+| C2 | 160 | 3 | 15 |
+| **合计** | **400** | **1,160 套** | **13,840 个回应轮次**¹ |
 
-在 Cocos Dashboard 导入本目录，打开 `assets/scenes/Boot.scene`。可运行以下命令生成网页预览和微信小游戏包。
+¹ 每套情景按一条完整路径计算。计入替代分支共有 14,801 个回应节点。
+
+- **用麦克风完成对话。** **What to say** 显示表达目标，**Example** 展开参考句。玩家可以重听 NPC 录音，并用 **Heard** 查看自己的识别结果。
+- **开口会改变下一步。** 进阶对话根据回答进入不同分支，再练习核对证据、比较方案和限定结论。答错可从当前轮重试。
+- **在地图里交付。** 七张专属任务地图支持问路、点单、取货和会议协商。对应关卡的 **Dialogue stage** 入口提供完整轮数的对话版，专属任务按场景目标和实际互动结算。
+- **从适合的级别练起。** **Speaking practice** 可试玩已选情景。正式闯关记录星级和收集进度，按顺序解锁。正式对话支持续玩。
+
+## 快速开始
+
+需要 Git、Node.js 24、Python 3 和 Cocos Creator 3.8.8。可在 Cocos Dashboard 导入项目并打开 `assets/scenes/Boot.scene`。
 
 ```sh
+git clone https://github.com/seecrazy/spoken-english-quest.git
+cd spoken-english-quest
+npm ci
 npm run build:web
-npm run build:wechat
 npm run preview
 ```
 
-各关使用俯视地图。查看任务信息后，走到 NPC 身边开口，再到亮灯的交付点完成任务。共享地图按 13 种环境主题绘制，场地内的角色、家具和道具分层渲染。专属地图的移动、制作、取货和协商规则按关卡配置。场景范围按钮可直接跳到某一组关卡。原有已解锁级别和成绩会从旧存档迁移。
+预览服务启动后可打开 [A1 第 1 关](http://127.0.0.1:8179/?level=A1&scene=1)、[社区咖啡店](http://127.0.0.1:8179/?level=A1&scene=4) 或 [C2 第 160 关](http://127.0.0.1:8179/?level=C2&scene=160)。口语模式需要支持英文 Web Speech 识别的浏览器和麦克风权限。浏览器可能将录音交给其语音识别服务。
 
-浏览器访问 `http://127.0.0.1:8179/`，需要支持英文 Web Speech 的浏览器和麦克风权限，识别可能由浏览器服务处理。微信版需为目标 AppID 配置获准的语音识别插件，再导入 `build/wechatgame` 验证。
+如果 Creator 安装在其他位置，构建前设置 `COCOS_CREATOR_BINARY`。运行 `npm run build:wechat` 后，在微信开发者工具导入 `build/wechatgame`。英语转写需要目标 AppID 获准的识别插件，配置项和真机验收见 [开发交接](docs/HANDOFF.md#构建和平台接入)。
 
-## 音频和检查
+## 测试
+
+| 命令 | 验证范围 |
+| --- | --- |
+| `npm test` | 判定、录音状态、存档、地图任务和全量关卡回归 |
+| `npm run test:runtime` | 用真实对话状态机走完 400 关、1,160 套变体和 2,121 条路径，核对重试、续玩、结算及解锁 |
+| `npm run check:content` | 台本、英文例句、分支长度和 NPC 录音覆盖 |
+| `npm run check:types` | TypeScript 与 Cocos 类型 |
+| `npm run test:browser` | 在实际 Chromium 构建中加载全部关卡，核对语音资源，并验证手机尺寸下 A1 六轮通关及 C2 第 15 轮续玩、重试和交付 |
+
+浏览器测试需先运行 `npx playwright install chromium`，并保持 `npm run preview` 运行。可以用 `EQG_CHROME` 指定本机 Chromium 或 Chrome 路径。测试通过模拟麦克风转写提交回答，并加载和播放实际 NPC 录音。
+
+## 开发与贡献
+
+| 路径 | 用途 |
+| --- | --- |
+| `content/` | 关卡提纲、进阶案例、扩轮提问和录音映射 |
+| `assets/resources/levels/` | A1 前 10 关和 B2 首关的手写台本 |
+| `assets/voice_*/` | 按级别分包的生成台本和专属录音 |
+| `assets/scripts/domain/` | 对话状态机、判定、存档和地图规则 |
+| `assets/scripts/ui/` | Cocos 界面、场景交互与资源加载 |
+| `tests/`、`tools/` | 回归测试、内容编译和平台构建工具 |
+
+改动内容源后运行 `npm run compile:content`，提交对应的生成台本，并运行内容和运行时测试。报告关卡问题时请附上级别、关号、变体名、出错轮次，以及 **Heard** 显示的内容。可以使用虚构的个人信息复现。
+
+NPC 录音随项目打包。录音生成依赖 FFmpeg 和 `tencentcloud-sdk-python-tts`。工具优先使用腾讯云，额度耗尽时使用已配置的 Azure Speech。凭证由开发机环境变量提供，生成流程详见 [开发交接](docs/HANDOFF.md#内容和语音)。
 
 ```sh
-npm test
-npm run check:types
-npm run check:content
+npm run generate:audio -- --select 'followup-.*' --missing-only
 npm run check:content -- --require-audio
-python3 -m unittest discover -s tests -p 'azure_audio_test.py'
 ```
 
-使用 Node.js 24、Cocos Creator 3.8.8 和 FFmpeg。生成音频时另需 Python 和 `tencentcloud-sdk-python-tts`。独有对白有录音时直接播放，通用提问使用同人物的云端录音，独有现场事实显示在英文简报上。`npm run check:content` 验证录音覆盖、台本、分支以及每个玩家回应节点的参考句能否通过本轮内容判定。`--require-audio` 另外要求每条台本都有独立的完整版录音。
+常规检查允许使用已录制的 NPC 短句配合英文任务提示。严格检查另外要求所有台本和扩轮提问都有对应的专属录音。
 
-```sh
-# 为一个指定开场保留专属录音。
-npm run generate:audio -- --only C2_160_A_1 --missing-only
-# 用 Azure 补某一批缺失录音。
-npm run generate:audio -- --select 'C2_[0-9]{2}_[BC]_[14]' --provider azure --missing-only
-```
-
-腾讯云凭证从 `TENCENT_CLOUD_SECRET_ID`、`TENCENT_CLOUD_SECRET_KEY` 读取。Azure 从 `AZURE_SPEECH_KEY`、`AZURE_SPEECH_REGION` 或官方示例的 `SPEECH_KEY`、`SPEECH_REGION` 读取。凭证仅用于开发机生成静态音频。 [Azure Speech 合成接口](https://learn.microsoft.com/zh-cn/azure/ai-services/speech-service/rest-text-to-speech)
-
-## 文档
-
-- [新玩法设计 · 2D 任务闯关](docs/GAMEPLAY.md)
 - [完整设计](docs/DESIGN.md)
+- [2D 任务玩法](docs/GAMEPLAY.md)
 - [开发进度](docs/PROGRESS.md)
 - [开发交接](docs/HANDOFF.md)
+
+## 许可证
+
+见 [GNU Affero General Public License v3](LICENSE)。

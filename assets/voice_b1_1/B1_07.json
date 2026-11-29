@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B1",
   "id": 7,
   "title": "Clear Up a Misunderstanding",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "street",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -151,6 +150,11 @@
             "audio": "B1_07_A_5"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "misunderstanding",
+        "action": "confirm the agreement"
       }
     },
     {
@@ -159,7 +163,6 @@
       "character": "Maya",
       "theme": "home",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -331,6 +334,11 @@
             "audio": "B1_07_B_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "misunderstanding",
+        "action": "confirm the agreement"
       }
     },
     {
@@ -339,7 +347,6 @@
       "character": "Morgan",
       "theme": "street",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -512,6 +519,11 @@
             "audio": "B1_07_C_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "misunderstanding",
+        "action": "confirm the agreement"
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B2",
   "id": 1,
   "title": "Disagree in a Meeting",
@@ -12,7 +12,7 @@
       "character": "Jordan",
       "theme": "meeting",
       "difficulty": "normal",
-      "rounds": 4,
+      "rounds": 8,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -228,6 +228,10 @@
             "next": null
           }
         }
+      },
+      "followUp": {
+        "topic": "launch timing",
+        "action": "run a small pilot and review the results"
       }
     },
     {
@@ -236,7 +240,7 @@
       "character": "Priya",
       "theme": "office",
       "difficulty": "hard",
-      "rounds": 4,
+      "rounds": 8,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -452,6 +456,10 @@
             "next": null
           }
         }
+      },
+      "followUp": {
+        "topic": "support coverage",
+        "action": "rotate the late shift for a two-week trial"
       }
     },
     {
@@ -460,7 +468,7 @@
       "character": "Alex",
       "theme": "campus",
       "difficulty": "easy",
-      "rounds": 4,
+      "rounds": 8,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -676,6 +684,10 @@
             "next": null
           }
         }
+      },
+      "followUp": {
+        "topic": "meeting attendance",
+        "action": "try a short Tuesday meeting"
       }
     }
   ]

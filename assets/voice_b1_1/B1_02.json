@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "level": "B1",
   "id": 2,
   "title": "Explain a Trade-off",
@@ -12,7 +12,6 @@
       "character": "Tom",
       "theme": "campus",
       "difficulty": "easy",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -152,6 +151,11 @@
             "audio": "B1_02_A_5"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "time",
+        "action": "compare the schedules"
       }
     },
     {
@@ -160,7 +164,6 @@
       "character": "Maya",
       "theme": "office",
       "difficulty": "normal",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -333,6 +336,11 @@
             "audio": "B1_02_B_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "time",
+        "action": "compare the schedules"
       }
     },
     {
@@ -341,7 +349,6 @@
       "character": "Morgan",
       "theme": "street",
       "difficulty": "hard",
-      "rounds": 4,
       "dialog": {
         "entry": "n0",
         "nodes": {
@@ -515,6 +522,11 @@
             "audio": "B1_02_C_6"
           }
         }
+      },
+      "rounds": 8,
+      "followUp": {
+        "topic": "time",
+        "action": "compare the schedules"
       }
     }
   ]
