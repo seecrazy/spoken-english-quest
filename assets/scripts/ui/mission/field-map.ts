@@ -4,6 +4,7 @@ import { fieldPlan } from '../../domain/mission/field';
 import type { FieldPlan, FieldSpot, FieldTarget } from '../../domain/mission/field';
 import { route } from '../../domain/mission/maps';
 import type { Tile } from '../../domain/mission/maps';
+import { tileProgress } from '../../domain/mission/performance';
 import { card, color, frame, text } from '../draw';
 import { placeCafeSprite, placeWorldSprite } from '../scene-art';
 import { CELL, MapActor } from './map-view';
@@ -60,6 +61,7 @@ export class FieldMap {
   private steps: Tile[] = [];
   private destination?: FieldSpot;
   private stride = 0;
+  private firstStep = true;
   private time = 0;
   private goal: FieldTarget = 'brief';
   private filedAt?: number;
@@ -224,6 +226,7 @@ export class FieldMap {
     const path = route(this.plan, next ?? this.position, tile, Boolean(target));
     if (!path) return;
     this.steps = next ? [next, ...path] : path;
+    if (!next) this.firstStep = true;
     this.destination = target;
     this.ink.clear();
     this.ink.fillColor = color('#FFECB3C8');
@@ -254,13 +257,15 @@ export class FieldMap {
     const progress = Math.min(1, this.stride + elapsed / 0.13);
     this.stride = progress;
     const from = this.position;
-    this.player.place({ x: from.x + (step.x - from.x) * progress, y: from.y + (step.y - from.y) * progress },
+    const placed = tileProgress(progress, this.firstStep, this.steps.length === 1);
+    this.player.place({ x: from.x + (step.x - from.x) * placed, y: from.y + (step.y - from.y) * placed },
       this.time, !this.reduced && progress < 1, step.x - from.x, HEIGHT);
-    this.playerLayer.floor = (from.y + (step.y - from.y) * progress + 0.85) * CELL;
+    this.playerLayer.floor = (from.y + (step.y - from.y) * placed + 0.85) * CELL;
     this.sortDepth();
     if (progress < 1) return;
     this.position = step;
     this.steps.shift();
+    this.firstStep = false;
     this.stride = 0;
     if (!this.steps.length) this.arrive();
   }

@@ -1,5 +1,6 @@
 import { spatialMix } from '../../domain/mission/first-person';
 import type { Tile } from '../../domain/mission/maps';
+import type { Interaction } from '../../domain/mission/performance';
 import type { Footing } from './scenery';
 
 declare const wx: { createWebAudioContext?(): AudioContext; vibrateShort?(options: { type: 'light' }): void } | undefined;
@@ -11,7 +12,7 @@ export function touchFeedback(): void {
   } catch { /* Devices without vibration still receive the on-screen feedback. */ }
 }
 
-type Sound = Footing | 'room' | 'outside' | 'contact';
+type Sound = Footing | 'room' | 'outside' | 'touch' | 'cloth' | 'latch';
 const STEP_RATES = [0.94, 1.04, 0.98, 1.07];
 
 export class SpatialAudio {
@@ -26,6 +27,7 @@ export class SpatialAudio {
   private lastGain = -1;
   private lastPan = -2;
   private stepIndex = 0;
+  private voice = false;
 
   constructor(private readonly enabled: boolean, outside: boolean) {
     this.ambienceType = outside ? 'outside' : 'room';
@@ -64,13 +66,14 @@ export class SpatialAudio {
   }
 
   mix(position: Tile, yaw: number, source: Tile, speaking: boolean): void {
+    this.voice = speaking;
     if (!this.amp || !this.ctx) return;
     const { gain, pan } = spatialMix(position, yaw, source);
     const now = this.ctx.currentTime;
-    const gainValue = (0.025 + gain * 0.22) * (speaking ? 0.25 : 1);
+    const gainValue = (0.025 + gain * 0.22) * (speaking ? 0.065 : 1);
     if (Math.abs(gainValue - this.lastGain) > 0.0025) {
       this.lastGain = gainValue;
-      if (typeof this.amp.gain.setTargetAtTime === 'function') this.amp.gain.setTargetAtTime(gainValue, now, 0.13);
+      if (typeof this.amp.gain.setTargetAtTime === 'function') this.amp.gain.setTargetAtTime(gainValue, now, speaking ? 0.038 : 0.18);
       else this.amp.gain.value = gainValue;
     }
     if (Math.abs(pan - this.lastPan) > 0.025) {
@@ -83,11 +86,15 @@ export class SpatialAudio {
 
   footfall(material: Footing): void {
     const index = this.stepIndex++ % STEP_RATES.length;
-    this.play(material, index % 2 ? 0.25 : 0.28, STEP_RATES[index]);
+    this.play(material, (index % 2 ? 0.22 : 0.25) * (this.voice ? 0.19 : 1), STEP_RATES[index]);
   }
-  contact(): void { this.play('contact', 0.33); }
+  contact(kind: Interaction): void {
+    const weight = this.voice ? 0.24 : 1;
+    this.play(kind === 'door' ? 'latch' : 'touch', (kind === 'inspect' ? 0.12 : 0.18) * weight);
+    if (kind !== 'inspect') this.play('cloth', 0.075 * weight, 1, 0.036);
+  }
 
-  private play(key: Sound, volume: number, rate = 1): void {
+  private play(key: Sound, volume: number, rate = 1, delay = 0): void {
     if (!this.ctx) return;
     const source = this.ctx.createBufferSource();
     const audio = this.ctx.createGain();
@@ -97,7 +104,7 @@ export class SpatialAudio {
     source.connect(audio);
     audio.connect(this.ctx.destination);
     source.onended = () => { source.disconnect(); audio.disconnect(); };
-    source.start();
+    source.start(this.ctx.currentTime + delay);
   }
 
   private sound(key: Sound): AudioBuffer {
@@ -114,7 +121,8 @@ export class SpatialAudio {
       seed = (seed * 16807) % 2147483647;
       const noise = seed / 1073741823.5 - 1, time = i / rate;
       filtered += (noise - filtered) * (key === 'grass' || key === 'outside' ? 0.12 : 0.32);
-      const attack = Math.min(1, time * 800), decay = Math.exp(-time * (key === 'metal' ? 21 : 26));
+      const attack = Math.min(1, time * (key === 'cloth' ? 65 : 245));
+      const decay = Math.exp(-time * (key === 'metal' || key === 'cloth' ? 21 : 34));
       const tone = (hz: number) => Math.sin(time * Math.PI * 2 * hz);
       const sample = ambient ? (key === 'room'
         ? tone(54) * 0.075 + tone(116) * 0.04 + filtered * 0.16
@@ -122,8 +130,9 @@ export class SpatialAudio {
         : (key === 'wood' ? (tone(86) * 0.4 + filtered * 0.45)
           : key === 'metal' ? (tone(242) * 0.20 + tone(567) * 0.12 + filtered * 0.3)
             : key === 'grass' ? (filtered * 0.42 + noise * 0.11)
-              : key === 'contact' ? (tone(498) * 0.22 + tone(741) * 0.15 + filtered * 0.16)
-                : tone(112) * 0.26 + filtered * 0.48) * attack * decay;
+              : key === 'touch' ? (tone(141) * 0.27 + tone(260) * 0.13 + filtered * 0.18)
+                : key === 'latch' ? (tone(177) * 0.28 + tone(318) * 0.14 + filtered * 0.23)
+                  : key === 'cloth' ? filtered * 0.29 : tone(112) * 0.26 + filtered * 0.48) * attack * decay;
       if (i < length) data[i] = sample;
       else {
         const offset = i - length, blend = offset / fade;

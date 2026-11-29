@@ -6,7 +6,7 @@
 
 一款用英语开口推进任务的第一人称 3D 闯关游戏。走到 NPC 身边听问题，用麦克风回答，再到场景里的交付点完成任务。游戏内使用英文，支持网页预览和微信小游戏。
 
-3D 角色采用统一的 3.75 头身，建筑和家具共用场景模数。门、取货托盘和手持物件随任务状态变化。
+3D 角色采用统一的 3.75 头身，建筑和家具共用场景模数。脚步与落脚同步，NPC 的口型和手势参考配音重音。拿取、递物和开门在手接触时更新道具状态。
 
 [快速开始](#快速开始) · [关卡与玩法](#关卡与玩法) · [测试](#测试) · [开发与贡献](#开发与贡献) · [许可证](#许可证)
 
@@ -59,7 +59,7 @@ npm run preview
 | `npm run test:runtime` | 用真实状态机走完 400 关的 2,121 条路径，核对续玩、结算、解锁及各布局的 3D 避障和目标可达性 |
 | `npm run check:content` | 台本、英文例句、分支长度和 NPC 录音覆盖 |
 | `npm run check:types` | TypeScript 与 Cocos 类型 |
-| `npm run test:browser` | 在 Chromium 中核对关卡语音、场景网格顶点预算和角色比例，验证触屏交互、A1 通关、C2 续玩、咖啡交付和俯视模式 |
+| `npm run test:browser` | 在 Chromium 中核对关卡语音和网格预算，验证触屏移动、NPC 对话、取杯与交付接触帧、开门、A1 通关、C2 续玩及俯视模式 |
 
 浏览器测试需先运行 `npx playwright install chromium`，并保持 `npm run preview` 运行。可以用 `EQG_CHROME` 指定本机 Chromium 或 Chrome 路径。测试通过模拟麦克风转写提交回答，并加载和播放实际 NPC 录音。
 
@@ -80,6 +80,7 @@ NPC 录音随项目打包。录音生成依赖 FFmpeg 和 `tencentcloud-sdk-pyth
 
 ```sh
 npm run generate:audio -- --select 'followup-.*' --missing-only
+python3 tools/prepare-voice-motion.py
 npm run check:content -- --require-audio
 ```
 

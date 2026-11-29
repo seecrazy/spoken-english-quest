@@ -3,8 +3,20 @@ import type { AssetManager } from 'cc';
 import { contentBundle } from '../domain/asset-layout';
 import { LEVELS } from '../domain/model';
 import type { Catalog, Level, Scene } from '../domain/model';
+import type { VoiceTiming } from '../domain/mission/performance';
 
 const loading = new Map<string, Promise<AssetManager.Bundle>>();
+let voiceMotion: Promise<Record<string, VoiceTiming> | undefined> | undefined;
+
+export function fetchVoiceMotion(): Promise<Record<string, VoiceTiming> | undefined> {
+  voiceMotion ??= new Promise((resolve) => {
+    resources.load('first-person/voice-motion', JsonAsset, (error, asset) => {
+      if (error) voiceMotion = undefined;
+      resolve(error ? undefined : asset.json as Record<string, VoiceTiming>);
+    });
+  });
+  return voiceMotion;
+}
 
 export function fetchCatalog(): Promise<Catalog> {
   return loadBundle('catalog').then((bundle) => new Promise((resolve, reject) => {

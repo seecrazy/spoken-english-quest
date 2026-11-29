@@ -2,6 +2,8 @@ import { Camera, Color, DirectionalLight, FogInfo, Graphics, Input, input, KeyCo
 import type { EventKeyboard, EventTouch, Scene } from 'cc';
 import { angleDelta, BASE_FOV, bearing, FirstPersonTravel, routeLength, TILE_METRES as M, viewFeedback } from '../../domain/mission/first-person';
 import type { LookSensitivity } from '../../domain/mission/first-person';
+import { damp, ease, Gait, MOTIONS, reachPose } from '../../domain/mission/performance';
+import type { Interaction, SpeechFrame } from '../../domain/mission/performance';
 import type { Tile, WalkingGrid } from '../../domain/mission/maps';
 import { button, card, color, frame, text } from '../draw';
 import { doorway, interactionFixture, pickupTray } from './fixtures';
@@ -26,6 +28,7 @@ export interface StageOptions<T extends string> {
   guideList?: boolean;
   canWalk(): boolean;
   canInteract?(spot: StageSpot<T>): boolean;
+  action?(spot: StageSpot<T>): Interaction | undefined;
   moved(tile: Tile): void;
   interact(spot: StageSpot<T>): void | boolean;
 }
@@ -40,6 +43,18 @@ interface Place<T extends string> {
 
 const mint = '#AFE5B1';
 const empty = { forward: 0, side: 0, sprint: false };
+interface Conversation<T> {
+  target?: T;
+  voice?: SpeechFrame;
+  busy?: boolean;
+}
+interface ActiveAction<T> {
+  target: T;
+  kind: Interaction;
+  age: number;
+  touched: boolean;
+  commit(): boolean;
+}
 
 export class FirstPersonStage<T extends string> {
   readonly root: Node;
@@ -73,6 +88,7 @@ export class FirstPersonStage<T extends string> {
   private readonly delivered?: [Node, Node];
   private readonly steam: Node[];
   private readonly order: Node;
+  private hotSteam = false;
   private readonly previousClear: Camera['clearFlags'];
   private readonly previousFog: boolean;
   private readonly oldFog: { color: Color; start: number; end: number; type: number };
@@ -85,19 +101,24 @@ export class FirstPersonStage<T extends string> {
   private flashing?: T;
   private list?: Node;
   private time = 0;
-  private effort = 0;
-  private stride = 0;
-  private lastStep = 0;
+  private readonly gait = new Gait();
+  private readonly contactPoint = new Vec3();
+  private readonly cupOffset = new Vec3(0.012, -0.092, -0.064);
+  private readonly palmOffset = new Vec3(0.016, -0.076, -0.01);
+  private readonly handleOffset = new Vec3(0.84, 0.95, 0.12);
+  private readonly armOffset = new Vec3();
+  private action?: ActiveAction<T>;
   private pressAt = -5;
   private yaw = 0;
   private pitch = -2;
   private sprintTouch = false;
-  private stretch = 0;
   private swing = 0;
   private frameTime = 1 / 60;
   private thin = false;
   private open = 0;
   private doorOpen = false;
+  private doorStart = 0;
+  private doorAt = -1;
   private disposed = false;
   private viewportKey = '';
 
@@ -299,11 +320,11 @@ export class FirstPersonStage<T extends string> {
   setOrder(at: T | undefined, phase: 'brewing' | 'ready' | 'carried' | 'collected' | 'delivered' | undefined, iced = false, receiver?: T): void {
     const point = this.places.find(({ spot }) => spot.id === at)?.spot;
     if (point) this.order.setPosition(point.x * M, ART.counter + 0.035, point.y * M - 0.075);
-    this.order.active = Boolean(point && (phase === 'ready' || phase === 'brewing'));
+    this.order.active = Boolean(point);
+    this.hotSteam = !iced && !this.goods && (phase === 'ready' || phase === 'brewing');
     this.hot.active = !this.goods && phase === 'ready' && !iced;
     this.cold.active = !this.goods && phase === 'ready' && iced;
     if (this.goods) this.goods.active = phase === 'ready';
-    this.hands.clipboard.active = phase !== 'carried' && phase !== 'collected';
     this.hands.cup.active = phase === 'carried' && !iced;
     this.hands.icedCup.active = phase === 'carried' && iced;
     this.hands.bag.active = phase === 'collected';
@@ -311,19 +332,50 @@ export class FirstPersonStage<T extends string> {
     this.delivered?.forEach((item, index) => {
       item.active = phase === 'delivered' && Boolean(recipient) && Number(iced) === index;
       if (item.active && recipient) {
-        item.setParent(recipient.node);
-        item.setPosition(recipient.grip.position);
+        item.setParent(recipient.carry);
+        item.setPosition(0, 0, 0);
       }
     });
   }
 
-  setDoor(open: boolean): void { this.doorOpen = open; }
+  setDoor(open: boolean): void {
+    if (open === this.doorOpen) return;
+    this.doorStart = this.open;
+    this.doorAt = this.time;
+    this.doorOpen = open;
+  }
 
-  feedback(target?: T): void {
+  perform(target: T, kind: Interaction, commit: () => boolean): boolean {
+    if (!this.canWalk()) return false;
+    this.travel.stop();
+    this.sound.unlock();
+    if (this.options.reduced) {
+      if (commit() && !this.disposed) this.contact(target, kind);
+      return true;
+    }
+    this.action = { target, kind, commit, age: 0, touched: false };
+    return true;
+  }
+
+  private contact(target: T, kind: Interaction): void {
     this.flashing = target;
     this.pressAt = this.time;
     if (!this.options.reduced) touchFeedback();
-    this.sound.contact();
+    this.sound.contact(kind);
+  }
+
+  private canWalk(): boolean { return !this.action && this.options.canWalk(); }
+
+  private updateAction(dt: number): void {
+    const action = this.action;
+    if (!action) return;
+    action.age += dt;
+    const { contact, end } = MOTIONS[action.kind];
+    if (!action.touched && action.age >= contact) {
+      action.touched = true;
+      if (action.commit() && !this.disposed) this.contact(action.target, action.kind);
+    }
+    if (action.age >= end) this.action = undefined;
   }
 
   suspend(): void {
@@ -333,6 +385,7 @@ export class FirstPersonStage<T extends string> {
     this.stickKnob?.setPosition(0, 0);
     this.sprintTouch = false;
     this.travel.stop();
+    this.action = undefined;
     this.sound.dispose();
   }
 
@@ -362,7 +415,7 @@ export class FirstPersonStage<T extends string> {
 
   private touchMove(event: EventTouch): void {
     const id = event.getID();
-    if (id === null) return;
+    if (id === null || !this.canWalk()) return;
     const touch = this.touches.get(id);
     if (!touch) return;
     const point = this.local(event);
@@ -378,7 +431,7 @@ export class FirstPersonStage<T extends string> {
       touch.x = point.x;
       touch.y = point.y;
       if (Math.abs(dx) + Math.abs(dy) < 0.1) return;
-      this.travel.stop();
+      if (this.travel.guided) this.travel.cancelGuide();
       this.travel.look(dx, -dy, this.options.sensitivity);
     }
   }
@@ -388,7 +441,7 @@ export class FirstPersonStage<T extends string> {
     if (id === null) return;
     const touch = this.touches.get(id);
     this.touchCancel(event);
-    if (touch && !touch.distance && touch.aim === this.focused?.id && this.focused && this.options.canWalk()) this.use(this.focused);
+    if (touch && !touch.distance && touch.aim === this.focused?.id && this.focused && this.canWalk()) this.use(this.focused);
   }
 
   private touchCancel(event: EventTouch): void {
@@ -402,14 +455,19 @@ export class FirstPersonStage<T extends string> {
   }
 
   private use(spot: StageSpot<T>): void {
-    this.travel.stop();
-    if (this.options.canInteract?.(spot) === false) return;
-    this.sound.unlock();
-    if (this.options.interact(spot) !== false && !this.disposed) this.feedback(spot.id);
+    if (!this.canWalk() || this.options.canInteract?.(spot) === false) return;
+    const kind = this.options.action?.(spot) ?? (spot.actor || spot.door ? undefined : 'inspect');
+    const commit = () => this.options.interact(spot) !== false;
+    if (kind) this.perform(spot.id, kind, commit);
+    else {
+      this.travel.stop();
+      this.sound.unlock();
+      commit();
+    }
   }
 
   private assistAction(useFocus = false): void {
-    if (!this.options.canWalk()) return;
+    if (!this.canWalk()) return;
     if (this.travel.guided) {
       this.travel.stop();
       return;
@@ -420,7 +478,7 @@ export class FirstPersonStage<T extends string> {
   }
 
   private go(spot: StageSpot<T>): void {
-    if (!this.options.canWalk() || this.options.canInteract?.(spot) === false) return;
+    if (!this.canWalk() || this.options.canInteract?.(spot) === false) return;
     this.sound.unlock();
     if (this.list) this.toggleList();
     this.travel.guide(spot);
@@ -438,47 +496,50 @@ export class FirstPersonStage<T extends string> {
     });
   }
 
-  update(dt: number, speaking?: T, recording = false): void {
+  update(dt: number, conversation: Conversation<T> = {}): void {
     if (this.disposed) return;
     const elapsed = Math.min(0.055, dt);
     this.time += elapsed;
+    this.updateAction(elapsed);
+    if (this.disposed) return;
     this.frameTime += (Math.min(dt, 0.15) - this.frameTime) * 0.026;
     if (this.time > 2.5) {
       if (this.frameTime > 0.034) this.thin = true;
       else if (this.frameTime < 0.022) this.thin = false;
     }
     const keys = this.keys;
-    const input = this.options.canWalk() ? {
+    const input = this.canWalk() ? {
       side: this.stick.x + Number(keys.has(KeyCode.KEY_D)) - Number(keys.has(KeyCode.KEY_A)),
       forward: this.stick.y + Number(keys.has(KeyCode.KEY_W)) - Number(keys.has(KeyCode.KEY_S)),
       sprint: this.sprintTouch || keys.has(KeyCode.SHIFT_LEFT) || keys.has(KeyCode.SHIFT_RIGHT),
     } : empty;
     const turn = Number(keys.has(KeyCode.ARROW_RIGHT)) - Number(keys.has(KeyCode.ARROW_LEFT));
-    if (turn && this.options.canWalk()) {
-      this.travel.stop();
+    if (turn && this.canWalk()) {
+      if (this.travel.guided) this.travel.cancelGuide();
       this.travel.look(turn * elapsed * 520, 0, this.options.sensitivity);
     }
-    const movement = this.options.canWalk()
+    const movement = this.canWalk()
       ? this.travel.step(elapsed, input, this.options.moved, (spot) => this.use(spot), this.options.reduced)
-      : { moved: 0, sprint: false };
+      : { moved: 0, sprint: false, drive: 0 };
     if (this.disposed) return;
     const { position, pitch, yaw } = this.travel;
-    this.effort += (Math.min(movement.moved / Math.max(0.0001, elapsed * 1.7), 1) - this.effort) * Math.min(1, elapsed * 10);
-    this.stride += movement.moved * 5.6;
-    if (this.stride - this.lastStep > 2.95) {
-      this.lastStep = this.stride;
-      this.sound.footfall(this.venue.open && position.x > 2.3 && position.x < this.options.grid.cols - 3.3 ? 'stone' : this.venue.footing);
-    }
-    const impact = Math.max(0, 1 - (this.time - this.pressAt) / 0.29);
-    const feedback = viewFeedback(this.time, this.stride, this.effort, movement.sprint, impact, this.options.reduced);
+    const gait = this.gait.update(movement.moved, elapsed, movement.drive, movement.sprint);
+    this.sound.mix(position, this.yaw, { x: this.options.grid.cols * 0.54, y: 2.9 }, Boolean(conversation.busy));
+    if (gait.planted) this.sound.footfall(
+      this.venue.open && position.x > 2.3 && position.x < this.options.grid.cols - 3.3 ? 'stone' : this.venue.footing);
+    const impact = Math.max(0, 1 - (this.time - this.pressAt) / 0.22);
+    const reach = this.action ? reachPose(this.action.kind, this.action.age) : 0;
+    const feedback = viewFeedback(this.time, gait.phase, gait.weight, movement.sprint, impact * 0.25, this.options.reduced);
     const delta = angleDelta(this.yaw, yaw);
-    this.yaw += delta * Math.min(1, elapsed * 17);
-    this.pitch += (pitch - this.pitch) * Math.min(1, elapsed * 16);
+    this.yaw += delta * (1 - Math.exp(-elapsed * 17));
+    this.pitch = damp(this.pitch, pitch, elapsed, 16);
     const theta = this.yaw * Math.PI / 180;
-    this.camera.node.setPosition(position.x * M + Math.cos(theta) * feedback.lateral, feedback.eye,
-      position.y * M + Math.sin(theta) * feedback.lateral);
-    this.camera.node.setRotationFromEuler(this.pitch, -this.yaw, 0);
-    const walkingEnabled = this.options.canWalk();
+    const weight = this.options.reduced ? 0 : reach * (this.action?.kind === 'inspect' ? 0.13 : 0.28);
+    this.camera.node.setPosition(position.x * M + Math.cos(theta) * feedback.lateral + Math.sin(theta) * weight,
+      feedback.eye - weight * 0.23, position.y * M + Math.sin(theta) * feedback.lateral - Math.cos(theta) * weight);
+    const pitchLean = this.options.reduced ? 0 : gait.tilt * -1.65 - reach * 1.2;
+    this.camera.node.setRotationFromEuler(this.pitch + pitchLean, -this.yaw, 0);
+    const walkingEnabled = this.canWalk();
     this.focused = walkingEnabled && !this.travel.guided
       ? this.travel.focus(this.options.spots, { yaw: this.yaw, pitch: this.pitch }) : undefined;
     const framed = feedback.fov - (this.focused && !this.options.reduced && !movement.sprint ? 1.35 : 0);
@@ -486,8 +547,7 @@ export class FirstPersonStage<T extends string> {
     this.aim.active = walkingEnabled && !this.focused;
     this.lock.active = Boolean(this.focused);
     this.updateGuidance(walkingEnabled);
-    this.updateModels(elapsed, speaking, impact);
-    this.sound.mix(position, this.yaw, { x: this.options.grid.cols * 0.54, y: 2.9 }, Boolean(speaking) || recording);
+    this.updateModels(elapsed, conversation, impact, reach, gait.arm);
     this.resize();
   }
 
@@ -520,34 +580,38 @@ export class FirstPersonStage<T extends string> {
     });
   }
 
-  private updateModels(dt: number, speaking: T | undefined, impact: number): void {
+  private updateModels(dt: number, conversation: Conversation<T>, impact: number, reach: number, armSwing: number): void {
     const reduced = this.options.reduced;
     const animated = !reduced && !this.thin;
     const { position } = this.travel;
     this.lamp.enabled = !this.thin;
     this.lamp.luminousFlux = 590 + (animated ? Math.sin(this.time * 2.3) * 21 : 0);
-    this.open += (Number(this.doorOpen) - this.open) * Math.min(1, dt * (reduced ? 80 : 6));
+    const doorProgress = reduced ? 1 : ease((this.time - this.doorAt) / 0.44);
+    this.open = this.doorStart + (Number(this.doorOpen) - this.doorStart) * doorProgress;
     for (const { spot, marker, actor, door } of this.places) {
       marker.active = this.focused?.id === spot.id || spot.id === this.guidance;
       marker.setScale(this.focused?.id === spot.id ? 1.18 : 0.76, 1, this.focused?.id === spot.id ? 1.18 : 0.76);
       if (door) door.setRotationFromEuler(0, this.open * 82, 0);
       if (!actor) continue;
-      const facing = Math.atan2(position.x - spot.x, position.y - spot.y) * 180 / Math.PI;
-      actor.node.setRotationFromEuler(0, facing, 0);
-      actor.mouth.setScale(1, speaking === spot.id ? (reduced ? 1.55 : 1 + Math.abs(Math.sin(this.time * 14)) * 1.15) : 0.47, 1);
-      if (animated) actor.head.setRotationFromEuler(Math.sin(this.time * 1.8 + spot.x) * 1.9, 0, 0);
+      const dx = position.x - spot.x, dz = position.y - spot.y + (spot.counterOffset ?? 0) / M;
+      const distance = Math.hypot(dx, dz);
+      const engaged = conversation.target === spot.id;
+      actor.animate({
+        time: this.time, dt, facing: Math.atan2(dx, dz) * 180 / Math.PI,
+        gazePitch: -Math.atan2(0.14, Math.max(0.35, distance * M)) * 180 / Math.PI,
+        engaged, nearby: distance < 3.1, voice: engaged ? conversation.voice : undefined,
+        receiving: this.action?.target === spot.id && this.action.kind === 'handoff' ? Math.max(0, reach) : 0,
+        reduced,
+      });
     }
-    this.stretch += ((reduced ? 0 : impact * 0.17) - this.stretch) * Math.min(1, dt * 17);
-    this.swing += ((reduced ? 0 : Math.sin(this.stride) * this.effort * 0.02 + angleDelta(this.yaw, this.travel.yaw) * -0.0018) - this.swing) * Math.min(1, dt * 11);
-    this.hands.arm.setPosition(0.163 + this.swing - this.stretch * 0.33, -0.255 + this.stretch * 0.85, -0.59 - this.stretch);
-    this.hands.arm.setRotationFromEuler(13 + this.stretch * 44, -11 + this.swing * 250, 10);
+    this.updateHand(dt, reach, armSwing);
     this.dust.forEach((dot, i) => {
       dot.active = animated;
       if (animated) dot.setPosition((1.6 + i * 0.94 + Math.sin(this.time * 0.35 + i) * 0.23) * M,
         1.05 + (i % 4) * 0.41 + Math.sin(this.time * 0.7 + i * 1.8) * 0.15,
         (1.7 + i * 1.68 % (this.options.grid.rows - 2)) * M);
     });
-    const steaming = animated && this.order.active && !this.cold.active && !this.goods;
+    const steaming = animated && this.order.active && this.hotSteam;
     this.steam.forEach((dot, i) => {
       dot.active = steaming;
       if (!steaming) return;
@@ -565,6 +629,43 @@ export class FirstPersonStage<T extends string> {
           source.y * M + Math.sin(phase) * spread);
       }
     });
+  }
+
+  private updateHand(dt: number, reach: number, armSwing: number): void {
+    const reduced = this.options.reduced;
+    const turn = angleDelta(this.yaw, this.travel.yaw);
+    this.swing = damp(this.swing, reduced ? 0 : -armSwing * 0.023 - turn * 0.00135, dt, 9);
+    const arm = this.hands.arm;
+    const pose = reach > 0 ? reach : 0;
+    const twirl = this.action?.kind === 'door' ? -16 : 7;
+    arm.setRotationFromEuler(13 - reach * 13, -11 + this.swing * 170, 10 - pose * twirl);
+    const current = this.action;
+    const place = current && this.places.find(({ spot }) => spot.id === current.target);
+    let x = 0.163 + this.swing, y = -0.255 + (reduced ? 0 : armSwing * 0.014), z = -0.59 + (reduced ? 0 : armSwing * 0.018);
+    if (pose && current && place) {
+      if (current.kind === 'handoff' && place.actor) this.contactPoint.set(place.actor.grip.worldPosition);
+      else if (current.kind === 'door' && place.door) Vec3.transformMat4(this.contactPoint, this.handleOffset, place.door.worldMatrix);
+      else if (current.kind === 'pickup') this.contactPoint.set(this.order.worldPosition).add3f(0, 0.011, 0);
+      else this.contactPoint.set(place.model.worldPosition).add3f(0, ART.counter + 0.06, 0.07);
+      this.camera.node.inverseTransformPoint(this.contactPoint, this.contactPoint);
+      const carry = current.kind === 'handoff' || current.kind === 'pickup';
+      const offset = carry ? this.cupOffset : this.palmOffset;
+      Vec3.transformQuat(this.armOffset, offset, arm.rotation);
+      x += (this.contactPoint.x - this.armOffset.x - x) * pose;
+      y += (this.contactPoint.y - this.armOffset.y - y) * pose;
+      z += (this.contactPoint.z - this.armOffset.z - z) * pose;
+    } else if (reach < 0) {
+      x -= reach * 0.14;
+      y += reach * 0.13;
+      z -= reach * 0.16;
+    }
+    arm.setPosition(x, y, z);
+    const stow = current && current.kind !== 'inspect' ? pose : 0;
+    const notebook = this.hands.clipboard;
+    notebook.active = stow < 0.95 && !(this.hands.cup.active || this.hands.icedCup.active || this.hands.bag.active);
+    const size = 1 - stow * 0.93;
+    notebook.setScale(size, size, size);
+    this.hands.reachSleeve();
   }
 
   dispose(): void {

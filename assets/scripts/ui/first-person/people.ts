@@ -1,5 +1,8 @@
-import { Node } from 'cc';
+import { Node, Quat, Vec3 } from 'cc';
 import { ART } from './forms';
+import { angleDelta } from '../../domain/mission/first-person';
+import { damp, ease, limit, speechPose } from '../../domain/mission/performance';
+import type { SpeechFrame } from '../../domain/mission/performance';
 import type { Point3 } from './forms';
 import { SolidMesh } from './meshes';
 import type { RoomMaterials } from './meshes';
@@ -27,31 +30,22 @@ function joint(mesh: SolidMesh, from: Point3, to: Point3, near: number, far: num
     [0.87, far, far * depth], [1, far * 0.87, far * 0.87 * depth]], tint);
 }
 
-function uniform(mesh: SolidMesh, skin: string, cloth: string, trim: string, style: Uniform): void {
-  const handY = 0.728;
-  for (const side of [-1, 1]) {
-    const x = side * 0.123;
-    mesh.loft([x, 0, 0], [[0, 0.160, 0.277, 0.056], [0.026, 0.184, 0.300, 0.056],
-      [0.071, 0.184, 0.294, 0.056], [0.138, 0.147, 0.192, 0.012]], leather, 'block');
-    const knee: Point3 = [side * 0.116, anatomy.knee, 0.014];
-    joint(mesh, [side * 0.107, anatomy.hip, -0.008], [knee[0], knee[1] - 0.028, knee[2]], 0.219, 0.160, trouser);
-    joint(mesh, [knee[0], knee[1] + 0.018, knee[2]], [x, anatomy.ankle - 0.03, -0.011], 0.157, 0.125, trouser);
-    const elbow: Point3 = [side * 0.255, 0.930, 0.026];
-    const wrist: Point3 = [side * 0.278, handY + 0.038, 0.104];
-    joint(mesh, [side * 0.194, anatomy.shoulder, -0.018], [elbow[0], elbow[1] - 0.036, elbow[2]], 0.190, 0.128, cloth);
-    joint(mesh, [elbow[0], elbow[1] + 0.026, elbow[2]], wrist, 0.129, 0.088, cloth);
-    mesh.span([wrist[0], handY + 0.065, 0.096], [wrist[0], handY + 0.024, 0.112],
-      [[0, 0.103, 0.102], [1, 0.091, 0.087]], trim, 8);
-    mesh.loft([wrist[0], handY, 0.12],
-      [[-0.044, 0.063, 0.051], [-0.021, 0.09, 0.064, 0.008], [0.016, 0.085, 0.067], [0.065, 0.071, 0.061, -0.012]], skin, 'block');
-  }
+function trousers(mesh: SolidMesh, side: number): void {
+  const x = side * 0.123;
+  mesh.loft([x, 0, 0], [[0, 0.160, 0.277, 0.056], [0.026, 0.184, 0.300, 0.056],
+    [0.071, 0.184, 0.294, 0.056], [0.138, 0.147, 0.192, 0.012]], leather, 'block');
+  const knee: Point3 = [side * 0.116, anatomy.knee, 0.014];
+  joint(mesh, [side * 0.107, anatomy.hip, -0.008], [knee[0], knee[1] - 0.028, knee[2]], 0.219, 0.160, trouser);
+  joint(mesh, [knee[0], knee[1] + 0.018, knee[2]], [x, anatomy.ankle - 0.03, -0.011], 0.157, 0.125, trouser);
+}
 
+function uniform(mesh: SolidMesh, skin: string, cloth: string, trim: string, style: Uniform): void {
   mesh.loft([0, 0, 0], [[0.728, 0.348, 0.222], [0.768, 0.405, 0.239], [0.887, 0.359, 0.215]], trouser, 'block');
   mesh.loft([0, 0, 0], [[0.792, 0.365, 0.231], [anatomy.waist, 0.344, 0.225],
     [1.075, 0.425, 0.286], [anatomy.shoulder, 0.464, 0.262], [1.199, 0.281, 0.212]], cloth, 'block');
   mesh.loft([0, 0, 0], [[1.165, 0.136, 0.126], [1.259, 0.147, 0.131]], skin);
   if (style === 'apron') {
-    mesh.loft([0, 0, 0.12], [[0.742, 0.34, 0.057], [0.878, 0.34, 0.066], [1.063, 0.246, 0.074], [1.102, 0.21, 0.055]], trim, 'block');
+    mesh.loft([0, 0, 0.12], [[0.874, 0.34, 0.066], [1.063, 0.246, 0.074], [1.102, 0.21, 0.055]], trim, 'block');
     for (const side of [-1, 1]) mesh.bevel([side * 0.09, 1.126, 0.132], [0.037, 0.12, 0.031], leather, ART.join);
     return;
   }
@@ -90,7 +84,7 @@ function hairstyle(mesh: SolidMesh, hair: string, cut: Haircut): void {
     [[0, 0.095, 0.10], [0.36, 0.148, 0.13], [0.78, 0.114, 0.112], [1, 0.061, 0.058]], hair);
 }
 
-function faceModel(skin: string, hair: string, cut: Haircut): SolidMesh {
+function faceModel(skin: string, hair: string): SolidMesh {
   const mesh = new SolidMesh();
   mesh.loft([0, 0, 0], [[anatomy.chin, 0.142, 0.139, 0.039], [0.048, 0.234, 0.231, 0.024],
     [0.130, 0.295, 0.283, 0.013], [0.220, 0.322, 0.311], [0.300, 0.310, 0.313],
@@ -101,36 +95,162 @@ function faceModel(skin: string, hair: string, cut: Haircut): SolidMesh {
     mesh.ball([side * 0.155, 0.162, -0.006], [0.063, 0.095, 0.065], skin);
     mesh.ball([x, eyeY, 0.146], [eye + 0.006, 0.034, 0.024], '#925B48');
     mesh.ball([x, eyeY - 0.003, 0.155], [eye, 0.026, 0.018], ivory);
-    mesh.ball([x, eyeY, 0.163], [0.022, 0.025, 0.012], '#312826');
-    mesh.ball([x - 0.004, eyeY + 0.005, 0.168], [0.007, 0.007, 0.005], '#F9EAD8');
     mesh.bevel([x, anatomy.brow + 0.005, 0.145], [0.056, 0.013, 0.016], hair, 0.004);
   }
   mesh.loft([0, 0, 0.133], [[anatomy.noseBase, 0.057, 0.043, 0.014], [0.15, 0.054, 0.064, 0.021],
     [0.194, 0.034, 0.034, 0.016], [0.222, 0.025, 0.022]], skin, 'soft');
-  hairstyle(mesh, hair, cut);
   return mesh;
 }
 
-export function buildActor(room: RoomMaterials, root: Node, name: string): { node: Node; mouth: Node; head: Node; grip: Node } {
-  const [skin, hair, clothes, trim, cut, style] = outfits[name] ?? outfits.Tom;
+function pivot(parent: Node, name: string, x = 0, y = 0, z = 0): Node {
   const node = new Node(name);
-  root.addChild(node);
-  node.layer = root.layer;
-  const body = new SolidMesh();
-  uniform(body, skin, clothes, trim, style);
-  room.model(node, 'Tailored uniform', body, room.character);
+  node.layer = parent.layer;
+  parent.addChild(node);
+  node.setPosition(x, y, z);
+  return node;
+}
 
-  const head = room.model(node, 'Face and hair', faceModel(skin, hair, cut), room.character);
-  head.setPosition(0, anatomy.height - anatomy.head, 0);
+function armRig(room: RoomMaterials, torso: Node, side: number, skin: string, cloth: string, trim: string) {
+  const shoulderPoint: Point3 = [side * 0.194, anatomy.shoulder, -0.018];
+  const elbowPoint: Point3 = [side * 0.255, 0.930, 0.026];
+  const handY = 0.728;
+  const wrist: Point3 = [side * 0.278, handY + 0.038, 0.104];
+  const shoulder = pivot(torso, 'Shoulder ' + side, shoulderPoint[0], shoulderPoint[1] - anatomy.waist, shoulderPoint[2]);
+  const sleeve = new SolidMesh();
+  joint(sleeve, shoulderPoint, [elbowPoint[0], elbowPoint[1] - 0.036, elbowPoint[2]], 0.190, 0.128, cloth);
+  room.model(shoulder, 'Upper sleeve', sleeve, room.character).setPosition(-shoulderPoint[0], -shoulderPoint[1], -shoulderPoint[2]);
+  const elbow = pivot(shoulder, 'Elbow ' + side, elbowPoint[0] - shoulderPoint[0], elbowPoint[1] - shoulderPoint[1], elbowPoint[2] - shoulderPoint[2]);
+  const forearm = new SolidMesh();
+  joint(forearm, [elbowPoint[0], elbowPoint[1] + 0.026, elbowPoint[2]], wrist, 0.129, 0.088, cloth);
+  forearm.span([wrist[0], handY + 0.065, 0.096], [wrist[0], handY + 0.024, 0.112],
+    [[0, 0.103, 0.102], [1, 0.091, 0.087]], trim, 8);
+  forearm.loft([wrist[0], handY, 0.12],
+    [[-0.044, 0.063, 0.051], [-0.021, 0.09, 0.064, 0.008], [0.016, 0.085, 0.067], [0.065, 0.071, 0.061, -0.012]], skin, 'block');
+  room.model(elbow, 'Forearm and hand', forearm, room.character).setPosition(-elbowPoint[0], -elbowPoint[1], -elbowPoint[2]);
+  const grip = pivot(elbow, 'Cup grip', wrist[0] - elbowPoint[0], 0.695 - elbowPoint[1], 0.189 - elbowPoint[2]);
+  const carry = pivot(grip, 'Carried item');
+  return { shoulder, elbow, grip, carry };
+}
+
+interface ActorPose {
+  time: number;
+  dt: number;
+  facing: number;
+  gazePitch: number;
+  engaged: boolean;
+  nearby: boolean;
+  voice?: SpeechFrame;
+  receiving: number;
+  reduced: boolean;
+}
+
+export function buildActor(room: RoomMaterials, root: Node, name: string) {
+  const [skin, hair, clothes, trim, cut, style] = outfits[name] ?? outfits.Tom;
+  const node = pivot(root, name);
+  const legs = [-1, 1].map((side) => {
+    const leg = new SolidMesh();
+    trousers(leg, side);
+    return room.model(node, side < 0 ? 'Left leg' : 'Right leg', leg, room.character);
+  });
+  const torso = pivot(node, 'Breathing torso', 0, anatomy.waist);
+  const upper = new SolidMesh();
+  uniform(upper, skin, clothes, trim, style);
+  room.model(torso, 'Jacket and collar', upper, room.character).setPosition(0, -anatomy.waist, 0);
+  const hem = new SolidMesh();
+  const hemPivot = pivot(torso, 'Cloth follow-through', 0, 0.014, style === 'apron' ? 0.12 : -0.084);
+  hem.loft([0, 0, 0], [[-0.145, style === 'apron' ? 0.34 : 0.301, 0.055, 0.004],
+    [-0.053, 0.339, 0.062], [0, 0.34, 0.061]], style === 'apron' ? trim : clothes, 'block');
+  room.model(hemPivot, 'Cloth hem', hem, room.character);
+  let pack: Node | undefined;
+  if (name === 'Tom' || name === 'Maya' || name === 'Alex') {
+    pack = pivot(torso, 'Travel bag follow-through', 0, 0.252, -0.148);
+    const bag = new SolidMesh();
+    bag.bevel([0, -0.12, -0.062], [0.276, 0.307, 0.148], '#675448', 0.033);
+    bag.bevel([0, -0.173, -0.132], [0.231, 0.134, 0.040], '#806651', 0.013);
+    room.model(pack, 'Travel bag', bag, room.character);
+  }
+  const [left, right] = [-1, 1].map((side) => armRig(room, torso, side, skin, clothes, trim));
+  const carry = left.carry;
+  const head = room.model(torso, 'Face and hair', faceModel(skin, hair), room.character);
+  head.setPosition(0, anatomy.height - anatomy.head - anatomy.waist, 0);
+  const hairShape = new SolidMesh();
+  hairstyle(hairShape, hair, cut);
+  const hairPivot = pivot(head, 'Hair follow-through', 0, 0.316);
+  room.model(hairPivot, 'Hair volume', hairShape, room.character).setPosition(0, -0.316, 0);
+
+  const iris = new SolidMesh();
+  const eyeY = anatomy.brow - 0.028;
+  for (const side of [-1, 1]) {
+    const x = side * anatomy.eye;
+    iris.ball([x, eyeY, 0.163], [0.022, 0.025, 0.012], '#312826');
+    iris.ball([x - 0.004, eyeY + 0.005, 0.168], [0.007, 0.007, 0.005], '#F9EAD8');
+  }
+  const eyes = room.model(head, 'Eye gaze', iris, room.character);
   const lips = new SolidMesh();
   lips.ball([0, 0, 0], [0.063, 0.026, 0.024], '#773F3B');
   const mouth = room.model(head, 'Speech mouth', lips);
   mouth.setPosition(0, 0.081, 0.151);
-  const grip = new Node('Cup grip');
-  grip.layer = node.layer;
-  node.addChild(grip);
-  grip.setPosition(-0.279, 0.695, 0.189);
-  return { node, mouth, head, grip };
+  const seed = name.charCodeAt(0) * 0.41 + name.length;
+  let yaw: number | undefined;
+  let stance: number | undefined;
+  let turning: { age: number; delta: number } | undefined;
+  let look = 0, pitch = 0, twist = 0, secondary = 0, expression = 0, gesture = 0;
+  function animate(pose: ActorPose): void {
+    const { time, dt, facing, gazePitch, engaged, nearby, voice, receiving, reduced } = pose;
+    const idle = (time + seed) * (Math.PI * 2 / 4.2);
+    const breath = reduced ? 0 : Math.sin(idle);
+    const shift = reduced ? 0 : Math.sin(idle - 0.55);
+    const { mouth: emphasis, accent } = speechPose(voice);
+    expression = damp(expression, emphasis, dt, 24);
+    gesture = damp(gesture, reduced ? 0 : accent, dt, 12);
+    yaw ??= facing;
+    if (nearby || engaged) yaw += angleDelta(yaw, facing) * (1 - Math.exp(-dt * (engaged ? 2.6 : 1)));
+    stance ??= yaw;
+    const turn = angleDelta(stance, yaw);
+    if (!turning && Math.abs(turn) > 24) turning = { age: 0, delta: limit(turn, -48, 48) };
+    let footBalance = 0;
+    if (turning) {
+      turning.age += dt;
+      const first = turning.delta > 0 ? 1 : 0;
+      for (const [index, leg] of legs.entries()) {
+        const foot = ease((turning.age - (first === index ? 0 : 0.23)) / 0.23);
+        const lift = Math.sin(foot * Math.PI) * (reduced ? 0.013 : 0.043);
+        leg.setPosition(0, lift, 0);
+        leg.setRotationFromEuler(0, stance + foot * turning.delta, 0);
+        footBalance += (index === 1 ? -1 : 1) * lift;
+      }
+      if (turning.age >= 0.46) {
+        stance += turning.delta;
+        turning = undefined;
+      }
+    } else {
+      for (const leg of legs) leg.setRotationFromEuler(0, stance, 0);
+    }
+    const sight = limit(angleDelta(yaw, facing), -22, 22);
+    look = damp(look, engaged ? sight : sight * 0.28 + shift * 3.2, dt, engaged ? 4.8 : 2.5);
+    pitch = damp(pitch, (engaged ? gazePitch : 0) + breath * (engaged ? 0.8 : 1.4) - gesture * 2.1, dt, 4.8);
+    twist = damp(twist, -look * 0.072 + shift * 1.15, dt, 3.2);
+    secondary = damp(secondary, twist, dt, 3.9);
+    const bearing = yaw * Math.PI / 180, sine = Math.sin(bearing), cosine = Math.cos(bearing);
+    const balance = shift * 0.013 + footBalance * 0.73 - receiving * 0.014;
+    torso.setPosition(balance * cosine + receiving * 0.019 * sine, anatomy.waist + breath * 0.003,
+      -balance * sine + receiving * 0.019 * cosine);
+    torso.setScale(1, 1 + breath * 0.009, 1 + breath * 0.013);
+    torso.setRotationFromEuler(breath * 0.65 + receiving * 3.2, yaw + look * 0.1, twist * 0.65);
+    head.setRotationFromEuler(pitch, look * 0.9, engaged ? twist * 0.66 : twist);
+    eyes.setPosition(limit(sight - look, -12, 12) * 0.00055, engaged ? -gazePitch * 0.0003 : 0, 0);
+    hairPivot.setRotationFromEuler(secondary * 0.62, (look * 0.072 + secondary * 0.32) * 0.75, secondary * 0.83);
+    hemPivot.setRotationFromEuler(secondary * 1.12 + breath * 0.45, 0, secondary * 0.65);
+    pack?.setRotationFromEuler(secondary, -secondary * 0.8, secondary * 1.92);
+    mouth.setScale(1 - expression * 0.135, 0.40 + expression * 1.02, 1);
+    const holding = carry.children.some((child) => child.active);
+    const offer = Math.max(receiving, holding ? 0.52 : 0);
+    left.shoulder.setRotationFromEuler(-offer * 27 + shift, offer * 6, -offer * 5);
+    left.elbow.setRotationFromEuler(-offer * 42, 0, 0);
+    right.shoulder.setRotationFromEuler(-gesture * 16 - shift, 0, gesture * 4);
+    right.elbow.setRotationFromEuler(-gesture * 29, gesture * -7, 0);
+  }
+  return { node, head, mouth, torso, grip: left.grip, carry, animate };
 }
 
 export function notebook(mesh: SolidMesh, x: number, y: number, z: number, size = 1): void {
@@ -139,12 +259,11 @@ export function notebook(mesh: SolidMesh, x: number, y: number, z: number, size 
   mesh.bevel([x, y + 0.025 * size, z - 0.087 * size], [0.074 * size, 0.016 * size, 0.037 * size], hardware, 0.005 * size);
 }
 
-export function buildHand(room: RoomMaterials, camera: Node, theme: string): { arm: Node; clipboard: Node; cup: Node; icedCup: Node; bag: Node } {
+export function buildHand(room: RoomMaterials, camera: Node, theme: string) {
   const arm = new Node('First-person hands');
   arm.layer = camera.layer;
   camera.addChild(arm);
   const hand = new SolidMesh();
-  joint(hand, [0.115, -0.174, 0.249], [0.042, -0.101, 0.063], 0.137, 0.091, '#875243');
   joint(hand, [0.053, -0.111, 0.103], [0.04, -0.1, 0.059], 0.099, 0.088, '#D2AA82');
   joint(hand, [0.042, -0.1, 0.067], [0.016, -0.076, -0.01], 0.078, 0.101, '#D79C78', 0.64);
   for (let i = 0; i < 4; i++) {
@@ -166,7 +285,32 @@ export function buildHand(room: RoomMaterials, camera: Node, theme: string): { a
     item.setPosition(0.012, -0.092, -0.064);
     item.active = false;
   }
-  return { arm, clipboard, cup, icedCup, bag };
+  const upper = new SolidMesh(), lower = new SolidMesh();
+  joint(upper, [0, 0, 0], [0, 1.03, 0], 0.149, 0.114, '#875243');
+  joint(lower, [0, -0.035, 0], [0, 1, 0], 0.116, 0.088, '#875243');
+  const upperSleeve = room.model(camera, 'First-person upper sleeve', upper);
+  const lowerSleeve = room.model(camera, 'First-person forearm', lower);
+  const shoulder = new Vec3(0.30, -0.48, -0.18), wristOffset = new Vec3(0.042, -0.101, 0.063);
+  const wrist = new Vec3(), elbow = new Vec3(), direction = new Vec3();
+  const rotation = new Quat();
+  function fitSleeve(sleeve: Node, from: Vec3, to: Vec3): void {
+    Vec3.subtract(direction, to, from);
+    const length = direction.length();
+    if (length > 0.001) Quat.rotationTo(rotation, Vec3.UNIT_Y, direction.multiplyScalar(1 / length));
+    sleeve.setPosition(from);
+    sleeve.setRotation(rotation);
+    sleeve.setScale(1, Math.max(0.001, length), 1);
+  }
+  function reachSleeve(): void {
+    Vec3.transformQuat(wrist, wristOffset, arm.rotation);
+    Vec3.add(wrist, wrist, arm.position);
+    const bend = limit((1.08 - Vec3.distance(shoulder, wrist)) / 0.72);
+    Vec3.lerp(elbow, shoulder, wrist, 0.52);
+    elbow.add3f(0.067 * bend, -0.105 * bend, 0);
+    fitSleeve(upperSleeve, shoulder, elbow);
+    fitSleeve(lowerSleeve, elbow, wrist);
+  }
+  return { arm, clipboard, cup, icedCup, bag, reachSleeve };
 }
 
 export function cupModel(iced = false): SolidMesh {

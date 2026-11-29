@@ -29,9 +29,9 @@ test('the built Cocos game loads and plays all 400 stages with every NPC voice r
         ...['content-assets', 'asset-layout', 'model', 'session', 'voice-lines']
           .map((path) => window.System.import(prefix + path + '.ts')),
       ]);
-      const { fetchCatalog, fetchScene, fetchVoice, loadBundle } = content;
+      const { fetchCatalog, fetchScene, fetchVoice, fetchVoiceMotion, loadBundle } = content;
       const { LEVELS, ROUND_LIMIT, STAGES_PER_LEVEL } = models;
-      const catalog = await fetchCatalog();
+      const [catalog, motion] = await Promise.all([fetchCatalog(), fetchVoiceMotion()]);
       const jobs = LEVELS.flatMap((level) => catalog[level].map((entry, index) => ({ level, entry, id: index + 1 })));
       const bundles = new Map();
       const assetNames = new Set(['cast', 'voice_core']);
@@ -63,6 +63,7 @@ test('the built Cocos game loads and plays all 400 stages with every NPC voice r
               }
               const recording = hasVoice(node.audio) ? node.audio : voice.dialogueVoiceFallback(node)?.audio;
               verify(hasVoice(recording), `missing playable voice for ${variant.id}/${node.audio}`);
+              verify(motion?.[recording]?.length >= 2, `missing stress timings for ${recording}`);
               if (id === 1 || id === STAGES_PER_LEVEL[level]) sampleClips.add(recording);
             }
             let steps = 0;
@@ -336,6 +337,14 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     await target(page, 'Guide · Counter');
     await tap(page, 'Guide', true);
     const [focusX, focusY] = await target(page, 'Focus reticle', true);
+    await page.waitForFunction(() => {
+      const { director, MeshRenderer, AudioSource } = window.questTest;
+      const scene = director.getScene();
+      const lily = scene.getChildByName('3D room · cafe').children.flatMap(({ children }) => children)
+        .find((node) => node.name === 'Lily');
+      const mouth = lily.getComponentsInChildren(MeshRenderer).find(({ node }) => node.name === 'Speech mouth').node;
+      return mouth.scale.y > 0.58 && scene.getComponentsInChildren(AudioSource).some((source) => source.playing && source.currentTime > 0);
+    });
     await target(page, 'Tap to speak');
     const art = await page.evaluate(() => {
       const { director, MeshRenderer } = window.questTest;
@@ -343,15 +352,18 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
       const cafe = scene.getChildByName('3D room · cafe');
       const dimensions = ['Lily', 'Avery'].map((name) => {
         const actor = cafe.children.flatMap(({ children }) => children).find((node) => node.name === name);
-        const body = actor.getChildByName('Tailored uniform').getComponent(MeshRenderer).mesh;
-        const head = actor.getChildByName('Face and hair');
-        return { grounded: actor.position.y + body.minPosition.y, top: head.position.y + head.getComponent(MeshRenderer).mesh.maxPosition.y };
+        const body = actor.getChildByName('Left leg').getComponent(MeshRenderer).mesh;
+        const torso = actor.getChildByName('Breathing torso');
+        const head = torso.getChildByName('Face and hair');
+        const hair = head.getChildByName('Hair follow-through').getChildByName('Hair volume');
+        return { grounded: actor.position.y + body.minPosition.y,
+          top: torso.position.y + head.position.y + hair.getComponent(MeshRenderer).mesh.maxPosition.y };
       });
       const ambient = director.root.pipeline.pipelineSceneData.ambient;
       return { dimensions, fill: ambient.skyColor.x, reflected: ambient.groundAlbedo.x };
     });
     assert.ok(art.fill > 0.6 && art.reflected > 0.3);
-    assert.ok(art.dimensions.every(({ grounded, top }) => Math.abs(grounded) < 0.001 && Math.abs(top - 1.65) < 0.003));
+    assert.ok(art.dimensions.every(({ grounded, top }) => Math.abs(grounded) < 0.001 && Math.abs(top - 1.65) < 0.007));
     assert.equal(await page.evaluate(() => {
       const { director, Label } = window.questTest;
       return director.getScene().getComponentsInChildren(Label)
@@ -367,14 +379,22 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     await target(page, 'The pickup light is on');
     await tap(page, 'Guide', true);
     await speak(page, 'Twelve, please.', 425);
+    const beforePickup = await page.evaluate(() => window.hapticCount);
     await tap(page, 'Take cup');
-    const held = await page.evaluate(() => {
+    const pickup = await page.evaluate(() => {
       const cc = window.questTest;
       const scene = cc.director.getScene();
-      return scene.getComponentsInChildren(cc.MeshRenderer)
-        .some(({ node }) => node.name === 'Iced coffee in hand' && node.activeInHierarchy);
+      const nodes = scene.getComponentsInChildren(cc.MeshRenderer);
+      return { held: nodes.some(({ node }) => node.name === 'Iced coffee in hand' && node.activeInHierarchy),
+        onTray: nodes.some(({ node }) => node.name === 'Iced drink' && node.activeInHierarchy), vibrations: window.hapticCount };
     });
-    assert.equal(held, true);
+    assert.deepEqual(pickup, { held: false, onTray: true, vibrations: beforePickup });
+    await page.waitForFunction(() => {
+      const { director, MeshRenderer } = window.questTest;
+      const visible = director.getScene().getComponentsInChildren(MeshRenderer)
+        .filter(({ node }) => node.activeInHierarchy).map(({ node }) => node.name);
+      return visible.includes('Iced coffee in hand') && visible.includes('Pickup tray') && !visible.includes('Iced drink');
+    });
     await tap(page, 'Guide', true);
     await target(page, 'Hand over cup');
     const beforeDelivery = await page.evaluate(() => window.hapticCount);
@@ -385,7 +405,11 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     assert.equal(await page.evaluate(() => {
       const { director, MeshRenderer } = window.questTest;
       return director.getScene().getComponentsInChildren(MeshRenderer)
-        .some(({ node }) => node.name === 'Delivered iced drink' && node.activeInHierarchy && node.parent.name === 'Avery');
+        .some(({ node }) => {
+          if (node.name !== 'Delivered iced drink' || !node.activeInHierarchy || node.parent.name !== 'Carried item') return false;
+          for (let parent = node.parent; parent; parent = parent.parent) if (parent.name === 'Avery') return true;
+          return false;
+        });
     }), true);
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
@@ -398,5 +422,37 @@ test('overview mode opens the existing map controls', { timeout: 25000 }, async 
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
     await tap(page, 'Play stage');
     await target(page, 'Field brief', true);
+  } finally { await page.close(); }
+});
+
+test('the library door waits for hand contact, then swings from its hinge', { timeout: 30000 }, async () => {
+  const page = await mobilePage();
+  try {
+    await page.addInitScript(() => localStorage.setItem('eqg_tasks_v1', JSON.stringify({
+      'street/practice': { speaking: true, state: {
+        version: 1, id: 'street', mode: 'practice', position: { x: 3, y: 1 }, brewMs: 0,
+        world: { kind: 'navigation', id: 'street', stage: 'destination', detour: false, usedHint: false },
+      } },
+    })));
+    await open(page, '?level=A1&scene=3');
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Resume practice');
+    await tap(page, 'Guide', true);
+    await target(page, 'Go through door');
+    const closed = await page.evaluate(() => {
+      const { director, MeshRenderer } = window.questTest;
+      const leaf = director.getScene().getComponentsInChildren(MeshRenderer).find(({ node }) => node.name === 'Door leaf').node;
+      return { angle: leaf.eulerAngles.y, vibrations: window.hapticCount };
+    });
+    assert.equal(closed.angle, 0);
+    await tap(page, 'Go through door');
+    assert.equal(await page.evaluate(() => window.hapticCount), closed.vibrations);
+    await target(page, 'Mission complete');
+    await page.waitForFunction(() => {
+      const { director, MeshRenderer } = window.questTest;
+      return director.getScene().getComponentsInChildren(MeshRenderer)
+        .some(({ node }) => node.name === 'Door leaf' && node.eulerAngles.y > 65);
+    });
+    assert.equal(await page.evaluate(() => window.hapticCount), closed.vibrations + 1);
   } finally { await page.close(); }
 });

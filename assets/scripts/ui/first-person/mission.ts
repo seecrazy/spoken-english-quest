@@ -15,7 +15,7 @@ export function refreshMissionStage(view: FirstPersonStage<Target>, session: Mis
     }
     case 'navigation':
       objective = world.stage === 'landmark' ? 'landmark' : world.stage === 'destination' ? 'destination' : 'guide';
-      view.setDoor(world.stage === 'destination' || world.stage === 'done');
+      view.setDoor(world.stage === 'done');
       break;
     case 'shopping':
       objective = world.stage === 'bag' ? 'bag' : world.looked ? 'vendor' : 'shelf';

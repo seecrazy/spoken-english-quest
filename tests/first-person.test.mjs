@@ -6,6 +6,7 @@ import { fieldPlan } from '../assets/scripts/domain/mission/field.ts';
 import { distance, MAPS, sameTile, walkable } from '../assets/scripts/domain/mission/maps.ts';
 import { Progress } from '../assets/scripts/domain/progress.ts';
 import { ART, axisBetween, bevelBox, lip, profile } from '../assets/scripts/ui/first-person/forms.ts';
+import { Gait, MOTIONS, reachPose, speechPose } from '../assets/scripts/domain/mission/performance.ts';
 
 const idle = { forward: 0, side: 0, sprint: false };
 
@@ -76,6 +77,56 @@ test('manual movement stops at furniture and movement overrides a route', () => 
   assert.ok(sameTile(tileAt(view.position), map.start));
   assert.ok(view.position.x <= 2.32);
   assert.equal(view.focus(map.spots), undefined);
+});
+
+test('movement eases into its stride and settles after releasing the controls', () => {
+  const map = { cols: 12, rows: 12, start: { x: 5, y: 8 }, spots: [], blocks: [] };
+  const view = new FirstPersonTravel(map, map.start);
+  const walking = { forward: 1, side: 0, sprint: false };
+  const gait = new Gait();
+  const dt = 1 / 60;
+  const step = (controls) => view.step(dt, controls, () => {}, assert.fail);
+  const first = step(walking);
+  assert.ok(first.moved > 0 && first.moved < 0.01);
+  assert.ok(gait.update(first.moved, dt, first.drive, false).tilt > 0);
+  let last = first, plants = 0;
+  for (let i = 0; i < 42; i++) {
+    last = step(walking);
+    const pose = gait.update(last.moved, dt, last.drive, false);
+    if (pose.planted) plants++;
+  }
+  assert.ok(last.moved > first.moved * 4);
+  assert.ok(plants >= 2);
+  const braking = step(idle);
+  assert.ok(braking.moved > 0 && braking.moved < last.moved);
+  for (let i = 0; i < 30; i++) step(idle);
+  assert.equal(step(idle).moved, 0);
+});
+
+test('reach poses anticipate, hold at the contact frame and settle without overshoot', () => {
+  for (const [kind, { contact, end }] of Object.entries(MOTIONS)) {
+    assert.equal(reachPose(kind, 0), 0);
+    assert.ok(reachPose(kind, contact * 0.27) < 0);
+    assert.equal(reachPose(kind, contact), 1);
+    assert.equal(reachPose(kind, contact + 0.05), 1);
+    assert.ok(reachPose(kind, end - 0.10) < 1);
+    assert.equal(reachPose(kind, end), 0);
+  }
+});
+
+test('the shipped NPC stress timings have spaced mouth beats and one dominant gesture', () => {
+  const timings = JSON.parse(readFileSync(new URL('../assets/resources/first-person/voice-motion.json', import.meta.url), 'utf8'));
+  assert.ok(Object.keys(timings).length > 1700);
+  for (const [id, [dominant, ...beats]] of Object.entries(timings)) {
+    assert.ok(beats.includes(dominant), id);
+    assert.ok(beats.every((beat, i) => Number.isInteger(beat) && beat >= 0 && (!i || beat - beats[i - 1] >= 8)), id);
+  }
+  const pose = (seconds) => speechPose({ seconds, timing: [25, 10, 25, 44] });
+  assert.deepEqual(pose(0.66), { mouth: 0, accent: 0 });
+  assert.deepEqual(pose(0.40), { mouth: 1, accent: 0 });
+  assert.deepEqual(pose(1), { mouth: 1, accent: 1 });
+  assert.deepEqual(pose(1.76), { mouth: 1, accent: 0 });
+  assert.deepEqual(speechPose(undefined), { mouth: 0, accent: 0 });
 });
 
 test('guidance measures the walk around furniture and turns before stepping', () => {

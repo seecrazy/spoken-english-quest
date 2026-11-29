@@ -1,6 +1,7 @@
 import type { Camera, Node } from 'cc';
 import { fieldPlan } from '../../domain/mission/field';
 import type { FieldTarget } from '../../domain/mission/field';
+import type { SpeechFrame } from '../../domain/mission/performance';
 import type { Settings } from '../../domain/progress';
 import { FirstPersonStage } from './stage';
 
@@ -26,7 +27,9 @@ export class FirstPersonField {
 
   setGoal(id: FieldTarget): void { this.stage.setGuidance(id); }
   complete(): void { this.stage.setOrder(undefined, 'collected'); }
-  update(dt: number, speaking: boolean, recording: boolean): void { this.stage.update(dt, speaking ? 'speak' : undefined, recording); }
+  update(dt: number, engaged: boolean, voice: SpeechFrame | undefined, busy: boolean): void {
+    this.stage.update(dt, { target: engaged ? 'speak' : undefined, voice, busy });
+  }
   suspend(): void { this.stage.suspend(); }
   dispose(): void { this.stage.dispose(); }
 }

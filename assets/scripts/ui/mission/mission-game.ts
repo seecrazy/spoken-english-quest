@@ -13,6 +13,8 @@ import { heardReply } from '../../voice/voice';
 import { button, card, frame, text } from '../draw';
 import { CELL, MissionMap } from './map-view';
 import { FirstPersonStage } from '../first-person/stage';
+import { tileProgress } from '../../domain/mission/performance';
+import type { Interaction, SpeechFrame } from '../../domain/mission/performance';
 import { refreshMissionStage } from '../first-person/mission';
 
 const paper = '#F4E9CD';
@@ -31,6 +33,7 @@ interface Options {
   speak(line: string, target: Target, replay: boolean): string | undefined;
   silence(): void;
   talking(): boolean;
+  performance(): SpeechFrame | undefined;
   effect(name: 'tap' | 'retry'): void;
   reducedMotion: boolean;
 }
@@ -47,6 +50,7 @@ export class MissionGame {
   private route: Tile[] = [];
   private destination?: Hotspot;
   private travel = 0;
+  private firstStep = true;
   private clock = 0;
   private note = '';
   private recording?: Recording;
@@ -88,9 +92,10 @@ export class MissionGame {
         sound: options.settings.sound, guideList: true,
         canWalk: () => this.live && !this.completed && !this.recording,
         canInteract: (spot) => this.session.target !== spot.id || Boolean(this.actionLabel()),
+        action: (spot) => this.session.target === spot.id ? this.actionMotion(spot.id) : undefined,
         moved: (tile) => this.moveFirstPerson(tile),
         interact: (spot) => {
-          if (this.session.target === spot.id) return this.commit(spot.id, false);
+          if (this.session.target === spot.id) return this.commit(spot.id);
           this.destination = spot;
           return this.arrive();
         },
@@ -108,7 +113,8 @@ export class MissionGame {
     if (!this.live) return;
     const elapsed = Math.min(dt, 0.06);
     this.clock += elapsed;
-    this.firstPerson?.update(dt, this.options.talking() ? this.session.target : undefined, Boolean(this.recording));
+    this.firstPerson?.update(dt, { target: this.session.target, voice: this.options.performance(),
+      busy: Boolean(this.recording) || this.options.talking() });
     this.world?.speakAt(this.session.target, this.options.talking(), this.recording === 'listening');
     const motion = !this.options.reducedMotion;
     if (this.completed) {
@@ -129,7 +135,7 @@ export class MissionGame {
     if (session.tick(elapsed * 1000)) {
       this.note = 'The pickup light is on. Go claim your drink.';
       if (session.target === 'pickup' && !this.recording) this.speak();
-      if (this.cafe && !this.recording) this.options.effect('tap');
+      if (this.cafe && !this.recording && !this.firstPerson) this.options.effect('tap');
       this.save();
       if (this.recording) {
         this.world?.refresh(session);
@@ -148,10 +154,12 @@ export class MissionGame {
     this.travel += elapsed / 0.142;
     const time = Math.min(this.travel, 1);
     const dx = next.x - from.x;
-    this.world.drawPlayer({ x: from.x + dx * time, y: from.y + (next.y - from.y) * time }, this.clock, motion, dx, elapsed);
+    const progress = tileProgress(time, this.firstStep, this.route.length === 1);
+    this.world.drawPlayer({ x: from.x + dx * progress, y: from.y + (next.y - from.y) * progress }, this.clock, motion, dx, elapsed);
     if (time < 1) return;
     session.move(next);
     this.route.shift();
+    this.firstStep = false;
     this.travel = 0;
     if (!this.route.length) this.arrive();
   }
@@ -216,7 +224,10 @@ export class MissionGame {
     this.rejected = false;
     this.session.clearInteraction();
     this.route = stride ? [stride, ...path] : path;
-    if (!stride) this.travel = 0;
+    if (!stride) {
+      this.travel = 0;
+      this.firstStep = true;
+    }
     this.destination = spot;
     this.world?.cursor(this.route[this.route.length - 1], this.route);
     if (!this.route.length) this.arrive();
@@ -253,15 +264,26 @@ export class MissionGame {
     return accepted;
   }
 
-  private commit(target: Hotspot['id'], feedback = true): boolean {
+  private requestCommit(target: Target): void {
+    if (this.firstPerson) this.firstPerson.perform(target, this.actionMotion(target), () => this.commit(target));
+    else this.commit(target);
+  }
+
+  private actionMotion(target: Target): Interaction {
+    if (target === 'pickup' || target === 'bag') return 'pickup';
+    if (target === 'friend') return 'handoff';
+    if (target === 'destination') return 'door';
+    return 'inspect';
+  }
+
+  private commit(target: Hotspot['id']): boolean {
     if (this.recording || !this.session.interact(target, true)) return false;
     this.note = this.session.reply.note;
     this.speak();
-    if (feedback) this.firstPerson?.feedback(target);
     if (this.cafe) {
       this.rejected = target === 'friend' && !this.session.stars;
       if (this.rejected) this.world?.rejectDelivery();
-      if (!this.session.stars) this.options.effect(this.rejected ? 'retry' : 'tap');
+      if (!this.session.stars && !this.firstPerson) this.options.effect(this.rejected ? 'retry' : 'tap');
     }
     this.save();
     this.render();
@@ -414,8 +436,8 @@ export class MissionGame {
         text(control, action, 9, 2, 606, 65, 26, '#FFF2CD', true, true);
         control.on(Node.EventType.TOUCH_START, () => control.setScale(0.986, 0.966, 1));
         control.on(Node.EventType.TOUCH_CANCEL, () => control.setScale(1, 1, 1));
-        control.on(Node.EventType.TOUCH_END, () => { control.setScale(1, 1, 1); this.commit(target); });
-      } else button(hud, action, 24, 170, 624, 55, () => this.commit(target), true);
+        control.on(Node.EventType.TOUCH_END, () => { control.setScale(1, 1, 1); this.requestCommit(target); });
+      } else button(hud, action, 24, 170, 624, 55, () => this.requestCommit(target), true);
     }
     if (this.session.acceptsSpeech()) {
       const mic = card(hud, 24, action ? 234 : 193, 623, 73, this.cafe ? '#D89963' : '#E8A76D', 22);
