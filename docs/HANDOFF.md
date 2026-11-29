@@ -15,7 +15,8 @@
 - `people.ts` 构建 NPC、第一人称手和手持道具，口型与 NPC 播放状态联动。`fixtures.ts` 组装柜面托盘、任务台和带铰链门扇，取货与递杯使用共用的商品网格尺寸。空气、蒸汽、接触粒子和路径标记各自复用网格。持续低帧率时关闭点光源与粒子，并减少显示的路径标记数。60 FPS 是引擎目标，低端设备的实际帧率需要在微信真机采样。 [3D 资产造型规范](GAMEPLAY.md#3d-资产造型规范)
 - `spatial-audio.ts` 通过 Web Audio 或微信提供的 WebAudioContext 合成环境音与材质脚步。环境循环首尾交叉淡化，有明显距离或角度变化时才更新声像参数，语音播放和录音流程中降低环境声。单次有效交互产生一次短震动。浏览器验证 Web Audio 节点与模拟振动接口，微信真机另行验收。
 - `assets/scripts/domain/mission/performance.ts` 维护落脚相位、交互曲线与重音动作。`stage.ts` 的接触帧提交动作，`people.ts` 通过腰、肩、肘、头部和眼睛的独立枢轴执行。动作在接触前随场景挂起取消。接触后的完成状态由原任务存档处理。
-- 配音替换后运行 `python3 tools/prepare-voice-motion.py`。工具通过 FFmpeg 分析 40 毫秒音频能量帧并生成 `first-person/voice-motion.json`，记录每段最强重音与间隔至少 320 毫秒的口型重音。`Quest` 使用播放中的实际时间驱动动作，备用配音使用实际加载的录音标识。数据可随录音重新生成。
+- 配音替换后运行 `python3 tools/prepare-voice-motion.py`。工具通过 FFmpeg 分析 40 毫秒音频能量帧并生成 `first-person/voice-motion.json`，记录主重音、间隔至少 320 毫秒的口型重音和至少 200 毫秒的停顿。`Quest` 使用实际播放时间驱动动作，备用配音使用实际加载的录音标识。
+- `assets/scripts/domain/mission/expression.ts` 维护六套表情、头部角度和动作节奏。普通台本可用 NPC 节点的 `expression` 覆盖默认选取，许可值为 `calm`、`curious`、`friendly`、`serious`、`sad`、`surprised`。默认按实际口播台词选择。A1-16 的两个开场在内容生成器中指定了表情，已生成的录音无需替换。
 
 - `maps.ts` 定义每张地图的可行走区域、出生点、角色热区及 `variant`。`variant` 决定关卡入口和可复用的原台本语音。`navigation.ts` 负责问路、复述、地标和到达。`shopping.ts` 负责价格、数量、预算、付款和取货。
 - 练习与正式任务都只接收麦克风识别结果。普通对话用 **What to say** 显示 `hint`，**Example** 展开节点的 `example`。专属任务用当前世界状态的 `guidance()` 生成目标和例句。普通对话和专属任务的提示均可免费查看。独立完成是专属地图部分三星目标的条件，专属地图只在展开例句时记录提示使用。玩家在走近角色后听 NPC 语音，随后用麦克风作答。没有识别服务时入口说明设备限制。

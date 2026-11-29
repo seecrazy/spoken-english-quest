@@ -63,7 +63,7 @@ test('the built Cocos game loads and plays all 400 stages with every NPC voice r
               }
               const recording = hasVoice(node.audio) ? node.audio : voice.dialogueVoiceFallback(node)?.audio;
               verify(hasVoice(recording), `missing playable voice for ${variant.id}/${node.audio}`);
-              verify(motion?.[recording]?.length >= 2, `missing stress timings for ${recording}`);
+              verify(motion?.[recording]?.[1]?.length && Array.isArray(motion[recording][2]), `missing expression timings for ${recording}`);
               if (id === 1 || id === STAGES_PER_LEVEL[level]) sampleClips.add(recording);
             }
             let steps = 0;
@@ -336,16 +336,23 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     await tap(page, 'Speaking practice');
     await target(page, 'Guide · Counter');
     await tap(page, 'Guide', true);
-    const [focusX, focusY] = await target(page, 'Focus reticle', true);
     await page.waitForFunction(() => {
       const { director, MeshRenderer, AudioSource } = window.questTest;
       const scene = director.getScene();
       const lily = scene.getChildByName('3D room · cafe').children.flatMap(({ children }) => children)
         .find((node) => node.name === 'Lily');
-      const mouth = lily.getComponentsInChildren(MeshRenderer).find(({ node }) => node.name === 'Speech mouth').node;
-      return mouth.scale.y > 0.58 && scene.getComponentsInChildren(AudioSource).some((source) => source.playing && source.currentTime > 0);
+      const features = lily.getComponentsInChildren(MeshRenderer).map(({ node }) => node);
+      const mouth = features.find((node) => node.name === 'Speech mouth');
+      const smile = features.find((node) => node.name === 'Right mouth corner');
+      const eyebrow = features.find((node) => node.name === 'Right eyebrow');
+      const viewport = scene.getChildByName('Canvas').getComponentsInChildren(window.questTest.UITransform)
+        .find(({ node }) => node.name === 'First-person viewport').node;
+      const unobstructed = !viewport.getChildByName('Focus reticle').activeInHierarchy;
+      return mouth.scale.y > 0.58 && smile.eulerAngles.z > 5 && eyebrow.position.y > 0.254 &&
+        unobstructed && scene.getComponentsInChildren(AudioSource).some((source) => source.playing && source.currentTime > 0);
     });
     await target(page, 'Tap to speak');
+    const [focusX, focusY] = await target(page, 'Focus reticle', true);
     const art = await page.evaluate(() => {
       const { director, MeshRenderer } = window.questTest;
       const scene = director.getScene();
@@ -357,13 +364,21 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
         const head = torso.getChildByName('Face and hair');
         const hair = head.getChildByName('Hair follow-through').getChildByName('Hair volume');
         return { grounded: actor.position.y + body.minPosition.y,
-          top: torso.position.y + head.position.y + hair.getComponent(MeshRenderer).mesh.maxPosition.y };
+          top: torso.position.y + head.position.y + hair.getComponent(MeshRenderer).mesh.maxPosition.y * head.scale.y };
       });
       const ambient = director.root.pipeline.pipelineSceneData.ambient;
       return { dimensions, fill: ambient.skyColor.x, reflected: ambient.groundAlbedo.x };
     });
     assert.ok(art.fill > 0.6 && art.reflected > 0.3);
     assert.ok(art.dimensions.every(({ grounded, top }) => Math.abs(grounded) < 0.001 && Math.abs(top - 1.65) < 0.007));
+    await page.waitForFunction(() => {
+      const cc = window.questTest;
+      const lily = cc.director.getScene().getChildByName('3D room · cafe').children.flatMap(({ children }) => children)
+        .find((node) => node.name === 'Lily');
+      const head = lily.getChildByName('Breathing torso').getChildByName('Face and hair');
+      const left = head.getChildByName('Left eyelids'), right = head.getChildByName('Right eyelids');
+      return left.scale.y < 0.26 && left.scale.y === right.scale.y;
+    });
     assert.equal(await page.evaluate(() => {
       const { director, Label } = window.questTest;
       return director.getScene().getComponentsInChildren(Label)

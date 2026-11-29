@@ -120,7 +120,10 @@ def basic_dialog(level, idx, letter, parts):
         question, sample = parts[turn:turn+2]
         expect = alternatives(sample, level, idx)
         following = 1 if level == "A1" and idx == 19 and expect[0].startswith(("my name", "i am", "i live", "i like")) else 0
-        dialog += [npc(question), player(0.65 if level == "A1" else 0.9, f"Try saying: {sample}", sample,
+        line = npc(question)
+        if level == "A1" and idx == 16 and turn == 0:
+            line["expression"] = ("sad", "surprised")[letter]
+        dialog += [line, player(0.65 if level == "A1" else 0.9, f"Try saying: {sample}", sample,
                                          phrases=[phrase("Include the key detail from this turn", expect, following)])]
     if level == "A2" and letter == 1:
         recap = parts[5]

@@ -4,7 +4,7 @@ export type Point3 = readonly [number, number, number];
 export type Ring = readonly [height: number, width: number, depth: number, frontOffset?: number];
 
 const unit = TILE_METRES / 4;
-const head = 0.44;
+const height = 1.65;
 export const ART = {
   unit,
   edge: unit / 12,
@@ -13,7 +13,7 @@ export const ART = {
   ceiling: unit * 11,
   counter: unit * 3,
   person: {
-    head, height: head * 3.75, chin: 0.012, noseBase: 0.130, brow: 0.248, hairline: 0.366,
+    head: height / 4, height, referenceHead: 0.44, chin: 0.012, noseBase: 0.130, brow: 0.248, hairline: 0.366,
     eye: 0.060, ankle: 0.135, knee: 0.456, hip: 0.782, waist: 0.884, shoulder: 1.164,
   },
 } as const;

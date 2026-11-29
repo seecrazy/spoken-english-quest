@@ -1,6 +1,8 @@
 import { Node, Quat, Vec3 } from 'cc';
 import { ART } from './forms';
 import { angleDelta } from '../../domain/mission/first-person';
+import { blinkAt, DialogueExpression, glanceAt, HEAD_LIMITS, HeadMotion } from '../../domain/mission/expression';
+import type { Expression } from '../../domain/mission/expression';
 import { damp, ease, limit, speechPose } from '../../domain/mission/performance';
 import type { SpeechFrame } from '../../domain/mission/performance';
 import type { Point3 } from './forms';
@@ -61,7 +63,7 @@ function hairstyle(mesh: SolidMesh, hair: string, cut: Haircut): void {
   const deep = cut === 'bob' || cut === 'bun' || cut === 'coils';
   mesh.loft([0, 0, 0], [[deep ? 0.23 : 0.291, deep ? 0.363 : 0.344, deep ? 0.285 : 0.282, -0.09],
     [0.357, 0.370, 0.317, -0.037], [0.399, 0.326, 0.277, -0.021],
-    [0.427, 0.238, 0.205, -0.027], [anatomy.head, 0.111, 0.114, -0.043]], hair, 'soft', 14);
+    [0.427, 0.238, 0.205, -0.027], [anatomy.referenceHead, 0.111, 0.114, -0.043]], hair, 'soft', 14);
   if (cut === 'crop') {
     mesh.loft([0, 0, 0.064], [[0.346, 0.297, 0.169], [0.392, 0.286, 0.151], [0.411, 0.182, 0.106]], hair, 'block');
   } else {
@@ -84,19 +86,12 @@ function hairstyle(mesh: SolidMesh, hair: string, cut: Haircut): void {
     [[0, 0.095, 0.10], [0.36, 0.148, 0.13], [0.78, 0.114, 0.112], [1, 0.061, 0.058]], hair);
 }
 
-function faceModel(skin: string, hair: string): SolidMesh {
+function faceModel(skin: string): SolidMesh {
   const mesh = new SolidMesh();
   mesh.loft([0, 0, 0], [[anatomy.chin, 0.142, 0.139, 0.039], [0.048, 0.234, 0.231, 0.024],
     [0.130, 0.295, 0.283, 0.013], [0.220, 0.322, 0.311], [0.300, 0.310, 0.313],
     [anatomy.hairline, 0.283, 0.279, -0.007], [0.411, 0.206, 0.210, -0.012]], skin, 'soft', 16);
-  const eye = anatomy.eye, eyeY = anatomy.brow - 0.028;
-  for (const side of [-1, 1]) {
-    const x = side * eye;
-    mesh.ball([side * 0.155, 0.162, -0.006], [0.063, 0.095, 0.065], skin);
-    mesh.ball([x, eyeY, 0.146], [eye + 0.006, 0.034, 0.024], '#925B48');
-    mesh.ball([x, eyeY - 0.003, 0.155], [eye, 0.026, 0.018], ivory);
-    mesh.bevel([x, anatomy.brow + 0.005, 0.145], [0.056, 0.013, 0.016], hair, 0.004);
-  }
+  for (const side of [-1, 1]) mesh.ball([side * 0.155, 0.162, -0.006], [0.063, 0.095, 0.065], skin);
   mesh.loft([0, 0, 0.133], [[anatomy.noseBase, 0.057, 0.043, 0.014], [0.15, 0.054, 0.064, 0.021],
     [0.194, 0.034, 0.034, 0.016], [0.222, 0.025, 0.022]], skin, 'soft');
   return mesh;
@@ -108,6 +103,55 @@ function pivot(parent: Node, name: string, x = 0, y = 0, z = 0): Node {
   parent.addChild(node);
   node.setPosition(x, y, z);
   return node;
+}
+
+function faceRig(room: RoomMaterials, head: Node, hair: string) {
+  const eyeY = anatomy.brow - 0.028;
+  const features = [-1, 1].map((side) => {
+    const eyes = pivot(head, side < 0 ? 'Left eyelids' : 'Right eyelids', side * anatomy.eye, eyeY, 0.146);
+    const socket = new SolidMesh();
+    socket.ball([0, 0, 0], [anatomy.eye + 0.007, 0.034, 0.025], '#825343');
+    socket.ball([0, -0.003, 0.0085], [anatomy.eye, 0.026, 0.018], ivory);
+    room.model(eyes, 'Eye white and lid edge', socket, room.character);
+    const dark = new SolidMesh();
+    dark.ball([0, 0, 0.017], [0.022, 0.025, 0.012], '#312826');
+    dark.ball([-0.004, 0.005, 0.022], [0.007, 0.007, 0.005], '#F5E9D7');
+    const iris = room.model(eyes, 'Eye gaze', dark, room.character);
+    const browShape = new SolidMesh();
+    browShape.span([-0.027, -0.0005, -0.005], [0.027, 0, -0.005],
+      [[0, 0.005, 0.006], [0.25, 0.011, 0.011], [0.72, 0.010, 0.009], [1, 0.005, 0.005]], hair, 8);
+    const brow = room.model(head, side < 0 ? 'Left eyebrow' : 'Right eyebrow', browShape, room.character);
+    const lip = new SolidMesh();
+    lip.span([0, 0, 0], [side * 0.023, 0, -0.004],
+      [[0, 0.006, 0.010], [0.38, 0.005, 0.009], [1, 0.0027, 0.004]], '#773F3B', 8);
+    const corner = room.model(head, side < 0 ? 'Left mouth corner' : 'Right mouth corner', lip, room.character);
+    return { side, eyes, iris, brow, corner };
+  });
+
+  const lips = new SolidMesh();
+  lips.ball([0, 0, 0], [0.045, 0.022, 0.018], '#6D3834');
+  const mouth = room.model(head, 'Speech mouth', lips, room.character);
+  mouth.setPosition(0, 0.081, 0.151);
+
+  function apply(expression: Readonly<Expression>, opening: number, blink: number, gazeX: number, gazeY: number): void {
+    const width = expression.width - opening * 0.12;
+    const mouthHeight = Math.min(1.36, expression.jaw + opening * (1.19 - expression.jaw * 0.31));
+    const step = opening * 0.0016;
+    mouth.setScale(width, mouthHeight, 1);
+    mouth.setPosition(0, 0.081 - step, 0.151);
+    for (const { side, eyes, iris, brow, corner } of features) {
+      eyes.setScale(1, expression.aperture * (1 - blink * 0.96), 1);
+      iris.active = blink < 0.90;
+      iris.setPosition(gazeX, gazeY - expression.gazeDown, 0);
+      const raise = side < 0 ? expression.browLeft : expression.browRight;
+      brow.setPosition(side * (anatomy.eye - expression.browPinch), anatomy.brow + 0.005 + raise, 0.150);
+      brow.setRotationFromEuler(0, -side * 4, side * expression.browSlope);
+      corner.setPosition(side * 0.011 * width, 0.081 - step, 0.152);
+      corner.setScale(width, 1, 1);
+      corner.setRotationFromEuler(0, 0, side * (expression.corner - opening * 1.7));
+    }
+  }
+  return apply;
 }
 
 function armRig(room: RoomMaterials, torso: Node, side: number, skin: string, cloth: string, trim: string) {
@@ -171,43 +215,37 @@ export function buildActor(room: RoomMaterials, root: Node, name: string) {
   }
   const [left, right] = [-1, 1].map((side) => armRig(room, torso, side, skin, clothes, trim));
   const carry = left.carry;
-  const head = room.model(torso, 'Face and hair', faceModel(skin, hair), room.character);
+  const head = room.model(torso, 'Face and hair', faceModel(skin), room.character);
   head.setPosition(0, anatomy.height - anatomy.head - anatomy.waist, 0);
+  const headScale = anatomy.head / anatomy.referenceHead;
+  head.setScale(headScale, headScale, headScale);
   const hairShape = new SolidMesh();
   hairstyle(hairShape, hair, cut);
   const hairPivot = pivot(head, 'Hair follow-through', 0, 0.316);
   room.model(hairPivot, 'Hair volume', hairShape, room.character).setPosition(0, -0.316, 0);
+  const face = faceRig(room, head, hair);
+  const acting = new DialogueExpression(), neck = new HeadMotion();
 
-  const iris = new SolidMesh();
-  const eyeY = anatomy.brow - 0.028;
-  for (const side of [-1, 1]) {
-    const x = side * anatomy.eye;
-    iris.ball([x, eyeY, 0.163], [0.022, 0.025, 0.012], '#312826');
-    iris.ball([x - 0.004, eyeY + 0.005, 0.168], [0.007, 0.007, 0.005], '#F9EAD8');
-  }
-  const eyes = room.model(head, 'Eye gaze', iris, room.character);
-  const lips = new SolidMesh();
-  lips.ball([0, 0, 0], [0.063, 0.026, 0.024], '#773F3B');
-  const mouth = room.model(head, 'Speech mouth', lips);
-  mouth.setPosition(0, 0.081, 0.151);
   const seed = name.charCodeAt(0) * 0.41 + name.length;
   let yaw: number | undefined;
   let stance: number | undefined;
   let turning: { age: number; delta: number } | undefined;
-  let look = 0, pitch = 0, twist = 0, secondary = 0, expression = 0, gesture = 0;
+  let twist = 0, secondary = 0, opening = 0, gesture = 0, gaze = 0;
   function animate(pose: ActorPose): void {
     const { time, dt, facing, gazePitch, engaged, nearby, voice, receiving, reduced } = pose;
     const idle = (time + seed) * (Math.PI * 2 / 4.2);
     const breath = reduced ? 0 : Math.sin(idle);
     const shift = reduced ? 0 : Math.sin(idle - 0.55);
     const { mouth: emphasis, accent } = speechPose(voice);
-    expression = damp(expression, emphasis, dt, 24);
-    gesture = damp(gesture, reduced ? 0 : accent, dt, 12);
+    const expression = acting.update(time, engaged ? voice : undefined);
+    const motion = reduced ? 0.35 : 1;
+    opening = damp(opening, emphasis, dt, 24);
+    gesture = damp(gesture, reduced ? 0 : accent * expression.gesture, dt, 12);
     yaw ??= facing;
     if (nearby || engaged) yaw += angleDelta(yaw, facing) * (1 - Math.exp(-dt * (engaged ? 2.6 : 1)));
     stance ??= yaw;
-    const turn = angleDelta(stance, yaw);
-    if (!turning && Math.abs(turn) > 24) turning = { age: 0, delta: limit(turn, -48, 48) };
+    const stanceDelta = angleDelta(stance, yaw);
+    if (!turning && Math.abs(stanceDelta) > 24) turning = { age: 0, delta: limit(stanceDelta, -48, 48) };
     let footBalance = 0;
     if (turning) {
       turning.age += dt;
@@ -226,23 +264,29 @@ export function buildActor(room: RoomMaterials, root: Node, name: string) {
     } else {
       for (const leg of legs) leg.setRotationFromEuler(0, stance, 0);
     }
-    const sight = limit(angleDelta(yaw, facing), -22, 22);
-    look = damp(look, engaged ? sight : sight * 0.28 + shift * 3.2, dt, engaged ? 4.8 : 2.5);
-    pitch = damp(pitch, (engaged ? gazePitch : 0) + breath * (engaged ? 0.8 : 1.4) - gesture * 2.1, dt, 4.8);
-    twist = damp(twist, -look * 0.072 + shift * 1.15, dt, 3.2);
+    const sight = limit(angleDelta(yaw, facing), -HEAD_LIMITS.yaw, HEAD_LIMITS.yaw);
+    const turn = neck.update(time, {
+      yaw: engaged ? sight : (sight * 0.28 + shift * 3.2) * motion,
+      pitch: (engaged ? gazePitch : 0) + (expression.pitch + breath * 0.8 + expression.nod * accent) * motion,
+      roll: (expression.roll + shift * 1.2 - sight * 0.06) * motion,
+    });
+    twist = damp(twist, -turn.yaw * 0.072 + shift * 1.15, dt, 3.2);
     secondary = damp(secondary, twist, dt, 3.9);
     const bearing = yaw * Math.PI / 180, sine = Math.sin(bearing), cosine = Math.cos(bearing);
     const balance = shift * 0.013 + footBalance * 0.73 - receiving * 0.014;
     torso.setPosition(balance * cosine + receiving * 0.019 * sine, anatomy.waist + breath * 0.003,
       -balance * sine + receiving * 0.019 * cosine);
     torso.setScale(1, 1 + breath * 0.009, 1 + breath * 0.013);
-    torso.setRotationFromEuler(breath * 0.65 + receiving * 3.2, yaw + look * 0.1, twist * 0.65);
-    head.setRotationFromEuler(pitch, look * 0.9, engaged ? twist * 0.66 : twist);
-    eyes.setPosition(limit(sight - look, -12, 12) * 0.00055, engaged ? -gazePitch * 0.0003 : 0, 0);
-    hairPivot.setRotationFromEuler(secondary * 0.62, (look * 0.072 + secondary * 0.32) * 0.75, secondary * 0.83);
+    torso.setRotationFromEuler(breath * 0.65 + receiving * 3.2 + expression.lean * motion, yaw, twist * 0.65);
+    head.setRotationFromEuler(turn.pitch, turn.yaw, turn.roll);
+    const glance = glanceAt(time, seed, voice) * (seed % 2 > 1 ? 1 : -1) * 0.004 * motion;
+    gaze = damp(gaze, glance, dt, 7);
+    const gazeX = limit((sight - turn.yaw) * (engaged ? 0.00043 : 0.00023) + gaze, -0.007, 0.007);
+    const gazeY = engaged ? limit((turn.pitch - gazePitch) * 0.00036, -0.004, 0.004) : 0;
+    face(expression, opening, blinkAt(time, seed), gazeX, gazeY);
+    hairPivot.setRotationFromEuler(secondary * 0.62, (turn.yaw * 0.072 + secondary * 0.32) * 0.75, secondary * 0.83);
     hemPivot.setRotationFromEuler(secondary * 1.12 + breath * 0.45, 0, secondary * 0.65);
     pack?.setRotationFromEuler(secondary, -secondary * 0.8, secondary * 1.92);
-    mouth.setScale(1 - expression * 0.135, 0.40 + expression * 1.02, 1);
     const holding = carry.children.some((child) => child.active);
     const offer = Math.max(receiving, holding ? 0.52 : 0);
     left.shoulder.setRotationFromEuler(-offer * 27 + shift, offer * 6, -offer * 5);
@@ -250,7 +294,7 @@ export function buildActor(room: RoomMaterials, root: Node, name: string) {
     right.shoulder.setRotationFromEuler(-gesture * 16 - shift, 0, gesture * 4);
     right.elbow.setRotationFromEuler(-gesture * 29, gesture * -7, 0);
   }
-  return { node, head, mouth, torso, grip: left.grip, carry, animate };
+  return { node, grip: left.grip, carry, animate };
 }
 
 export function notebook(mesh: SolidMesh, x: number, y: number, z: number, size = 1): void {

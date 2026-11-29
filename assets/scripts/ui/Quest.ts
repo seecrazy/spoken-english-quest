@@ -7,14 +7,15 @@ import type { MissionId } from '../domain/mission/maps';
 import { MissionGame } from './mission/mission-game';
 import { loadDialog, pickVariant } from '../domain/dialog';
 import { LEVELS, ROUND_LIMIT, STAGE_COUNT, STAGES_PER_LEVEL, validStage, VARIANT_COUNT } from '../domain/model';
-import type { Catalog, Level, NpcNode, Scene, Variant, VoiceSample } from '../domain/model';
+import type { Catalog, DialogueEmotion, Level, NpcNode, Scene, Variant, VoiceSample } from '../domain/model';
 import { Progress } from '../domain/progress';
 import { sceneKey, Session } from '../domain/session';
 import type { Checkpoint } from '../domain/session';
 import { heardReply, onSuspended, openVoiceSettings, Voice } from '../voice/voice';
 import { launchQuery, publishRank, rankingContext, reward, share, supportsReward, wechatOptions } from '../voice/wechat-platform';
 import type { FieldTarget } from '../domain/mission/field';
-import type { SpeechFrame, VoiceTiming } from '../domain/mission/performance';
+import { expressionFor } from '../domain/mission/expression';
+import type { SpeechFrame } from '../domain/mission/performance';
 import { FieldMap } from './mission/field-map';
 import { FirstPersonField } from './first-person/field';
 import { prepareFirstPersonMaterial } from './first-person/meshes';
@@ -56,7 +57,7 @@ export class Quest extends Component {
   private voiceCaption?: string;
   private voiceBriefing?: string;
   private voicePending = false;
-  private voiceTiming?: VoiceTiming;
+  private voicePerformance?: Omit<SpeechFrame, 'seconds'>;
   private npcAudioUnavailable = false;
   private timer?: ReturnType<typeof setTimeout>;
   private audioGeneration = 0;
@@ -117,7 +118,8 @@ export class Quest extends Component {
   }
 
   private voiceFrame(): SpeechFrame | undefined {
-    return this.audio.playing ? { seconds: this.audio.currentTime, timing: this.voiceTiming } : undefined;
+    if (!this.audio.playing || !this.voicePerformance) return;
+    return { ...this.voicePerformance, seconds: this.audio.currentTime };
   }
 
   private reducedMotion(): boolean {
@@ -493,7 +495,7 @@ export class Quest extends Component {
         if (!replay && lastVoice === key) return voice.line;
         lastVoice = key;
         this.stopAudio();
-        this.playVoice(async () => ({ clip: await fetchVoice(voice.audio), key: voice.audio }),
+        this.playVoice(async () => ({ clip: await fetchVoice(voice.audio), key: voice.audio, emotion: expressionFor(voice.line) }),
           () => {}, () => this.mission?.voiceUnavailable());
         return voice.line;
       },
@@ -767,7 +769,7 @@ export class Quest extends Component {
     this.soundtrack.music();
     const generation = this.audioGeneration;
     this.playVoice(async () => {
-      try { return { clip: await fetchVoice(node.audio), key: node.audio }; }
+      try { return { clip: await fetchVoice(node.audio), key: node.audio, emotion: expressionFor(node.line, node.expression) }; }
       catch (error) {
         const fallback = dialogueVoiceFallback(node);
         if (!fallback || generation !== this.audioGeneration) throw error;
@@ -777,7 +779,7 @@ export class Quest extends Component {
           this.voiceBriefing = node.briefing ?? node.line.slice(fallback.line.length).replace(/^\s*Here is the situation\.\s*/, '').trim();
           this.game();
         }
-        return { clip: audio, key: fallback.audio };
+        return { clip: audio, key: fallback.audio, emotion: expressionFor(fallback.line, node.expression) };
       }
     }, () => ended?.(), () => {
       this.npcAudioUnavailable = true;
@@ -786,7 +788,7 @@ export class Quest extends Component {
     });
   }
 
-  private playVoice(load: () => Promise<{ clip: AudioClip; key: string }>, ended: () => void, failed: () => void): void {
+  private playVoice(load: () => Promise<{ clip: AudioClip; key: string; emotion: DialogueEmotion }>, ended: () => void, failed: () => void): void {
     const generation = this.audioGeneration;
     this.voicePending = true;
     let done = false;
@@ -803,15 +805,17 @@ export class Quest extends Component {
     };
     this.timer = setTimeout(missing, 7000);
     const profiles = fetchVoiceMotion();
-    void load().then(({ clip, key }) => {
+    void load().then(({ clip, key, emotion }) => {
       if (generation !== this.audioGeneration || done || !this.isValid) return;
       clearTimeout(this.timer);
       this.audio.clip = clip;
+      const duration = clip.getDuration();
+      this.voicePerformance = { id: generation, duration, emotion };
       void profiles.then((table) => {
-        if (generation === this.audioGeneration && !done) this.voiceTiming = table?.[key];
+        if (generation === this.audioGeneration && !done) this.voicePerformance = { id: generation, duration, emotion, timing: table?.[key] };
       });
       this.audio.node.once(AudioSource.EventType.ENDED, finish, this);
-      this.timer = setTimeout(finish, Math.max(1250, (clip.getDuration() + 0.65) * 1000));
+      this.timer = setTimeout(finish, Math.max(1250, (duration + 0.65) * 1000));
       this.audio.play();
     }).catch(missing);
   }
@@ -819,7 +823,7 @@ export class Quest extends Component {
   private stopAudio(): void {
     this.audioGeneration++;
     this.voicePending = false;
-    this.voiceTiming = undefined;
+    this.voicePerformance = undefined;
     clearTimeout(this.timer);
     if (this.audio?.isValid) {
       this.audio.node.off(AudioSource.EventType.ENDED, undefined, this);

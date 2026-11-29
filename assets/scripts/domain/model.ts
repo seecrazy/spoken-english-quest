@@ -8,6 +8,7 @@ export function validStage(level: Level, id: number): boolean {
   return LEVELS.includes(level) && Number.isInteger(id) && id >= 1 && id <= STAGES_PER_LEVEL[level];
 }
 export type Quality = 'good' | 'ok';
+export type DialogueEmotion = 'calm' | 'curious' | 'friendly' | 'serious' | 'sad' | 'surprised';
 export const ROUND_LIMIT: Record<Level, number> = { A1: 5, A2: 8, B1: 12, B2: 15, C1: 18, C2: 20 };
 
 export interface PhraseSet {
@@ -33,6 +34,7 @@ export interface NpcLine {
   spokenFallback?: { audio: string; line: string };
   briefing?: string;
   interruptible?: boolean;
+  expression?: DialogueEmotion;
 }
 export interface PlayerLine {
   speaker: 'player';

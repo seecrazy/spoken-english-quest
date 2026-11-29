@@ -1,3 +1,5 @@
+import type { DialogueEmotion } from '../model';
+
 export const limit = (value: number, min = 0, max = 1): number => Math.max(min, Math.min(max, value));
 export const ease = (value: number): number => {
   const t = limit(value);
@@ -52,9 +54,13 @@ export function reachPose(kind: Interaction, age: number): number {
   return 1 - ease((age - heldUntil) / (end - heldUntil));
 }
 
-export type VoiceTiming = readonly number[];
+export type VoiceTiming = readonly [accent: number, beats: readonly number[], pauses: readonly number[]];
+export const VOICE_FRAME_SECONDS = 0.04;
 export interface SpeechFrame {
+  readonly id: number;
   readonly seconds: number;
+  readonly duration: number;
+  readonly emotion: DialogueEmotion;
   readonly timing?: VoiceTiming;
 }
 
@@ -63,13 +69,14 @@ function accentShape(seconds: number, peak: number, before: number, after: numbe
 }
 
 export function speechPose(frame: SpeechFrame | undefined): { mouth: number; accent: number } {
-  if (!frame?.timing?.length) return { mouth: 0, accent: 0 };
+  if (!frame?.timing) return { mouth: 0, accent: 0 };
   const { seconds, timing } = frame;
   let mouth = 0;
-  for (let i = 1; i < timing.length; i++) {
-    const delta = timing[i] * 0.04 - seconds;
+  for (const beat of timing[1]) {
+    const peak = beat * VOICE_FRAME_SECONDS;
+    const delta = peak - seconds;
     if (delta > 0.09) break;
-    if (delta > -0.12) mouth = Math.max(mouth, accentShape(seconds, timing[i] * 0.04, 0.09, 0.12));
+    if (delta > -0.12) mouth = Math.max(mouth, accentShape(seconds, peak, 0.09, 0.12));
   }
-  return { mouth, accent: accentShape(seconds, timing[0] * 0.04, 0.24, 0.34) };
+  return { mouth, accent: accentShape(seconds, timing[0] * VOICE_FRAME_SECONDS, 0.24, 0.34) };
 }

@@ -16,6 +16,7 @@
         {
           "speaker": "npc",
           "line": "Hi. We started ten minutes ago.",
+          "expression": "sad",
           "audio": "A1_16_A_1"
         },
         {
@@ -98,6 +99,7 @@
         {
           "speaker": "npc",
           "line": "Oh! You bumped into me.",
+          "expression": "surprised",
           "audio": "A1_16_B_1"
         },
         {

@@ -544,8 +544,9 @@ export class FirstPersonStage<T extends string> {
       ? this.travel.focus(this.options.spots, { yaw: this.yaw, pitch: this.pitch }) : undefined;
     const framed = feedback.fov - (this.focused && !this.options.reduced && !movement.sprint ? 1.35 : 0);
     this.camera.fov += (framed - this.camera.fov) * Math.min(1, elapsed * 10);
-    this.aim.active = walkingEnabled && !this.focused;
-    this.lock.active = Boolean(this.focused);
+    const showReticle = walkingEnabled && !conversation.voice;
+    this.aim.active = showReticle && !this.focused;
+    this.lock.active = showReticle && Boolean(this.focused);
     this.updateGuidance(walkingEnabled);
     this.updateModels(elapsed, conversation, impact, reach, gait.arm);
     this.resize();

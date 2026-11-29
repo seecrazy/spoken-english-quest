@@ -7,13 +7,14 @@ import { distance, MAPS, sameTile, walkable } from '../assets/scripts/domain/mis
 import { Progress } from '../assets/scripts/domain/progress.ts';
 import { ART, axisBetween, bevelBox, lip, profile } from '../assets/scripts/ui/first-person/forms.ts';
 import { Gait, MOTIONS, reachPose, speechPose } from '../assets/scripts/domain/mission/performance.ts';
+import { blinkAt, DialogueExpression, EXPRESSION_BLEND, EXPRESSION_HOLD, EXPRESSIONS, expressionFor, glanceAt, HeadMotion } from '../assets/scripts/domain/mission/expression.ts';
 
 const idle = { forward: 0, side: 0, sprint: false };
 
-test('the shared scale keeps four art modules per tile and a 3.75-head character', () => {
+test('the shared scale keeps four art modules per tile and a four-head character', () => {
   const { unit, person } = ART;
   assert.equal(unit * 4, TILE_METRES);
-  assert.equal(person.height / person.head, 3.75);
+  assert.equal(person.height / person.head, 4);
   const thirds = [person.noseBase - person.chin, person.brow - person.noseBase, person.hairline - person.brow];
   assert.ok(thirds.every((section) => Math.abs(section - 0.118) < 1e-8));
   assert.ok(person.ankle < person.knee && person.knee < person.hip && person.hip < person.shoulder);
@@ -117,16 +118,77 @@ test('reach poses anticipate, hold at the contact frame and settle without overs
 test('the shipped NPC stress timings have spaced mouth beats and one dominant gesture', () => {
   const timings = JSON.parse(readFileSync(new URL('../assets/resources/first-person/voice-motion.json', import.meta.url), 'utf8'));
   assert.ok(Object.keys(timings).length > 1700);
-  for (const [id, [dominant, ...beats]] of Object.entries(timings)) {
+  for (const [id, [dominant, beats, pauses]] of Object.entries(timings)) {
     assert.ok(beats.includes(dominant), id);
     assert.ok(beats.every((beat, i) => Number.isInteger(beat) && beat >= 0 && (!i || beat - beats[i - 1] >= 8)), id);
+    assert.ok(pauses.every((pause, i) => Number.isInteger(pause) && pause > 0 && (!i || pause > pauses[i - 1])), id);
   }
-  const pose = (seconds) => speechPose({ seconds, timing: [25, 10, 25, 44] });
+  const pose = (seconds) => speechPose({ seconds, timing: [25, [10, 25, 44], []] });
   assert.deepEqual(pose(0.66), { mouth: 0, accent: 0 });
   assert.deepEqual(pose(0.40), { mouth: 1, accent: 0 });
   assert.deepEqual(pose(1), { mouth: 1, accent: 1 });
   assert.deepEqual(pose(1.76), { mouth: 1, accent: 0 });
   assert.deepEqual(speechPose(undefined), { mouth: 0, accent: 0 });
+});
+
+test('the six acting presets can be selected from the line or an explicit script direction', () => {
+  assert.equal(expressionFor('The entrance is down the hall.'), 'calm');
+  assert.equal(expressionFor('What would you choose?'), 'curious');
+  assert.equal(expressionFor('Hi there! What would you like?'), 'friendly');
+  assert.equal(expressionFor('We need to check the evidence.'), 'serious');
+  assert.equal(expressionFor('I’m sorry to hear about the delay.'), 'sad');
+  assert.equal(expressionFor('Oh! I did not expect that.'), 'surprised');
+  assert.equal(expressionFor('Oh! I did not expect that.', 'calm'), 'calm');
+  assert.ok(EXPRESSIONS.surprised.width >= 1 && EXPRESSIONS.surprised.jaw < 0.7);
+  const { variants } = JSON.parse(readFileSync(new URL('../assets/voice_a1_2/A1_16.json', import.meta.url), 'utf8'));
+  assert.deepEqual(variants.map(({ dialog }) => dialog[0].expression), ['sad', 'surprised']);
+});
+
+test('expressions blend at a phrase cue and keep the complete expression for 0.8 seconds', () => {
+  const acting = new DialogueExpression();
+  const friendly = { id: 1, duration: 2, emotion: 'friendly', seconds: 0.04, timing: [35, [8, 35], [22]] };
+  const question = { ...friendly, id: 2, emotion: 'curious' };
+  assert.deepEqual(acting.update(0, friendly), EXPRESSIONS.calm);
+  const half = acting.update(EXPRESSION_BLEND / 2, friendly);
+  assert.ok(half.corner > 0 && half.corner < EXPRESSIONS.friendly.corner);
+  assert.deepEqual(acting.update(EXPRESSION_BLEND, friendly), EXPRESSIONS.friendly);
+  const holdEnds = EXPRESSION_BLEND + EXPRESSION_HOLD;
+  assert.deepEqual(acting.update(holdEnds - 0.001, question), EXPRESSIONS.friendly);
+  acting.update(holdEnds + 0.01, { ...question, seconds: 0.58 });
+  assert.equal(acting.emotion, 'friendly');
+  acting.update(holdEnds + 0.31, { ...question, seconds: 0.86 });
+  assert.equal(acting.emotion, 'curious');
+});
+
+test('mild surprise settles on a pause without re-triggering the same recording', () => {
+  const acting = new DialogueExpression();
+  const surprise = { id: 3, duration: 3, emotion: 'surprised', seconds: 0.04, timing: [25, [25, 48], [37]] };
+  acting.update(0, surprise);
+  acting.update(1.17, { ...surprise, seconds: 1.17 });
+  assert.equal(acting.emotion, 'surprised');
+  acting.update(1.43, { ...surprise, seconds: 1.43 });
+  assert.equal(acting.emotion, 'calm');
+  acting.update(2.85, { ...surprise, seconds: 2.93 });
+  assert.equal(acting.emotion, 'calm');
+});
+
+test('neck turns ease toward limited angles and natural blinks are spaced three to four seconds apart', () => {
+  const neck = new HeadMotion(), goal = { yaw: 80, pitch: -40, roll: 45 };
+  assert.deepEqual(neck.update(0, goal), { yaw: 0, pitch: 0, roll: 0 });
+  assert.ok(neck.update(0.05, goal).yaw < 1);
+  assert.ok(neck.update(0.29, goal).yaw < 25);
+  assert.deepEqual(neck.update(0.7, goal), { yaw: 25, pitch: -15, roll: 12 });
+  const blinks = [];
+  let closed = false;
+  for (let i = 0; i < 2400; i++) {
+    const at = i * 0.01, next = blinkAt(at, 1) > 0.85;
+    if (next && !closed) blinks.push(at);
+    closed = next;
+  }
+  assert.ok(blinks.length >= 6);
+  assert.ok(blinks.slice(1).every((at, i) => at - blinks[i] >= 3 && at - blinks[i] <= 4));
+  assert.equal(glanceAt(6.7, 0, { id: 1, duration: 3, emotion: 'calm', seconds: 1 }), 0);
+  assert.ok(glanceAt(6.7, 0) > 0.9);
 });
 
 test('guidance measures the walk around furniture and turns before stepping', () => {

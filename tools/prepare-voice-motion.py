@@ -1,4 +1,4 @@
-"""Derive compact NPC stress timings from the shipped recordings."""
+"""Derive compact NPC stress and pause timings from the shipped recordings."""
 from array import array
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -40,8 +40,18 @@ def analyze(path):
         if all(abs(peak - other) >= MIN_GAP for other in selected):
             selected.append(peak)
     strongest = selected[0] if selected else energy.index(loudest)
+    quiet = max(160, loudest * 0.12)
+    pauses = []
+    start = None
+    for frame, level in enumerate(energy):
+        if level < quiet and start is None:
+            start = frame
+        elif level >= quiet and start is not None:
+            if start > 0 and frame - start >= 5:
+                pauses.append((start + frame) // 2)
+            start = None
     key = f'cue:{path.stem}' if path.parent.name == 'voice' else path.stem
-    return key, [strongest, *sorted(selected or [strongest])]
+    return key, [strongest, sorted(selected or [strongest]), pauses]
 
 
 def main():
