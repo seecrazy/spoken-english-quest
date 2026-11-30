@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: I am sorry, I cannot come on Friday.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I am sorry, I cannot come on Friday."
         },
         {
@@ -54,7 +54,7 @@
               }
             ]
           },
-          "hint": "Try saying: Could we have dinner on Saturday?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Could we have dinner on Saturday?"
         },
         {
@@ -77,7 +77,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, the same time is fine.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, the same time is fine."
         },
         {
@@ -115,7 +115,7 @@
               }
             ]
           },
-          "hint": "Try saying: Thank you, but I have to work.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Thank you, but I have to work."
         },
         {
@@ -137,7 +137,7 @@
               }
             ]
           },
-          "hint": "Try saying: I can come next Sunday.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I can come next Sunday."
         },
         {
@@ -161,7 +161,7 @@
               }
             ]
           },
-          "hint": "Try saying: Eleven would be fine.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Eleven would be fine."
         },
         {
@@ -177,6 +177,9 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "eleven next sunday works for me",
+                  "sunday me",
+                  "11 next sunday works for me",
                   "eleven would be fine",
                   "eleven be",
                   "11 would be fine",
@@ -185,8 +188,8 @@
               }
             ]
           },
-          "hint": "Confirm it again: Eleven would be fine.",
-          "example": "Eleven would be fine."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "Eleven next Sunday works for me."
         },
         {
           "speaker": "npc",

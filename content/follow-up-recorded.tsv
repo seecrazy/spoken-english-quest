@@ -2,13 +2,13 @@ detail|A1_03_B_3|Exactly. Is there anything else I can help with?
 clarify|A1_03_A_3|That’s right. Do you need me to repeat anything?
 confirm|cue:confirm|Can you confirm?
 farewell|A2_03_B_5|Thank you. That is all I need.
-question|B2_01_B_3|I see. Which part of the change worries you?
-assumption|C2_11_B_3|Someone here thinks there is a simpler explanation. How would you reply?
-risk|B2_11_A_4|What would you do if the first attempt did not work?
+question|cue:what-do-you-think|What do you think?
+assumption|cue:c2-intro-b|Let us pin down what is at stake.
+risk|cue:c2-intro-a|The decision depends on how we frame this.
 downside|B2_01_C_3|I appreciate the concern. What would be difficult for people?
 alternative|cue:c2-next-b|What would be a practical next step?
 owner|cue:c2-next-c|Let us move to action.
-check|B2_01_A_5|What condition would make you comfortable moving forward?
-evidence|B2_11_A_2|What makes that important in this case?
+check|cue:c2-next-c|Let us move to action.
+evidence|cue:c2-intro-c|We have time for one precise account.
 revise|B2_01_B_5|What condition would make you revisit that compromise?
 conclude|C2_11_B_6|What is one point you would want recorded?

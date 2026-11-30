@@ -36,7 +36,7 @@
               }
             ]
           },
-          "hint": "Try saying: May twelfth works.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "May twelfth works."
         },
         {
@@ -58,7 +58,7 @@
               }
             ]
           },
-          "hint": "Try saying: It is in May.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It is in May."
         },
         {
@@ -80,7 +80,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I am free.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I am free."
         },
         {
@@ -120,7 +120,7 @@
               }
             ]
           },
-          "hint": "Try saying: June fourth.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "June fourth."
         },
         {
@@ -144,7 +144,7 @@
               }
             ]
           },
-          "hint": "Try saying: The fourth.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "The fourth."
         },
         {
@@ -165,7 +165,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I can.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I can."
         },
         {

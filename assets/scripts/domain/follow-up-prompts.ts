@@ -33,16 +33,16 @@ export const FOLLOW_UP_RECORDINGS = {
     "line": "Thank you. That is all I need."
   },
   "question": {
-    "audio": "B2_01_B_3",
-    "line": "I see. Which part of the change worries you?"
+    "audio": "cue:what-do-you-think",
+    "line": "What do you think?"
   },
   "assumption": {
-    "audio": "C2_11_B_3",
-    "line": "Someone here thinks there is a simpler explanation. How would you reply?"
+    "audio": "cue:c2-intro-b",
+    "line": "Let us pin down what is at stake."
   },
   "risk": {
-    "audio": "B2_11_A_4",
-    "line": "What would you do if the first attempt did not work?"
+    "audio": "cue:c2-intro-a",
+    "line": "The decision depends on how we frame this."
   },
   "downside": {
     "audio": "B2_01_C_3",
@@ -57,12 +57,12 @@ export const FOLLOW_UP_RECORDINGS = {
     "line": "Let us move to action."
   },
   "check": {
-    "audio": "B2_01_A_5",
-    "line": "What condition would make you comfortable moving forward?"
+    "audio": "cue:c2-next-c",
+    "line": "Let us move to action."
   },
   "evidence": {
-    "audio": "B2_11_A_2",
-    "line": "What makes that important in this case?"
+    "audio": "cue:c2-intro-c",
+    "line": "We have time for one precise account."
   },
   "revise": {
     "audio": "B2_01_B_5",
@@ -73,3 +73,325 @@ export const FOLLOW_UP_RECORDINGS = {
     "line": "What is one point you would want recorded?"
   }
 } as const;
+export const BASIC_FOLLOW_UPS: Readonly<Record<string, readonly [string, string]>> = {
+  "A1_01_A": [
+    "Where are you from?",
+    "where are you from"
+  ],
+  "A1_01_B": [
+    "What time is your flight?",
+    "what time is your flight"
+  ],
+  "A1_02_A": [
+    "Where should I show my passport?",
+    "show my passport"
+  ],
+  "A1_02_B": [
+    "What languages do you speak?",
+    "what languages"
+  ],
+  "A1_03_A": [
+    "How far is it from here?",
+    "how far"
+  ],
+  "A1_03_B": [
+    "Is the elevator on this floor?",
+    "elevator on this floor"
+  ],
+  "A1_04_A": [
+    "How much is the latte?",
+    "how much"
+  ],
+  "A1_04_B": [
+    "How long will it take?",
+    "how long"
+  ],
+  "A1_05_A": [
+    "Can I pay by card?",
+    "pay by card"
+  ],
+  "A1_05_B": [
+    "How much is that altogether?",
+    "how much"
+  ],
+  "A1_06_A": [
+    "What time does the movie end?",
+    "what time does the movie end"
+  ],
+  "A1_06_B": [
+    "Which gate does it leave from?",
+    "which gate"
+  ],
+  "A1_07_A": [
+    "Can you text me your number too?",
+    "text me your number"
+  ],
+  "A1_07_B": [
+    "Should I write the number here?",
+    "write the number here"
+  ],
+  "A1_08_A": [
+    "Who is your favorite singer?",
+    "favorite singer"
+  ],
+  "A1_08_B": [
+    "Which place do you like best?",
+    "which place"
+  ],
+  "A1_09_A": [
+    "When is the tennis class?",
+    "when is the tennis class"
+  ],
+  "A1_09_B": [
+    "Do you speak Spanish too?",
+    "speak spanish"
+  ],
+  "A1_10_A": [
+    "Which building do you live in?",
+    "which building"
+  ],
+  "A1_10_B": [
+    "Do you need my postcode too?",
+    "need my postcode"
+  ],
+  "A1_11_A": [
+    "What school do you go to?",
+    "what school"
+  ],
+  "A1_11_B": [
+    "Who does Dan work with?",
+    "who does dan work with"
+  ],
+  "A1_12_A": [
+    "Will it rain all day?",
+    "rain all day"
+  ],
+  "A1_12_B": [
+    "Is it warm there?",
+    "is it warm there"
+  ],
+  "A1_13_A": [
+    "What time shall we meet?",
+    "what time shall we meet"
+  ],
+  "A1_13_B": [
+    "What time does the workshop start?",
+    "what time does the workshop start"
+  ],
+  "A1_14_A": [
+    "Can I have a glass too?",
+    "have a glass"
+  ],
+  "A1_14_B": [
+    "How much is the bottle?",
+    "how much"
+  ],
+  "A1_15_A": [
+    "Where did you find the gift?",
+    "where did you find"
+  ],
+  "A1_15_B": [
+    "Where did you find my bag?",
+    "where did you find"
+  ],
+  "A1_16_A": [
+    "What page are we on?",
+    "what page"
+  ],
+  "A1_16_B": [
+    "Did I hurt your arm?",
+    "hurt your arm"
+  ],
+  "A1_17_A": [
+    "How do you spell key?",
+    "how do you spell"
+  ],
+  "A1_17_B": [
+    "Can you spell backpack for me?",
+    "spell backpack"
+  ],
+  "A1_18_A": [
+    "What time will I see you tomorrow?",
+    "what time will i see you"
+  ],
+  "A1_18_B": [
+    "What time does your train arrive?",
+    "what time does your train arrive"
+  ],
+  "A1_19_A": [
+    "Can I ask about this job?",
+    "ask about this job"
+  ],
+  "A1_19_B": [
+    "What do you like to cook?",
+    "what do you like to cook"
+  ],
+  "A1_20_A": [
+    "Do you live nearby?",
+    "live nearby"
+  ],
+  "A1_20_B": [
+    "When can we meet again?",
+    "when can we meet again"
+  ],
+  "A2_01_A": [
+    "Could I see the drink menu?",
+    "drink menu"
+  ],
+  "A2_01_B": [
+    "Can I get a bottle of water with that?",
+    "bottle of water"
+  ],
+  "A2_02_A": [
+    "Is breakfast included with the room?",
+    "breakfast included"
+  ],
+  "A2_02_B": [
+    "Is the locker big enough for my bag?",
+    "locker big enough"
+  ],
+  "A2_03_A": [
+    "Should I come back if I get a fever?",
+    "come back if"
+  ],
+  "A2_03_B": [
+    "How long should I wait if it still hurts?",
+    "how long should i wait"
+  ],
+  "A2_04_A": [
+    "When will I get the refund?",
+    "when will i get the refund"
+  ],
+  "A2_04_B": [
+    "Can I test the replacement first?",
+    "test the replacement"
+  ],
+  "A2_05_A": [
+    "What time on Thursday works best?",
+    "what time on thursday"
+  ],
+  "A2_05_B": [
+    "How early should I arrive on Friday?",
+    "how early should i arrive"
+  ],
+  "A2_06_A": [
+    "Which platform is the Brighton train on?",
+    "which platform"
+  ],
+  "A2_06_B": [
+    "Where does the Oxford bus leave from?",
+    "where does the oxford bus leave"
+  ],
+  "A2_07_A": [
+    "What time do you usually have breakfast?",
+    "what time do you usually"
+  ],
+  "A2_07_B": [
+    "What do you do before bed?",
+    "what do you do before bed"
+  ],
+  "A2_08_A": [
+    "Can we check the price of the mug again?",
+    "check the price"
+  ],
+  "A2_08_B": [
+    "When does the next train leave?",
+    "when does the next train leave"
+  ],
+  "A2_09_A": [
+    "Have you been to that museum?",
+    "have you been to"
+  ],
+  "A2_09_B": [
+    "Do you know another trail near the park?",
+    "another trail"
+  ],
+  "A2_10_A": [
+    "What should we bring to drink?",
+    "what should we bring"
+  ],
+  "A2_10_B": [
+    "Which bus stops at the station?",
+    "which bus"
+  ],
+  "A2_11_A": [
+    "Can you bring something to drink?",
+    "bring something to drink"
+  ],
+  "A2_11_B": [
+    "Should I buy the tickets in advance?",
+    "buy the tickets in advance"
+  ],
+  "A2_12_A": [
+    "Should I bring anything to dinner?",
+    "bring anything to dinner"
+  ],
+  "A2_12_B": [
+    "Where should we meet for the walk?",
+    "where should we meet"
+  ],
+  "A2_13_A": [
+    "Where should I leave my bag?",
+    "where should i leave my bag"
+  ],
+  "A2_13_B": [
+    "Where can I change before swimming?",
+    "where can i change"
+  ],
+  "A2_14_A": [
+    "Will the technician call before arriving?",
+    "call before arriving"
+  ],
+  "A2_14_B": [
+    "How long will the repair take?",
+    "how long will the repair take"
+  ],
+  "A2_15_A": [
+    "How long does standard shipping take?",
+    "how long does standard shipping take"
+  ],
+  "A2_15_B": [
+    "Can I track the parcel online?",
+    "track the parcel"
+  ],
+  "A2_16_A": [
+    "Could you check how the cake was prepared?",
+    "check how the cake"
+  ],
+  "A2_16_B": [
+    "Could you check what the rice was cooked in?",
+    "check what the rice"
+  ],
+  "A2_17_A": [
+    "Should I bring anything to the appointment?",
+    "bring anything to the appointment"
+  ],
+  "A2_17_B": [
+    "Do I need to show my boarding pass again?",
+    "show my boarding pass"
+  ],
+  "A2_18_A": [
+    "Can I leave a number in case you find it?",
+    "leave a number"
+  ],
+  "A2_18_B": [
+    "How can I contact the driver?",
+    "contact the driver"
+  ],
+  "A2_19_A": [
+    "Would you like me to show you on the map?",
+    "show you on the map"
+  ],
+  "A2_19_B": [
+    "Would you like me to point out the doors?",
+    "point out the doors"
+  ],
+  "A2_20_A": [
+    "Is my old ticket valid on the new train?",
+    "old ticket valid"
+  ],
+  "A2_20_B": [
+    "Will there be an extra charge for the room?",
+    "extra charge"
+  ]
+};

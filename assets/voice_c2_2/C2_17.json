@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about register.",
-            "example": "I think the main issue is register.",
+            "hint": "Give your view on register and point to a fact from the case.",
+            "example": "I think we should look at register, given that specialists and visitors ask about the same result.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -82,8 +82,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because specialists and visitors ask about the same result.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because specialists and visitors ask about the same result.",
             "onPass": "n2"
           },
           "n1h": {
@@ -113,7 +113,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider register.",
+            "example": "I see your point. However, specialists and visitors ask about the same result.",
             "onPass": "n2"
           },
           "n2": {
@@ -140,6 +140,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "give an accessible reformulation",
+                    "accessible reformulation",
+                    "reformulation"
+                  ]
                 }
               ]
             },
@@ -173,8 +183,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could give an accessible reformulation.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by register where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -209,7 +219,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "The bottom line is that we should give an accessible reformulation.",
             "onPass": "n5"
           },
@@ -270,8 +280,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about register.",
-            "example": "I think the main issue is register.",
+            "hint": "Give your view on register and point to a fact from the case.",
+            "example": "I think we should look at register, given that students and teachers need different explanations of a policy.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -302,8 +312,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because students and teachers need different explanations of a policy.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because students and teachers need different explanations of a policy.",
             "onPass": "n2"
           },
           "n1h": {
@@ -333,7 +343,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider register.",
+            "example": "I see your point. However, students and teachers need different explanations of a policy.",
             "onPass": "n2"
           },
           "n2": {
@@ -360,6 +370,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "give an accessible reformulation",
+                    "accessible reformulation",
+                    "reformulation"
+                  ]
                 }
               ]
             },
@@ -393,8 +413,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could give an accessible reformulation.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to give an accessible reformulation.",
             "onPass": "n4"
           },
           "n4": {
@@ -429,7 +449,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "The bottom line is that we should give an accessible reformulation.",
             "onPass": "n5"
           },
@@ -491,8 +511,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about register.",
-            "example": "I think the main issue is register.",
+            "hint": "Give your view on register and point to a fact from the case.",
+            "example": "I think we should look at register, given that a reporter asks for a public version of a technical discussion.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -523,8 +543,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a reporter asks for a public version of a technical discussion.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a reporter asks for a public version of a technical discussion.",
             "onPass": "n2"
           },
           "n1h": {
@@ -554,7 +574,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider register.",
+            "example": "I see your point. However, a reporter asks for a public version of a technical discussion.",
             "onPass": "n2"
           },
           "n2": {
@@ -581,6 +601,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "give an accessible reformulation",
+                    "accessible reformulation",
+                    "reformulation"
+                  ]
                 }
               ]
             },
@@ -614,8 +644,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could give an accessible reformulation.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about register changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {
@@ -650,7 +680,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "The bottom line is that we should give an accessible reformulation.",
             "onPass": "n5"
           },

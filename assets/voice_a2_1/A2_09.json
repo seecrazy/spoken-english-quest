@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: It was great.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It was great."
         },
         {
@@ -54,7 +54,7 @@
               }
             ]
           },
-          "hint": "Try saying: I visited a museum.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I visited a museum."
         },
         {
@@ -76,7 +76,7 @@
               }
             ]
           },
-          "hint": "Try saying: I went with my sister.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I went with my sister."
         },
         {
@@ -115,7 +115,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I went hiking.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I went hiking."
         },
         {
@@ -137,7 +137,7 @@
               }
             ]
           },
-          "hint": "Try saying: I went to the park.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I went to the park."
         },
         {
@@ -159,7 +159,7 @@
               }
             ]
           },
-          "hint": "Try saying: It was warm and sunny.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It was warm and sunny."
         },
         {
@@ -175,14 +175,16 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "it was warm and sunny at the park",
+                  "sunny park",
                   "it was warm and sunny",
                   "warm sunny"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: It was warm and sunny.",
-          "example": "It was warm and sunny."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "It was warm and sunny at the park."
         },
         {
           "speaker": "npc",

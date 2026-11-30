@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about error.",
-            "example": "I think the main issue is error.",
+            "hint": "Give your view on error and point to a fact from the case.",
+            "example": "I think we should look at error, given that the report used the wrong comparison group.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -82,8 +82,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because the report used the wrong comparison group.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because the report used the wrong comparison group.",
             "onPass": "n2"
           },
           "n1h": {
@@ -113,7 +113,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider error.",
+            "example": "I see your point. However, the report used the wrong comparison group.",
             "onPass": "n2"
           },
           "n2": {
@@ -140,6 +140,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "correct the record and explain the impact",
+                    "explain impact"
+                  ]
                 }
               ]
             },
@@ -173,8 +182,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could correct the record and explain the impact.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by error where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -234,8 +243,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about error.",
-            "example": "I think the main issue is error.",
+            "hint": "Give your view on error and point to a fact from the case.",
+            "example": "I think we should look at error, given that you misstated a date in an interview.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -266,8 +275,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because you misstated a date in an interview.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because you misstated a date in an interview.",
             "onPass": "n2"
           },
           "n1h": {
@@ -297,7 +306,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider error.",
+            "example": "I see your point. However, you misstated a date in an interview.",
             "onPass": "n2"
           },
           "n2": {
@@ -324,6 +333,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "correct the record and explain the impact",
+                    "explain impact"
+                  ]
                 }
               ]
             },
@@ -357,8 +375,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could correct the record and explain the impact.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to correct the record and explain the impact.",
             "onPass": "n4"
           },
           "n4": {
@@ -384,7 +402,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should correct the record and explain the impact.",
             "onPass": "n5"
           },
@@ -446,8 +464,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about error.",
-            "example": "I think the main issue is error.",
+            "hint": "Give your view on error and point to a fact from the case.",
+            "example": "I think we should look at error, given that a review included the wrong sample count.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -478,8 +496,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a review included the wrong sample count.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a review included the wrong sample count.",
             "onPass": "n2"
           },
           "n1h": {
@@ -509,7 +527,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider error.",
+            "example": "I see your point. However, a review included the wrong sample count.",
             "onPass": "n2"
           },
           "n2": {
@@ -536,6 +554,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "correct the record and explain the impact",
+                    "explain impact"
+                  ]
                 }
               ]
             },
@@ -569,8 +596,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could correct the record and explain the impact.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about error changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

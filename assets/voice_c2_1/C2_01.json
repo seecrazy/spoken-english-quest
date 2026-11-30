@@ -51,8 +51,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about interests.",
-            "example": "I think the main issue is interests.",
+            "hint": "Give your view on interests and point to a fact from the case.",
+            "example": "I think we should look at interests, given that two project leads disagree over a contingency budget.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -83,8 +83,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because two project leads disagree over a contingency budget.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because two project leads disagree over a contingency budget.",
             "onPass": "n2"
           },
           "n1h": {
@@ -114,7 +114,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider interests.",
+            "example": "I see your point. However, two project leads disagree over a contingency budget.",
             "onPass": "n2"
           },
           "n2": {
@@ -141,6 +141,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "propose a conditional compromise",
+                    "conditional compromise",
+                    "compromise"
+                  ]
                 }
               ]
             },
@@ -174,8 +184,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could propose a conditional compromise.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by interests where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -210,7 +220,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "The bottom line is that we should propose a conditional compromise.",
             "onPass": "n5"
           },
@@ -272,8 +282,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about interests.",
-            "example": "I think the main issue is interests.",
+            "hint": "Give your view on interests and point to a fact from the case.",
+            "example": "I think we should look at interests, given that partners have conflicting priorities for a cultural exchange.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -304,8 +314,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because partners have conflicting priorities for a cultural exchange.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because partners have conflicting priorities for a cultural exchange.",
             "onPass": "n2"
           },
           "n1h": {
@@ -335,7 +345,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider interests.",
+            "example": "I see your point. However, partners have conflicting priorities for a cultural exchange.",
             "onPass": "n2"
           },
           "n2": {
@@ -362,6 +372,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "propose a conditional compromise",
+                    "conditional compromise",
+                    "compromise"
+                  ]
                 }
               ]
             },
@@ -395,8 +415,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could propose a conditional compromise.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to propose a conditional compromise.",
             "onPass": "n4"
           },
           "n4": {
@@ -431,7 +451,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "The bottom line is that we should propose a conditional compromise.",
             "onPass": "n5"
           },
@@ -493,8 +513,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about interests.",
-            "example": "I think the main issue is interests.",
+            "hint": "Give your view on interests and point to a fact from the case.",
+            "example": "I think we should look at interests, given that a supplier and buyer dispute a delivery penalty.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -525,8 +545,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a supplier and buyer dispute a delivery penalty.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a supplier and buyer dispute a delivery penalty.",
             "onPass": "n2"
           },
           "n1h": {
@@ -556,7 +576,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider interests.",
+            "example": "I see your point. However, a supplier and buyer dispute a delivery penalty.",
             "onPass": "n2"
           },
           "n2": {
@@ -583,6 +603,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "propose a conditional compromise",
+                    "conditional compromise",
+                    "compromise"
+                  ]
                 }
               ]
             },
@@ -616,8 +646,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could propose a conditional compromise.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about interests changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {
@@ -652,7 +682,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "The bottom line is that we should propose a conditional compromise.",
             "onPass": "n5"
           },

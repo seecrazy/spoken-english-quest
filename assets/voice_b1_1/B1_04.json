@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about routine.",
-            "example": "I think the main issue is routine.",
+            "hint": "Give your view on routine and point to a fact from the case.",
+            "example": "I think we should look at routine, given that a friend wants to exercise more often.",
             "onPass": "n1e"
           },
           "n1e": {
@@ -79,8 +79,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a friend wants to exercise more often.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a friend wants to exercise more often.",
             "onPass": "n2"
           },
           "n2": {
@@ -107,6 +107,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "make a weekly plan",
+                    "weekly plan",
+                    "plan"
+                  ]
                 }
               ]
             },
@@ -140,8 +150,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could make a weekly plan.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by routine where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -201,8 +211,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about routine.",
-            "example": "I think the main issue is routine.",
+            "hint": "Give your view on routine and point to a fact from the case.",
+            "example": "I think we should look at routine, given that your study group cannot agree on a time.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -233,8 +243,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because your study group cannot agree on a time.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because your study group cannot agree on a time.",
             "onPass": "n2"
           },
           "n1h": {
@@ -264,7 +274,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider routine.",
+            "example": "I see your point. However, your study group cannot agree on a time.",
             "onPass": "n2"
           },
           "n2": {
@@ -291,6 +301,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "make a weekly plan",
+                    "weekly plan",
+                    "plan"
+                  ]
                 }
               ]
             },
@@ -324,8 +344,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could make a weekly plan.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to make a weekly plan.",
             "onPass": "n4"
           },
           "n4": {
@@ -385,8 +405,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about routine.",
-            "example": "I think the main issue is routine.",
+            "hint": "Give your view on routine and point to a fact from the case.",
+            "example": "I think we should look at routine, given that a colleague is struggling with deadlines.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -417,8 +437,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a colleague is struggling with deadlines.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a colleague is struggling with deadlines.",
             "onPass": "n2"
           },
           "n1h": {
@@ -448,7 +468,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider routine.",
+            "example": "I see your point. However, a colleague is struggling with deadlines.",
             "onPass": "n2"
           },
           "n2": {
@@ -475,6 +495,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "make a weekly plan",
+                    "weekly plan",
+                    "plan"
+                  ]
                 }
               ]
             },
@@ -508,8 +538,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could make a weekly plan.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about routine changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

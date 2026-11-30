@@ -41,6 +41,65 @@ test('all map interactions can be reached by walking around walls and furniture'
   }
 });
 
+test('the visible Example can drive each of the seven speaking missions to completion', () => {
+  function example(session) {
+    assert.ok(session.acceptsSpeech(), `${session.id}/${session.target}`);
+    const cue = session.guidance()[0];
+    assert.ok(cue?.label.trim() && cue?.speech.trim(), `${session.id}/${session.target}`);
+    say(session, cue.speech);
+  }
+
+  for (const id of ['cafe', 'airport']) {
+    const session = new MissionSession(id, 'practice');
+    standAt(session, 'counter');
+    example(session);
+    example(session);
+    assert.equal(session.tick(1450), true);
+    standAt(session, 'pickup');
+    example(session);
+    assert.equal(session.interact('pickup', true), true);
+    standAt(session, 'friend');
+    assert.equal(session.interact('friend', true), true);
+    assert.ok(session.stars, id);
+  }
+
+  for (const id of ['street', 'mall']) {
+    const session = new MissionSession(id, 'practice');
+    standAt(session, 'guide');
+    for (let step = 0; step < 3; step++) example(session);
+    standAt(session, 'landmark');
+    assert.equal(session.interact('landmark', true), true);
+    standAt(session, 'destination');
+    assert.equal(session.interact('destination', true), true);
+    assert.ok(session.stars, id);
+  }
+
+  for (const id of ['store', 'market']) {
+    const session = new MissionSession(id, 'practice');
+    standAt(session, 'shelf');
+    standAt(session, 'vendor');
+    for (let step = 0; step < 3; step++) example(session);
+    assert.equal(session.world.stage, 'pay', id);
+    assert.equal(session.interact('vendor', true), true);
+    standAt(session, 'bag');
+    assert.equal(session.interact('bag', true), true);
+    assert.ok(session.stars, id);
+  }
+
+  const session = new MissionSession('meeting', 'practice');
+  standAt(session, 'board');
+  example(session);
+  standAt(session, 'support');
+  example(session);
+  standAt(session, 'comms');
+  example(session);
+  standAt(session, 'lead');
+  example(session);
+  assert.equal(session.world.review, 'Wednesday');
+  example(session);
+  assert.ok(session.stars);
+});
+
 test('a wrong coffee remains in hand, then a correction replaces its ticket and only correct handoff clears', () => {
   const s = new MissionSession('cafe', 'official');
   standAt(s, 'counter');

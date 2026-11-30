@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: I want to send it to Canada.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I want to send it to Canada."
         },
         {
@@ -55,7 +55,7 @@
               }
             ]
           },
-          "hint": "Try saying: Standard shipping, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Standard shipping, please."
         },
         {
@@ -79,7 +79,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, eight dollars.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, eight dollars."
         },
         {
@@ -117,7 +117,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like to send a parcel.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like to send a parcel."
         },
         {
@@ -139,7 +139,7 @@
               }
             ]
           },
-          "hint": "Try saying: It needs to arrive by Friday.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It needs to arrive by Friday."
         },
         {
@@ -163,7 +163,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, twelve dollars is fine.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, twelve dollars is fine."
         },
         {
@@ -179,6 +179,9 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "twelve dollars for express is fine",
+                  "dollars express",
+                  "12 dollars for express is fine",
                   "yes, twelve dollars is fine",
                   "twelve dollars",
                   "yes, 12 dollars is fine",
@@ -187,8 +190,8 @@
               }
             ]
           },
-          "hint": "Confirm it again: Yes, twelve dollars is fine.",
-          "example": "Yes, twelve dollars is fine."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "Twelve dollars for express is fine."
         },
         {
           "speaker": "npc",

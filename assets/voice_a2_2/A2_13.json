@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: Can I bring a drink inside?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Can I bring a drink inside?"
         },
         {
@@ -56,7 +56,7 @@
               }
             ]
           },
-          "hint": "Try saying: No, phone calls are not allowed.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "No, phone calls are not allowed."
         },
         {
@@ -79,7 +79,7 @@
               }
             ]
           },
-          "hint": "Try saying: I should go outside.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I should go outside."
         },
         {
@@ -118,7 +118,7 @@
               }
             ]
           },
-          "hint": "Try saying: Do I have to wear a swimming cap?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Do I have to wear a swimming cap?"
         },
         {
@@ -141,7 +141,7 @@
               }
             ]
           },
-          "hint": "Try saying: No, we cannot run.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "No, we cannot run."
         },
         {
@@ -163,7 +163,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I have one.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I have one."
         },
         {
@@ -179,14 +179,16 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "yes, i have a swimming cap with me",
+                  "cap me",
                   "yes, i have one",
                   "one"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: Yes, I have one.",
-          "example": "Yes, I have one."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "Yes, I have a swimming cap with me."
         },
         {
           "speaker": "npc",

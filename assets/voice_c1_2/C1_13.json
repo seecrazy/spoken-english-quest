@@ -51,8 +51,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about criteria.",
-            "example": "I think the main issue is criteria.",
+            "hint": "Give your view on criteria and point to a fact from the case.",
+            "example": "I think we should look at criteria, given that a panel cuts in while comparing two delivery routes.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -83,8 +83,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a panel cuts in while comparing two delivery routes.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a panel cuts in while comparing two delivery routes.",
             "onPass": "n2"
           },
           "n1h": {
@@ -114,7 +114,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider criteria.",
+            "example": "I see your point. However, a panel cuts in while comparing two delivery routes.",
             "onPass": "n2"
           },
           "n2": {
@@ -141,6 +141,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "name a decisive criterion",
+                    "decisive criterion",
+                    "criterion"
+                  ]
                 }
               ]
             },
@@ -174,8 +184,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could name a decisive criterion.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by criteria where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -236,8 +246,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about criteria.",
-            "example": "I think the main issue is criteria.",
+            "hint": "Give your view on criteria and point to a fact from the case.",
+            "example": "I think we should look at criteria, given that a teacher asks for a quick comparison of course formats.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -268,8 +278,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a teacher asks for a quick comparison of course formats.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a teacher asks for a quick comparison of course formats.",
             "onPass": "n2"
           },
           "n1h": {
@@ -299,7 +309,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider criteria.",
+            "example": "I see your point. However, a teacher asks for a quick comparison of course formats.",
             "onPass": "n2"
           },
           "n2": {
@@ -326,6 +336,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "name a decisive criterion",
+                    "decisive criterion",
+                    "criterion"
+                  ]
                 }
               ]
             },
@@ -359,8 +379,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could name a decisive criterion.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to name a decisive criterion.",
             "onPass": "n4"
           },
           "n4": {
@@ -386,7 +406,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should name a decisive criterion.",
             "onPass": "n5"
           },
@@ -447,8 +467,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about criteria.",
-            "example": "I think the main issue is criteria.",
+            "hint": "Give your view on criteria and point to a fact from the case.",
+            "example": "I think we should look at criteria, given that a colleague challenges your choice of process.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -479,8 +499,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a colleague challenges your choice of process.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a colleague challenges your choice of process.",
             "onPass": "n2"
           },
           "n1h": {
@@ -510,7 +530,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider criteria.",
+            "example": "I see your point. However, a colleague challenges your choice of process.",
             "onPass": "n2"
           },
           "n2": {
@@ -537,6 +557,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "name a decisive criterion",
+                    "decisive criterion",
+                    "criterion"
+                  ]
                 }
               ]
             },
@@ -570,8 +600,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could name a decisive criterion.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about criteria changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

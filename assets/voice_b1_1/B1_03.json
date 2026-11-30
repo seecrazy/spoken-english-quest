@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about experience.",
-            "example": "I think the main issue is experience.",
+            "hint": "Give your view on experience and point to a fact from the case.",
+            "example": "I think we should look at experience, given that your demonstration did not go as planned.",
             "onPass": "n1e"
           },
           "n1e": {
@@ -79,8 +79,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because your demonstration did not go as planned.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because your demonstration did not go as planned.",
             "onPass": "n2"
           },
           "n2": {
@@ -107,6 +107,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "describe what happened first",
+                    "describe happened"
+                  ]
                 }
               ]
             },
@@ -140,8 +149,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could describe what happened first.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by experience where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -202,8 +211,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about experience.",
-            "example": "I think the main issue is experience.",
+            "hint": "Give your view on experience and point to a fact from the case.",
+            "example": "I think we should look at experience, given that you got lost on the way here.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -234,8 +243,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because you got lost on the way here.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because you got lost on the way here.",
             "onPass": "n2"
           },
           "n1h": {
@@ -265,7 +274,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider experience.",
+            "example": "I see your point. However, you got lost on the way here.",
             "onPass": "n2"
           },
           "n2": {
@@ -292,6 +301,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "describe what happened first",
+                    "describe happened"
+                  ]
                 }
               ]
             },
@@ -325,8 +343,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could describe what happened first.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to describe what happened first.",
             "onPass": "n4"
           },
           "n4": {
@@ -387,8 +405,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about experience.",
-            "example": "I think the main issue is experience.",
+            "hint": "Give your view on experience and point to a fact from the case.",
+            "example": "I think we should look at experience, given that you had to learn the job quickly.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -419,8 +437,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because you had to learn the job quickly.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because you had to learn the job quickly.",
             "onPass": "n2"
           },
           "n1h": {
@@ -450,7 +468,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider experience.",
+            "example": "I see your point. However, you had to learn the job quickly.",
             "onPass": "n2"
           },
           "n2": {
@@ -477,6 +495,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "describe what happened first",
+                    "describe happened"
+                  ]
                 }
               ]
             },
@@ -510,8 +537,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could describe what happened first.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about experience changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

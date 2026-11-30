@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like to change my ticket.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like to change my ticket."
         },
         {
@@ -56,7 +56,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, four works for me.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, four works for me."
         },
         {
@@ -80,7 +80,7 @@
               }
             ]
           },
-          "hint": "Try saying: The train to York is at four.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "The train to York is at four."
         },
         {
@@ -120,7 +120,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like a room with two beds.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like a room with two beds."
         },
         {
@@ -143,7 +143,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I can arrive tomorrow.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I can arrive tomorrow."
         },
         {
@@ -167,7 +167,7 @@
               }
             ]
           },
-          "hint": "Try saying: A room with two beds starting tomorrow.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "A room with two beds starting tomorrow."
         },
         {
@@ -183,16 +183,19 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "a room with two beds from tomorrow, please",
+                  "from tomorrow",
+                  "tomorrow",
+                  "a room with 2 beds from tomorrow, please",
                   "a room with two beds starting tomorrow",
                   "starting tomorrow",
-                  "tomorrow",
                   "a room with 2 beds starting tomorrow"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: A room with two beds starting tomorrow.",
-          "example": "A room with two beds starting tomorrow."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "A room with two beds from tomorrow, please."
         },
         {
           "speaker": "npc",

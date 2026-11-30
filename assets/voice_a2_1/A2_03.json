@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: I have a sore throat.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I have a sore throat."
         },
         {
@@ -56,7 +56,7 @@
               }
             ]
           },
-          "hint": "Try saying: It started yesterday.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It started yesterday."
         },
         {
@@ -78,7 +78,7 @@
               }
             ]
           },
-          "hint": "Try saying: No, I do not have a fever.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "No, I do not have a fever."
         },
         {
@@ -116,7 +116,7 @@
               }
             ]
           },
-          "hint": "Try saying: I have a headache.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I have a headache."
         },
         {
@@ -140,7 +140,7 @@
               }
             ]
           },
-          "hint": "Try saying: I have had it for two days.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I have had it for two days."
         },
         {
@@ -162,7 +162,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, it still hurts.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, it still hurts."
         },
         {
@@ -178,14 +178,16 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "yes, my head still hurts",
+                  "head hurts",
                   "yes, it still hurts",
                   "hurts"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: Yes, it still hurts.",
-          "example": "Yes, it still hurts."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "Yes, my head still hurts."
         },
         {
           "speaker": "npc",

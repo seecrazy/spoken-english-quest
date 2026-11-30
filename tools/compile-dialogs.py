@@ -65,6 +65,20 @@ BASIC_ENDINGS = (
 )
 
 
+A2_CONFIRMATIONS = (
+    "The burger and fries are to go, please.", "Yes, I would like a locker for my bag.",
+    "Yes, my head still hurts.", "Yes, I would like to exchange the headphones.",
+    "I can come at ten thirty on Friday.", "I need two tickets to Oxford, please.",
+    "I usually read before going to bed.", "I would take the train today.",
+    "It was warm and sunny at the park.", "The station is where we will meet.",
+    "Let us meet outside the cinema at seven.", "Eleven next Sunday works for me.",
+    "Yes, I have a swimming cap with me.", "Please send someone to look at the shower now.",
+    "Twelve dollars for express is fine.", "I would like the rice that was listed without milk.",
+    "Yes, could you tell me the departure time for gate seventeen?", "I got out of the taxi at the train station.",
+    "The exit sign is above the glass doors.", "A room with two beds from tomorrow, please.",
+)
+
+
 def alternatives(text, level, scene_id):
     norm = text.lower().strip(".?!,").replace("’", "'")
     for prefix, options in GROUP_WORDS.items():
@@ -72,10 +86,10 @@ def alternatives(text, level, scene_id):
             return options.split("|")
     targets = [word for word in re.findall(r"[a-z]+(?:'[a-z]+)?", norm) if word not in FILTER]
     if level == "A1" and scene_id == 19:
-        if norm.startswith("my name is") or norm.startswith("i am"):
-            return ["my name is", "i am", "i'm"]
         if norm.startswith("i am from"):
             return ["i am from", "i'm from", "i come from"]
+        if norm.startswith("my name is") or norm.startswith("i am"):
+            return ["my name is", "i am", "i'm"]
         if norm.startswith("i live in"):
             return ["i live in", "i live near", "i'm in"]
         if norm.startswith("i like"):
@@ -123,7 +137,7 @@ def basic_dialog(level, idx, letter, parts):
         line = npc(question)
         if level == "A1" and idx == 16 and turn == 0:
             line["expression"] = ("sad", "surprised")[letter]
-        dialog += [line, player(0.65 if level == "A1" else 0.9, f"Try saying: {sample}", sample,
+        dialog += [line, player(0.65 if level == "A1" else 0.9, "Answer the question using the detail from the conversation.", sample,
                                          phrases=[phrase("Include the key detail from this turn", expect, following)])]
     if level == "A2" and letter == 1:
         recap = parts[5]
@@ -132,8 +146,10 @@ def basic_dialog(level, idx, letter, parts):
             "Let me make sure I got that. Could you say your last answer again?",
             "Could you confirm your last answer before we finish?",
         )[idx % 3]
-        dialog += [npc(follow), player(0.9, f"Confirm it again: {recap}", recap,
-                                       phrases=[phrase("Repeat the detail you just confirmed", alternatives(recap, level, idx))])]
+        confirmation = A2_CONFIRMATIONS[idx - 1]
+        accepted = list(dict.fromkeys([*alternatives(confirmation, level, idx), *alternatives(recap, level, idx)]))
+        dialog += [npc(follow), player(0.9, "Confirm the same detail so the speaker can check it.", confirmation,
+                                       phrases=[phrase("Repeat the detail you just confirmed", accepted)])]
     dialog.append(npc(BASIC_ENDINGS[(idx * 2 + letter) % len(BASIC_ENDINGS)]))
     return dialog
 
@@ -147,6 +163,8 @@ def advanced_dialog(level, idx, letter, context, topic, action):
         f"Let us move to action. Would it make sense to {action}?",
     ]
     scenario = phrase(f"Explain your view and mention {topic}", [topic, *alternatives(context, level, idx)[1:]])
+    action_detail = phrase("Name the action you would take", alternatives(action, level, idx))
+    action_example = f"We could {action}." if len(action.split()) >= 4 or level != "C1" else f"We could {action} before we decide."
     groups = {
         "opener": phrase("State your view clearly", PHRASES["opener"], 2),
         "reason": phrase("Give a reason", PHRASES["reason"], 2),
@@ -158,28 +176,32 @@ def advanced_dialog(level, idx, letter, context, topic, action):
     branching = level in ("C1", "C2") or letter > 0
     after_reason = "n2"
     nodes = {"n0": {**npc(first), "next": "p0"},
-             "p0": {**player(seconds, f"Use I think to give your opinion about {topic}.", f"I think the main issue is {topic}.",
+             "p0": {**player(seconds, f"Give your view on {topic} and point to a fact from the case.", f"I think we should look at {topic}, given that {context}.",
                                structures=[groups["opener"]], phrases=[scenario]),
                     "onPass": {"good": "n1h", "ok": "n1e"} if branching else "n1e"},
              "n1e": {**npc((SUPPORT if branching else REASONS)[letter]), "next": "p1e"},
-             "p1e": {**player(seconds, "Give a reason using because or since.", f"It matters because {context}.",
+             "p1e": {**player(seconds, "Explain why this matters using because or since.", f"This matters because {context}.",
                                connectors=[groups["reason"]]), "onPass": after_reason}}
     if branching:
         nodes.update({
             "n1h": {**npc(COUNTERS[letter]), "next": "p1h", "interruptible": level.startswith("C")},
             "p1h": {**player(seconds, "Address the objection using however, although, or I see your point.",
-                               f"I see your point, but we should consider {topic}.",
+                               f"I see your point. However, {context}.",
                                connectors=[groups["response"]]), "onPass": after_reason},
         })
     nodes.update({
         "n2": {**npc(actions[letter]), "next": "p2"},
         "p2": {**player(seconds, "Make a specific suggestion using We could or I suggest.",
-                         f"We could {action}.", structures=[groups["suggest"]]), "onPass": "n3"},
+                         action_example, structures=[groups["suggest"]], phrases=[action_detail]), "onPass": "n3"},
         "n3": {**npc(("What would you do if the first attempt did not work?",
                         "What condition should we check before we commit?",
                         "When would you change the approach?")[letter]), "next": "p3"},
-        "p3": {**player(seconds, "Say when you would continue or change plans using If or Once.",
-                         f"If the situation changes, we could {action}.",
+        "p3": {**player(seconds, ("Say what you would change if the first attempt fails.",
+                                  "Name a condition you would check before you commit.",
+                                  "Say what new information would make you change course.")[letter],
+                         (f"If the first attempt fails, I would ask the people affected by {topic} where the plan broke down.",
+                          f"We should go ahead only if we have the people and time to {action}.",
+                          f"If new evidence about {topic} changes our assessment, I would review the plan before going ahead.")[letter],
                          connectors=[groups["close"]]), "onPass": "n4"},
     })
     deep = level == "C2" or (level == "C1" and ((idx + letter) % 2 == 0))
@@ -188,7 +210,7 @@ def advanced_dialog(level, idx, letter, context, topic, action):
                                "What is one point you would want recorded?",
                                "How would you leave the group with a clear takeaway?")[letter]), "next": "p4"}
         final = [groups["complex"]] if level == "C2" else []
-        nodes["p4"] = {**player(seconds, "End with The bottom line or another summary phrase.",
+        nodes["p4"] = {**player(seconds, "Summarize what you want on the record and give a next step.",
                                 (f"The bottom line is that we should {action}." if final else f"To sum up, we should {action}."),
                                 **({"complexForms": final} if final else {"structures": [
                                     phrase("Summarize your point clearly", ["to sum up", "overall", "therefore", "in short"], 2)]})),
@@ -242,10 +264,18 @@ def compile_follow_up_prompts():
         key, audio, line = row.split("|", 2)
         fallback[key] = {"audio": audio, "line": line}
     assert prompts.keys() == fallback.keys(), "Each follow-up prompt needs a recorded fallback"
+    basic = {}
+    for row in (SOURCES / "basic-follow-ups.tsv").read_text().splitlines():
+        level, scene, a, phrase_a, b, phrase_b = row.split("|")
+        basic[f"{level}_{scene}_A"] = [a, phrase_a]
+        basic[f"{level}_{scene}_B"] = [b, phrase_b]
+    assert set(basic) == {f"{level}_{idx:02}_{letter}" for level in ("A1", "A2")
+                          for idx in range(1, STAGES[level] + 1) for letter in "AB"}
     path = ROOT / "assets/scripts/domain/follow-up-prompts.ts"
     content = "// Generated by tools/compile-dialogs.py from content/follow-up-*.tsv.\n"
     content += "export const FOLLOW_UP_PROMPTS = " + json.dumps(prompts, ensure_ascii=False, indent=2) + " as const;\n"
     content += "export const FOLLOW_UP_RECORDINGS = " + json.dumps(fallback, ensure_ascii=False, indent=2) + " as const;\n"
+    content += "export const BASIC_FOLLOW_UPS: Readonly<Record<string, readonly [string, string]>> = " + json.dumps(basic, ensure_ascii=False, indent=2) + ";\n"
     if not path.exists() or path.read_text() != content:
         path.write_text(content)
 

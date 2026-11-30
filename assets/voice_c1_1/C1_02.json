@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about interruption.",
-            "example": "I think the main issue is interruption.",
+            "hint": "Give your view on interruption and point to a fact from the case.",
+            "example": "I think we should look at interruption, given that the panel interrupts to ask about costs.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -82,8 +82,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because the panel interrupts to ask about costs.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because the panel interrupts to ask about costs.",
             "onPass": "n2"
           },
           "n1h": {
@@ -113,7 +113,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider interruption.",
+            "example": "I see your point. However, the panel interrupts to ask about costs.",
             "onPass": "n2"
           },
           "n2": {
@@ -140,6 +140,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "return to the main point",
+                    "main point",
+                    "point"
+                  ]
                 }
               ]
             },
@@ -173,8 +183,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could return to the main point.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by interruption where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -200,7 +210,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should return to the main point.",
             "onPass": "n5"
           },
@@ -262,8 +272,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about interruption.",
-            "example": "I think the main issue is interruption.",
+            "hint": "Give your view on interruption and point to a fact from the case.",
+            "example": "I think we should look at interruption, given that a reviewer interrupts with a different methodology.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -294,8 +304,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a reviewer interrupts with a different methodology.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a reviewer interrupts with a different methodology.",
             "onPass": "n2"
           },
           "n1h": {
@@ -325,7 +335,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider interruption.",
+            "example": "I see your point. However, a reviewer interrupts with a different methodology.",
             "onPass": "n2"
           },
           "n2": {
@@ -352,6 +362,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "return to the main point",
+                    "main point",
+                    "point"
+                  ]
                 }
               ]
             },
@@ -385,8 +405,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could return to the main point.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to return to the main point.",
             "onPass": "n4"
           },
           "n4": {
@@ -446,8 +466,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about interruption.",
-            "example": "I think the main issue is interruption.",
+            "hint": "Give your view on interruption and point to a fact from the case.",
+            "example": "I think we should look at interruption, given that an interviewer cuts in for a definition.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -478,8 +498,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because an interviewer cuts in for a definition.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because an interviewer cuts in for a definition.",
             "onPass": "n2"
           },
           "n1h": {
@@ -509,7 +529,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider interruption.",
+            "example": "I see your point. However, an interviewer cuts in for a definition.",
             "onPass": "n2"
           },
           "n2": {
@@ -536,6 +556,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "return to the main point",
+                    "main point",
+                    "point"
+                  ]
                 }
               ]
             },
@@ -569,8 +599,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could return to the main point.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about interruption changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {
@@ -596,7 +626,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should return to the main point.",
             "onPass": "n5"
           },

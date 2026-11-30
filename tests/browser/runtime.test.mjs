@@ -272,8 +272,11 @@ test('A1 first-person mobile play supports look, movement, six microphone replie
       if (index === 3) {
         await target(page, 'What else would you like to know?');
         await tap(page, 'Example');
+        await target(page, 'Spoken example', true);
         await tap(page, example);
         assert.equal(await page.evaluate(() => window.micStarts), 3);
+        await tap(page, 'Hide example');
+        await target(page, 'What to say');
       }
       await speak(page, example, 400);
     }
@@ -322,6 +325,10 @@ test('C2 resumes on turn 15, retries a weak answer, then records the qualified c
     await speak(page, 'The plan is ready.', 3150);
     await target(page, 'Heard: “The plan is ready.”');
     await target(page, 'Turn 15 / 15');
+    await tap(page, 'Example');
+    await target(page, 'Spoken example', true);
+    await target(page, example);
+    assert.equal(await page.evaluate(() => window.micStarts), 1);
     await speak(page, example, 3150);
     await target(page, 'Go to the station with the green light.');
     await tap(page, 'Guide', true);
@@ -333,7 +340,55 @@ test('C2 resumes on turn 15, retries a weak answer, then records the qualified c
   } finally { await page.close(); }
 });
 
-test('first-person café produces an iced cup and hands it to Avery', { timeout: 95000 }, async () => {
+test('A2, B1, B2 and C1 show the saved turn’s own Example on a phone-sized screen', { timeout: 150000 }, async () => {
+  const setup = await mobilePage();
+  let cases;
+  try {
+    await open(setup);
+    cases = await setup.evaluate(async (prefix) => {
+      const { fetchScene } = await window.System.import(prefix + 'content-assets.ts');
+      const { Session } = await window.System.import(prefix + 'session.ts');
+      const result = [];
+      for (const [level, id, variant, quality] of [
+        ['A2', 17, 1, undefined], ['B1', 21, 1, 'ok'], ['B2', 22, 1, 'good'], ['C1', 2, 0, 'good'],
+      ]) {
+        const scene = await fetchScene(level, id);
+        const game = new Session(scene, scene.variants[variant]);
+        game.advanceNpc();
+        if (quality) {
+          const verdict = game.respond({ text: game.node.example, duration: 4, silenceRatio: quality === 'ok' ? 0.31 : 0.1 });
+          if (verdict.quality !== quality) throw new Error(`Wrong branch at ${level}-${id}`);
+          game.advanceNpc();
+        }
+        result.push({ level, id, example: game.node.example, saved: game.snapshot() });
+      }
+      return result;
+    }, modules);
+  } finally { await setup.close(); }
+
+  for (const { level, id, example, saved } of cases) {
+    const page = await mobilePage();
+    try {
+      await page.addInitScript(({ level, id, saved }) => {
+        const key = 'eqg_progress_v1';
+        const cleared = Object.fromEntries(Array.from({ length: id - 1 }, (_, index) => [`${level}_${index + 1}`, true]));
+        localStorage.setItem(key, JSON.stringify({ version: 2, histories: {}, taskClears: cleared,
+          settings: { sound: false, reducedMotion: true, recordMode: 'toggle' }, legacyAccess: [level], resume: saved }));
+      }, { level, id, saved });
+      await open(page, `?level=${level}&scene=${id}`);
+      await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+      await tap(page, 'Resume stage');
+      await tap(page, 'Guide', true);
+      await target(page, 'Tap to speak');
+      await tap(page, 'Example');
+      await target(page, `“${example}”`);
+      await tap(page, 'Hide example');
+      assert.equal(await page.evaluate(() => window.micStarts), 0);
+    } finally { await page.close(); }
+  }
+});
+
+test('first-person café produces an iced cup and hands it to Avery', { timeout: 150000 }, async () => {
   const page = await mobilePage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -396,6 +451,9 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     await page.touchscreen.tap(focusX, focusY);
     assert.equal(await page.evaluate(() => window.hapticCount), vibrations);
     await target(page, 'Tap to speak');
+    await tap(page, 'Toggle example', true);
+    await target(page, '“Could I get a small iced latte?”');
+    await tap(page, 'Toggle example', true);
     await speak(page, 'Could I get a small iced latte?', 425);
     await speak(page, 'Yes, a small iced latte.', 425);
     await target(page, 'The pickup light is on');
@@ -472,7 +530,7 @@ test('a themed object can be tapped in the world and its notes can be reopened',
   } finally { await page.close(); }
 });
 
-test('café object labels show the wrong cup and a spoken correction restores its original ticket', { timeout: 55000 }, async () => {
+test('café object labels show the wrong cup and a spoken correction restores its original ticket', { timeout: 95000 }, async () => {
   const page = await mobilePage();
   try {
     await page.addInitScript(() => localStorage.setItem('eqg_tasks_v1', JSON.stringify({
@@ -500,6 +558,7 @@ test('café object labels show the wrong cup and a spoken correction restores it
     await tap(page, 'Guide', true);
     await speak(page, 'Order twelve, the iced latte.', 480);
     await tap(page, 'Take cup');
+    await target(page, 'Guide · Avery');
     await tap(page, 'Guide', true);
     await tap(page, 'Hand over cup');
     await target(page, 'Delivered small iced latte');

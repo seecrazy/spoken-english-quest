@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: Hi. Nice to meet you.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Hi. Nice to meet you."
         },
         {
@@ -54,7 +54,7 @@
               }
             ]
           },
-          "hint": "Try saying: I am fine, thank you.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I am fine, thank you."
         },
         {
@@ -76,7 +76,7 @@
               }
             ]
           },
-          "hint": "Try saying: See you later.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "See you later."
         },
         {
@@ -114,7 +114,7 @@
               }
             ]
           },
-          "hint": "Try saying: Hi! Good to see you.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Hi! Good to see you."
         },
         {
@@ -137,7 +137,7 @@
               }
             ]
           },
-          "hint": "Try saying: I am doing well.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I am doing well."
         },
         {
@@ -160,7 +160,7 @@
               }
             ]
           },
-          "hint": "Try saying: Bye. Take care.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Bye. Take care."
         },
         {

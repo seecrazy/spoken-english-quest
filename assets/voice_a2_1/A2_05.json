@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: I need to change my appointment.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I need to change my appointment."
         },
         {
@@ -54,7 +54,7 @@
               }
             ]
           },
-          "hint": "Try saying: I have to work on Tuesday.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I have to work on Tuesday."
         },
         {
@@ -77,7 +77,7 @@
               }
             ]
           },
-          "hint": "Try saying: Thursday afternoon works.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Thursday afternoon works."
         },
         {
@@ -115,7 +115,7 @@
               }
             ]
           },
-          "hint": "Try saying: I need to move it to Friday.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I need to move it to Friday."
         },
         {
@@ -137,7 +137,7 @@
               }
             ]
           },
-          "hint": "Try saying: I can come in the morning.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I can come in the morning."
         },
         {
@@ -162,7 +162,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, ten thirty is fine.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, ten thirty is fine."
         },
         {
@@ -178,6 +178,9 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "i can come at ten thirty on friday",
+                  "thirty friday",
+                  "i can come at 10:30 on friday",
                   "yes, ten thirty is fine",
                   "ten thirty",
                   "thirty",
@@ -187,8 +190,8 @@
               }
             ]
           },
-          "hint": "Confirm it again: Yes, ten thirty is fine.",
-          "example": "Yes, ten thirty is fine."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "I can come at ten thirty on Friday."
         },
         {
           "speaker": "npc",

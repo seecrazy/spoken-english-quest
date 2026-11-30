@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about timing.",
-            "example": "I think the main issue is timing.",
+            "hint": "Give your view on timing and point to a fact from the case.",
+            "example": "I think we should look at timing, given that the appliance stops halfway through its cycle.",
             "onPass": "n1e"
           },
           "n1e": {
@@ -79,8 +79,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because the appliance stops halfway through its cycle.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because the appliance stops halfway through its cycle.",
             "onPass": "n2"
           },
           "n2": {
@@ -107,6 +107,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "check the schedule",
+                    "check schedule"
+                  ]
                 }
               ]
             },
@@ -140,8 +149,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could check the schedule.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by timing where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -201,8 +210,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about timing.",
-            "example": "I think the main issue is timing.",
+            "hint": "Give your view on timing and point to a fact from the case.",
+            "example": "I think we should look at timing, given that we keep missing the handover.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -233,8 +242,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because we keep missing the handover.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because we keep missing the handover.",
             "onPass": "n2"
           },
           "n1h": {
@@ -264,7 +273,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider timing.",
+            "example": "I see your point. However, we keep missing the handover.",
             "onPass": "n2"
           },
           "n2": {
@@ -291,6 +300,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "check the schedule",
+                    "check schedule"
+                  ]
                 }
               ]
             },
@@ -324,8 +342,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could check the schedule.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to check the schedule.",
             "onPass": "n4"
           },
           "n4": {
@@ -386,8 +404,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about timing.",
-            "example": "I think the main issue is timing.",
+            "hint": "Give your view on timing and point to a fact from the case.",
+            "example": "I think we should look at timing, given that several deliveries are going to the wrong building.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -418,8 +436,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because several deliveries are going to the wrong building.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because several deliveries are going to the wrong building.",
             "onPass": "n2"
           },
           "n1h": {
@@ -449,7 +467,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider timing.",
+            "example": "I see your point. However, several deliveries are going to the wrong building.",
             "onPass": "n2"
           },
           "n2": {
@@ -476,6 +494,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "check the schedule",
+                    "check schedule"
+                  ]
                 }
               ]
             },
@@ -509,8 +536,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could check the schedule.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about timing changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

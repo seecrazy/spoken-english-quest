@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: I lost my blue backpack.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I lost my blue backpack."
         },
         {
@@ -55,7 +55,7 @@
               }
             ]
           },
-          "hint": "Try saying: I last saw it in the library.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I last saw it in the library."
         },
         {
@@ -77,7 +77,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, my name is inside.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, my name is inside."
         },
         {
@@ -115,7 +115,7 @@
               }
             ]
           },
-          "hint": "Try saying: I left a phone in a taxi.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I left a phone in a taxi."
         },
         {
@@ -137,7 +137,7 @@
               }
             ]
           },
-          "hint": "Try saying: It is black.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It is black."
         },
         {
@@ -160,7 +160,7 @@
               }
             ]
           },
-          "hint": "Try saying: I got out at the train station.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I got out at the train station."
         },
         {
@@ -176,15 +176,16 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
-                  "i got out at the train station",
+                  "i got out of the taxi at the train station",
                   "train station",
-                  "station"
+                  "station",
+                  "i got out at the train station"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: I got out at the train station.",
-          "example": "I got out at the train station."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "I got out of the taxi at the train station."
         },
         {
           "speaker": "npc",

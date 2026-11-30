@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: Can I have some water?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Can I have some water?"
         },
         {
@@ -54,7 +54,7 @@
               }
             ]
           },
-          "hint": "Try saying: Still water, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Still water, please."
         },
         {
@@ -76,7 +76,7 @@
               }
             ]
           },
-          "hint": "Try saying: No, thank you.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "No, thank you."
         },
         {
@@ -114,7 +114,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like a bottle of water.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like a bottle of water."
         },
         {
@@ -136,7 +136,7 @@
               }
             ]
           },
-          "hint": "Try saying: Cold, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Cold, please."
         },
         {
@@ -157,7 +157,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, please."
         },
         {

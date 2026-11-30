@@ -1,34 +1,18 @@
-import { FOLLOW_UP_PROMPTS, FOLLOW_UP_RECORDINGS } from './follow-up-prompts';
+import { BASIC_FOLLOW_UPS, FOLLOW_UP_PROMPTS, FOLLOW_UP_RECORDINGS } from './follow-up-prompts';
 import type { Level, NpcLine, PlayerLine, Variant } from './model';
 
 type Prompt = keyof typeof FOLLOW_UP_PROMPTS;
 type FollowUp = [NpcLine, PlayerLine];
 type Answer = { hint: string; example: string; phrases: string[]; context?: string[] };
 
-const details: Record<string, [string, string, string]> = {
-  airport: ['Ask which gate to go to.', 'Which gate do I need?', 'which gate'],
-  cafe: ['Ask the price of a drink.', 'How much is a coffee?', 'how much'],
-  campus: ['Ask where the next class is.', 'Where is the next class?', 'where is the next class'],
-  clinic: ['Ask when you can see the doctor.', 'When can I see the doctor?', 'when can i see'],
-  home: ['Ask when to come by.', 'When can I come by?', 'when can i come'],
-  hotel: ['Ask what time checkout is.', 'What time is checkout?', 'what time is checkout'],
-  mall: ['Ask where the information desk is.', 'Where is the information desk?', 'where is the information desk'],
-  music: ['Ask when the music starts.', 'When does the music start?', 'when does the music start'],
-  office: ['Ask when to come back.', 'When should I come back?', 'when should i come back'],
-  restaurant: ['Ask if you can pay by card.', 'Can I pay by card?', 'pay by card'],
-  shop: ['Ask for a receipt.', 'Can I have a receipt, please?', 'receipt'],
-  street: ['Ask whether it is far from here.', 'Is it far from here?', 'far from here'],
-};
-
 function basicAnswers(variant: Variant): Partial<Record<Prompt, Answer>> {
-  const [hint, example, phrase] = details[variant.theme] ??
-    ['Ask what time to meet next.', 'What time should we meet?', 'what time should we meet'];
+  const [example, phrase] = BASIC_FOLLOW_UPS[variant.id];
   const second = variant.id.endsWith('_B');
   return {
-    detail: { hint, example, phrases: [phrase] },
+    detail: { hint: 'Ask one more question about this conversation.', example, phrases: [phrase] },
     clarify: {
       hint: second ? 'Ask the speaker to speak more slowly.' : 'Ask the speaker to repeat the information.',
-      example: second ? 'Could you speak more slowly, please?' : 'Could you say that again, please?',
+      example: second ? 'Could you speak more slowly, please?' : 'Sorry, could you repeat that last part?',
       phrases: second ? ['more slowly', 'a bit slower'] : ['say that again', 'repeat that', 'one more time'],
     },
     confirm: {
@@ -48,20 +32,21 @@ function advancedAnswers(topic: string, action: string): Partial<Record<Prompt, 
   return {
     question: {
       hint: `Ask a specific question about ${topic} before you agree.`,
-      example: `Could you tell me what we still need to know about ${topic}?`,
+      example: `Could you tell me who is affected by ${topic} and what they have already tried?`,
       phrases: ['could you tell me', 'could you explain', 'what do we need to know', 'what do we know'],
       context: [topic],
     },
     assumption: {
       hint: `Name one assumption about ${topic} and how to check it.`,
-      example: `We are assuming everyone has the same information about ${topic}; we can check by asking them directly.`,
+      example: `We are assuming everyone has the same information about ${topic}. I would ask two people involved to explain what they were told.`,
       phrases: ['we are assuming', "we're assuming", 'the assumption is', 'that assumes'],
       context: [topic],
     },
     risk: {
       hint: `Explain one risk of the proposal to ${action}.`,
-      example: `One risk is that we might ${action} without giving the people affected a chance to respond.`,
+      example: `One risk is that we ${action} before checking the impact on ${topic}.`,
       phrases: ['one risk is', 'the risk is', 'could go wrong', 'might cause'],
+      context: [topic],
     },
     downside: {
       hint: `Say who may be affected by a decision about ${topic} and suggest a safeguard.`,
@@ -71,8 +56,9 @@ function advancedAnswers(topic: string, action: string): Partial<Record<Prompt, 
     },
     alternative: {
       hint: `Offer a fallback if it is impossible to ${action}.`,
-      example: `If we cannot ${action}, we could ask the people affected for a simpler alternative.`,
+      example: `If we cannot ${action}, we could keep the current arrangement for now and use one small test to learn more about ${topic}.`,
       phrases: ['we could', 'an alternative would be', 'we can try', 'another option is'],
+      context: [topic],
     },
     owner: {
       hint: 'Nominate a person or group to take responsibility.',
@@ -81,12 +67,13 @@ function advancedAnswers(topic: string, action: string): Partial<Record<Prompt, 
     },
     check: {
       hint: `Give a practical way to check whether the plan helps with ${topic}.`,
-      example: `We can check whether the plan is working by asking the people affected what changed about ${topic}.`,
+      example: `We can check the effect on ${topic} by comparing how often the problem occurs before and after the change.`,
       phrases: ['we can check', 'we could check', 'we will know', 'we should measure'],
+      context: [topic],
     },
     evidence: {
       hint: `Name evidence that might change your view on ${topic}.`,
-      example: `I would change my mind if independent evidence showed that our account of ${topic} was incomplete.`,
+      example: `I would change my mind if an independent review of ${topic} found cases that the original evidence missed.`,
       phrases: ['i would change my mind if', "i'd change my mind if", 'would reconsider if', 'evidence that would'],
       context: [topic],
     },

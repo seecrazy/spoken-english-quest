@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: I need a ticket to Brighton.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I need a ticket to Brighton."
         },
         {
@@ -55,7 +55,7 @@
               }
             ]
           },
-          "hint": "Try saying: A return ticket, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "A return ticket, please."
         },
         {
@@ -78,7 +78,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I am leaving today.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I am leaving today."
         },
         {
@@ -116,7 +116,7 @@
               }
             ]
           },
-          "hint": "Try saying: I need a bus to Oxford.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I need a bus to Oxford."
         },
         {
@@ -139,7 +139,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like to leave at noon.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like to leave at noon."
         },
         {
@@ -163,7 +163,7 @@
               }
             ]
           },
-          "hint": "Try saying: Two tickets, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Two tickets, please."
         },
         {
@@ -179,6 +179,9 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "i need two tickets to oxford, please",
+                  "tickets oxford",
+                  "i need 2 tickets to oxford, please",
                   "two tickets, please",
                   "two tickets",
                   "2 tickets, please",
@@ -187,8 +190,8 @@
               }
             ]
           },
-          "hint": "Confirm it again: Two tickets, please.",
-          "example": "Two tickets, please."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "I need two tickets to Oxford, please."
         },
         {
           "speaker": "npc",

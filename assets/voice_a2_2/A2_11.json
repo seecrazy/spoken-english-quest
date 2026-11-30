@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: Would you like to come to my birthday party?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Would you like to come to my birthday party?"
         },
         {
@@ -57,7 +57,7 @@
               }
             ]
           },
-          "hint": "Try saying: It starts at six.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It starts at six."
         },
         {
@@ -79,7 +79,7 @@
               }
             ]
           },
-          "hint": "Try saying: It is at my house.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It is at my house."
         },
         {
@@ -117,7 +117,7 @@
               }
             ]
           },
-          "hint": "Try saying: Do you want to see a movie?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Do you want to see a movie?"
         },
         {
@@ -141,7 +141,7 @@
               }
             ]
           },
-          "hint": "Try saying: Let us meet at seven.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Let us meet at seven."
         },
         {
@@ -163,7 +163,7 @@
               }
             ]
           },
-          "hint": "Try saying: We can meet outside the cinema.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "We can meet outside the cinema."
         },
         {
@@ -179,14 +179,18 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "let us meet outside the cinema at seven",
+                  "cinema seven",
+                  "let us meet outside the cinema at 7",
+                  "cinema 7",
                   "we can meet outside the cinema",
                   "outside cinema"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: We can meet outside the cinema.",
-          "example": "We can meet outside the cinema."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "Let us meet outside the cinema at seven."
         },
         {
           "speaker": "npc",

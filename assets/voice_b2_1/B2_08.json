@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about trend.",
-            "example": "I think the main issue is trend.",
+            "hint": "Give your view on trend and point to a fact from the case.",
+            "example": "I think we should look at trend, given that the survey shows an increase in repeat visits.",
             "onPass": "n1e"
           },
           "n1e": {
@@ -79,8 +79,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because the survey shows an increase in repeat visits.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because the survey shows an increase in repeat visits.",
             "onPass": "n2"
           },
           "n2": {
@@ -107,6 +107,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "check the size of the sample",
+                    "size sample"
+                  ]
                 }
               ]
             },
@@ -140,8 +149,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could check the size of the sample.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by trend where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -202,8 +211,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about trend.",
-            "example": "I think the main issue is trend.",
+            "hint": "Give your view on trend and point to a fact from the case.",
+            "example": "I think we should look at trend, given that attendance rose after a timetable change.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -234,8 +243,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because attendance rose after a timetable change.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because attendance rose after a timetable change.",
             "onPass": "n2"
           },
           "n1h": {
@@ -265,7 +274,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider trend.",
+            "example": "I see your point. However, attendance rose after a timetable change.",
             "onPass": "n2"
           },
           "n2": {
@@ -292,6 +301,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "check the size of the sample",
+                    "size sample"
+                  ]
                 }
               ]
             },
@@ -325,8 +343,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could check the size of the sample.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to check the size of the sample.",
             "onPass": "n4"
           },
           "n4": {
@@ -386,8 +404,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about trend.",
-            "example": "I think the main issue is trend.",
+            "hint": "Give your view on trend and point to a fact from the case.",
+            "example": "I think we should look at trend, given that last week’s conversion rate fell after a redesign.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -418,8 +436,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because last week’s conversion rate fell after a redesign.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because last week’s conversion rate fell after a redesign.",
             "onPass": "n2"
           },
           "n1h": {
@@ -449,7 +467,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider trend.",
+            "example": "I see your point. However, last week’s conversion rate fell after a redesign.",
             "onPass": "n2"
           },
           "n2": {
@@ -476,6 +494,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "check the size of the sample",
+                    "size sample"
+                  ]
                 }
               ]
             },
@@ -509,8 +536,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could check the size of the sample.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about trend changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

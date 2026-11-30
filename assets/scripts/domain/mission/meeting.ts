@@ -113,17 +113,18 @@ export function meetingSpeech(state: MeetingState, target: Target, speech: strin
 }
 
 export function meetingCues(state: MeetingState, target: Target): Cue[] {
-  if (target === 'lead' && state.supports && state.announces) return [
-    { label: 'Ask the lead to approve', speech: 'Please confirm the plan.' },
-    { label: 'Set a Wednesday review', speech: 'We should review on Wednesday.' },
-  ];
+  const approval = { label: 'Ask the lead to approve', speech: 'Please confirm the plan.' };
+  const review = { label: 'Set a Wednesday review', speech: 'We should review on Wednesday.' };
+  if (target === 'lead' && state.supports && state.announces) return state.review ? [approval] : [review, approval];
   const update = { label: 'Promise a Friday update', speech: 'We will send customers a progress update on Friday.' };
   if (target === 'comms') return [update];
-  if (target === 'support' && state.plan !== 'full-friday') {
-    return [state.plan === 'pilot-friday'
-      ? { label: 'Explain pilot workload', speech: 'We expect only eight tickets; Friday can handle twelve.' }
-      : { label: 'Explain Tuesday staffing', speech: 'On Tuesday extra staff can handle thirty-six tickets.' }];
-  }
+  const staffing = state.plan === 'pilot-friday'
+    ? { label: 'Explain pilot workload', speech: 'We expect only eight tickets. Friday can handle twelve.' }
+    : { label: 'Explain Tuesday staffing', speech: 'On Tuesday extra staff can handle thirty-six tickets.' };
+  if (target === 'support' && state.plan !== 'full-friday') return [staffing];
+  if (state.supports && state.customer && !state.announces) return [update];
+  if (state.plan !== 'full-friday' && !state.supports &&
+    (state.plan === 'pilot-friday' ? state.staffing : state.calendar)) return [staffing];
   return [
     { label: 'Suggest a Friday pilot', speech: 'Full launch would bring thirty tickets; however, we could run a small pilot on Friday with only eight tickets.' },
     { label: 'Suggest a full launch on Tuesday', speech: 'Instead, we should launch on Tuesday, when extra staff can handle thirty-six tickets.' },

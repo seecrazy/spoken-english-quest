@@ -139,14 +139,14 @@
                   "yes",
                   "no",
                   "i am",
-                  "i do",
-                  "i don't",
+                  "i speak english",
+                  "i don't speak english",
                   "i am not"
                 ]
               }
             ]
           },
-          "example": "Yes, I do."
+          "example": "Yes, it is. I speak English."
         },
         {
           "speaker": "npc",

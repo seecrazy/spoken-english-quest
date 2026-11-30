@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: I have a reservation under Lee.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I have a reservation under Lee."
         },
         {
@@ -57,7 +57,7 @@
               }
             ]
           },
-          "hint": "Try saying: Two keys, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Two keys, please."
         },
         {
@@ -81,7 +81,7 @@
               }
             ]
           },
-          "hint": "Try saying: Checkout is at eleven.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Checkout is at eleven."
         },
         {
@@ -119,7 +119,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I booked a bed.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I booked a bed."
         },
         {
@@ -143,7 +143,7 @@
               }
             ]
           },
-          "hint": "Try saying: I will arrive at three.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I will arrive at three."
         },
         {
@@ -165,7 +165,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I would like a locker.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I would like a locker."
         },
         {
@@ -181,14 +181,16 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "yes, i would like a locker for my bag",
+                  "locker bag",
                   "yes, i would like a locker",
                   "locker"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: Yes, I would like a locker.",
-          "example": "Yes, I would like a locker."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "Yes, I would like a locker for my bag."
         },
         {
           "speaker": "npc",

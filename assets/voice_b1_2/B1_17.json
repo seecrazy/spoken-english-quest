@@ -49,8 +49,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about decision.",
-            "example": "I think the main issue is decision.",
+            "hint": "Give your view on decision and point to a fact from the case.",
+            "example": "I think we should look at decision, given that your club chose a date but has no venue.",
             "onPass": "n1e"
           },
           "n1e": {
@@ -78,8 +78,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because your club chose a date but has no venue.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because your club chose a date but has no venue.",
             "onPass": "n2"
           },
           "n2": {
@@ -106,6 +106,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "repeat the next action",
+                    "repeat action"
+                  ]
                 }
               ]
             },
@@ -139,8 +148,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could repeat the next action.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by decision where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -200,8 +209,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about decision.",
-            "example": "I think the main issue is decision.",
+            "hint": "Give your view on decision and point to a fact from the case.",
+            "example": "I think we should look at decision, given that the team agreed on the price but not the scope.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -232,8 +241,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because the team agreed on the price but not the scope.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because the team agreed on the price but not the scope.",
             "onPass": "n2"
           },
           "n1h": {
@@ -263,7 +272,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider decision.",
+            "example": "I see your point. However, the team agreed on the price but not the scope.",
             "onPass": "n2"
           },
           "n2": {
@@ -290,6 +299,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "repeat the next action",
+                    "repeat action"
+                  ]
                 }
               ]
             },
@@ -323,8 +341,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could repeat the next action.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to repeat the next action.",
             "onPass": "n4"
           },
           "n4": {
@@ -385,8 +403,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about decision.",
-            "example": "I think the main issue is decision.",
+            "hint": "Give your view on decision and point to a fact from the case.",
+            "example": "I think we should look at decision, given that the event has a venue but needs volunteers.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -417,8 +435,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because the event has a venue but needs volunteers.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because the event has a venue but needs volunteers.",
             "onPass": "n2"
           },
           "n1h": {
@@ -448,7 +466,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider decision.",
+            "example": "I see your point. However, the event has a venue but needs volunteers.",
             "onPass": "n2"
           },
           "n2": {
@@ -475,6 +493,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "repeat the next action",
+                    "repeat action"
+                  ]
                 }
               ]
             },
@@ -508,8 +535,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could repeat the next action.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about decision changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

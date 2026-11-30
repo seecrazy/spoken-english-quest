@@ -47,6 +47,11 @@ function validatePath(graph, id, roundCount, path, visited) {
   assert(node, `Node ${id} does not exist`);
   visited.add(id);
   if (node.speaker === 'npc' && node.next === null) return [roundCount];
+  if (node.speaker === 'player') {
+    assert(node.example?.trim(), `Missing sample in turn ${id}`);
+    const previousExamples = path.map((previous) => graph.nodes[previous].example?.trim().toLowerCase());
+    assert(!previousExamples.includes(node.example.trim().toLowerCase()), `Repeated sample in turn ${id}: ${node.example}`);
+  }
   const targets = node.speaker === 'npc' ? [node.next]
     : typeof node.onPass === 'string' ? [node.onPass] : [node.onPass.good, node.onPass.ok];
   for (const target of targets) {
@@ -128,7 +133,10 @@ for (const level of LEVELS) {
             ...(expect.phrases ?? []), ...(expect.structures ?? []), ...(expect.connectors ?? []), ...(expect.complexForms ?? [])];
           assert(sets.length > 0 || expect.digits);
           assert(node.example?.trim(), `Missing spoken example in ${variant.id}`);
-          const verdict = judge(level, { text: node.example, duration: ROUND_LIMIT[level] }, expect, scene.synonymGroups);
+          const words = node.example.match(/[a-z\d]+(?:[’'-][a-z\d]+)*/gi) ?? [];
+          const duration = words.length / 2;
+          assert(duration <= ROUND_LIMIT[level], `Example exceeds ${ROUND_LIMIT[level]} seconds at 120 words/minute in ${variant.id}: ${node.example}`);
+          const verdict = judge(level, { text: node.example, duration }, expect, scene.synonymGroups);
           assert(verdict.pass, `Example failed in ${variant.id}: ${node.example} (${verdict.message})`);
           if (expect.digits) {
             assert(Number.isInteger(expect.digits.length) && expect.digits.length > 0);

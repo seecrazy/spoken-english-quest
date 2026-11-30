@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about response.",
-            "example": "I think the main issue is response.",
+            "hint": "Give your view on response and point to a fact from the case.",
+            "example": "I think we should look at response, given that a sudden delay needs rapid coordination.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -82,8 +82,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a sudden delay needs rapid coordination.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a sudden delay needs rapid coordination.",
             "onPass": "n2"
           },
           "n1h": {
@@ -113,7 +113,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider response.",
+            "example": "I see your point. However, a sudden delay needs rapid coordination.",
             "onPass": "n2"
           },
           "n2": {
@@ -140,6 +140,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "return to the issue and define a follow-up",
+                    "follow up"
+                  ]
                 }
               ]
             },
@@ -173,8 +182,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could return to the issue and define a follow-up.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by response where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -200,7 +209,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should return to the issue and define a follow-up.",
             "onPass": "n5"
           },
@@ -261,8 +270,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about response.",
-            "example": "I think the main issue is response.",
+            "hint": "Give your view on response and point to a fact from the case.",
+            "example": "I think we should look at response, given that a shared contract term is disputed.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -293,8 +302,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a shared contract term is disputed.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a shared contract term is disputed.",
             "onPass": "n2"
           },
           "n1h": {
@@ -324,7 +333,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider response.",
+            "example": "I see your point. However, a shared contract term is disputed.",
             "onPass": "n2"
           },
           "n2": {
@@ -351,6 +360,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "return to the issue and define a follow-up",
+                    "follow up"
+                  ]
                 }
               ]
             },
@@ -384,8 +402,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could return to the issue and define a follow-up.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to return to the issue and define a follow-up.",
             "onPass": "n4"
           },
           "n4": {
@@ -445,8 +463,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about response.",
-            "example": "I think the main issue is response.",
+            "hint": "Give your view on response and point to a fact from the case.",
+            "example": "I think we should look at response, given that the audience interrupts a public explanation with concerns.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -477,8 +495,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because the audience interrupts a public explanation with concerns.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because the audience interrupts a public explanation with concerns.",
             "onPass": "n2"
           },
           "n1h": {
@@ -508,7 +526,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider response.",
+            "example": "I see your point. However, the audience interrupts a public explanation with concerns.",
             "onPass": "n2"
           },
           "n2": {
@@ -535,6 +553,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "return to the issue and define a follow-up",
+                    "follow up"
+                  ]
                 }
               ]
             },
@@ -568,8 +595,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could return to the issue and define a follow-up.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about response changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {
@@ -595,7 +622,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should return to the issue and define a follow-up.",
             "onPass": "n5"
           },

@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about premise.",
-            "example": "I think the main issue is premise.",
+            "hint": "Give your view on premise and point to a fact from the case.",
+            "example": "I think we should look at premise, given that a journalist asks a question based on a disputed premise.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -82,8 +82,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a journalist asks a question based on a disputed premise.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a journalist asks a question based on a disputed premise.",
             "onPass": "n2"
           },
           "n1h": {
@@ -113,7 +113,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider premise.",
+            "example": "I see your point. However, a journalist asks a question based on a disputed premise.",
             "onPass": "n2"
           },
           "n2": {
@@ -140,6 +140,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "answer the verifiable part",
+                    "verifiable part",
+                    "part"
+                  ]
                 }
               ]
             },
@@ -173,8 +183,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could answer the verifiable part.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by premise where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -209,7 +219,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "The bottom line is that we should answer the verifiable part.",
             "onPass": "n5"
           },
@@ -271,8 +281,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about premise.",
-            "example": "I think the main issue is premise.",
+            "hint": "Give your view on premise and point to a fact from the case.",
+            "example": "I think we should look at premise, given that a committee wants a guarantee about an uncertain result.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -303,8 +313,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a committee wants a guarantee about an uncertain result.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a committee wants a guarantee about an uncertain result.",
             "onPass": "n2"
           },
           "n1h": {
@@ -334,7 +344,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider premise.",
+            "example": "I see your point. However, a committee wants a guarantee about an uncertain result.",
             "onPass": "n2"
           },
           "n2": {
@@ -361,6 +371,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "answer the verifiable part",
+                    "verifiable part",
+                    "part"
+                  ]
                 }
               ]
             },
@@ -394,8 +414,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could answer the verifiable part.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to answer the verifiable part.",
             "onPass": "n4"
           },
           "n4": {
@@ -430,7 +450,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "The bottom line is that we should answer the verifiable part.",
             "onPass": "n5"
           },
@@ -492,8 +512,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about premise.",
-            "example": "I think the main issue is premise.",
+            "hint": "Give your view on premise and point to a fact from the case.",
+            "example": "I think we should look at premise, given that a public briefing includes an accusatory question.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -524,8 +544,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a public briefing includes an accusatory question.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a public briefing includes an accusatory question.",
             "onPass": "n2"
           },
           "n1h": {
@@ -555,7 +575,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider premise.",
+            "example": "I see your point. However, a public briefing includes an accusatory question.",
             "onPass": "n2"
           },
           "n2": {
@@ -582,6 +602,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "answer the verifiable part",
+                    "verifiable part",
+                    "part"
+                  ]
                 }
               ]
             },
@@ -615,8 +645,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could answer the verifiable part.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about premise changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {
@@ -651,7 +681,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "The bottom line is that we should answer the verifiable part.",
             "onPass": "n5"
           },

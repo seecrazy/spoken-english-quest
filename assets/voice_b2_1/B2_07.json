@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about fairness.",
-            "example": "I think the main issue is fairness.",
+            "hint": "Give your view on fairness and point to a fact from the case.",
+            "example": "I think we should look at fairness, given that one person repeatedly gets the night shift.",
             "onPass": "n1e"
           },
           "n1e": {
@@ -79,8 +79,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because one person repeatedly gets the night shift.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because one person repeatedly gets the night shift.",
             "onPass": "n2"
           },
           "n2": {
@@ -107,6 +107,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "publish a clear rule",
+                    "clear rule",
+                    "rule"
+                  ]
                 }
               ]
             },
@@ -140,8 +150,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could publish a clear rule.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by fairness where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -202,8 +212,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about fairness.",
-            "example": "I think the main issue is fairness.",
+            "hint": "Give your view on fairness and point to a fact from the case.",
+            "example": "I think we should look at fairness, given that some students always choose their own partners.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -234,8 +244,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because some students always choose their own partners.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because some students always choose their own partners.",
             "onPass": "n2"
           },
           "n1h": {
@@ -265,7 +275,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider fairness.",
+            "example": "I see your point. However, some students always choose their own partners.",
             "onPass": "n2"
           },
           "n2": {
@@ -292,6 +302,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "publish a clear rule",
+                    "clear rule",
+                    "rule"
+                  ]
                 }
               ]
             },
@@ -325,8 +345,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could publish a clear rule.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to publish a clear rule.",
             "onPass": "n4"
           },
           "n4": {
@@ -387,8 +407,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about fairness.",
-            "example": "I think the main issue is fairness.",
+            "hint": "Give your view on fairness and point to a fact from the case.",
+            "example": "I think we should look at fairness, given that there are fewer workshop seats than applicants.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -419,8 +439,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because there are fewer workshop seats than applicants.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because there are fewer workshop seats than applicants.",
             "onPass": "n2"
           },
           "n1h": {
@@ -450,7 +470,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider fairness.",
+            "example": "I see your point. However, there are fewer workshop seats than applicants.",
             "onPass": "n2"
           },
           "n2": {
@@ -477,6 +497,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "publish a clear rule",
+                    "clear rule",
+                    "rule"
+                  ]
                 }
               ]
             },
@@ -510,8 +540,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could publish a clear rule.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about fairness changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

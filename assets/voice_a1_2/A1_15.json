@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: Thank you so much.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Thank you so much."
         },
         {
@@ -54,7 +54,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I like it.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I like it."
         },
         {
@@ -76,7 +76,7 @@
               }
             ]
           },
-          "hint": "Try saying: Thanks, I will.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Thanks, I will."
         },
         {
@@ -115,7 +115,7 @@
               }
             ]
           },
-          "hint": "Try saying: Thanks for your help.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Thanks for your help."
         },
         {
@@ -137,7 +137,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, everything is here.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, everything is here."
         },
         {
@@ -159,7 +159,7 @@
               }
             ]
           },
-          "hint": "Try saying: Thank you. You too.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Thank you. You too."
         },
         {

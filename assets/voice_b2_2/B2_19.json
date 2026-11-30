@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about argument.",
-            "example": "I think the main issue is argument.",
+            "hint": "Give your view on argument and point to a fact from the case.",
+            "example": "I think we should look at argument, given that you must introduce a proposal at a short industry session.",
             "onPass": "n1e"
           },
           "n1e": {
@@ -79,8 +79,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because you must introduce a proposal at a short industry session.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because you must introduce a proposal at a short industry session.",
             "onPass": "n2"
           },
           "n2": {
@@ -107,6 +107,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "give a concrete example",
+                    "concrete example",
+                    "example"
+                  ]
                 }
               ]
             },
@@ -140,8 +150,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could give a concrete example.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by argument where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -202,8 +212,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about argument.",
-            "example": "I think the main issue is argument.",
+            "hint": "Give your view on argument and point to a fact from the case.",
+            "example": "I think we should look at argument, given that your class asks you to speak without notes.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -234,8 +244,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because your class asks you to speak without notes.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because your class asks you to speak without notes.",
             "onPass": "n2"
           },
           "n1h": {
@@ -265,7 +275,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider argument.",
+            "example": "I see your point. However, your class asks you to speak without notes.",
             "onPass": "n2"
           },
           "n2": {
@@ -292,6 +302,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "give a concrete example",
+                    "concrete example",
+                    "example"
+                  ]
                 }
               ]
             },
@@ -325,8 +345,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could give a concrete example.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to give a concrete example.",
             "onPass": "n4"
           },
           "n4": {
@@ -387,8 +407,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about argument.",
-            "example": "I think the main issue is argument.",
+            "hint": "Give your view on argument and point to a fact from the case.",
+            "example": "I think we should look at argument, given that a community group gives you two minutes to make a case.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -419,8 +439,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a community group gives you two minutes to make a case.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a community group gives you two minutes to make a case.",
             "onPass": "n2"
           },
           "n1h": {
@@ -450,7 +470,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider argument.",
+            "example": "I see your point. However, a community group gives you two minutes to make a case.",
             "onPass": "n2"
           },
           "n2": {
@@ -477,6 +497,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "give a concrete example",
+                    "concrete example",
+                    "example"
+                  ]
                 }
               ]
             },
@@ -510,8 +540,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could give a concrete example.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about argument changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

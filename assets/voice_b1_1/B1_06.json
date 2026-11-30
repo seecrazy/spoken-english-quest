@@ -51,8 +51,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about service.",
-            "example": "I think the main issue is service.",
+            "hint": "Give your view on service and point to a fact from the case.",
+            "example": "I think we should look at service, given that a parcel arrived two days late.",
             "onPass": "n1e"
           },
           "n1e": {
@@ -80,8 +80,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a parcel arrived two days late.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a parcel arrived two days late.",
             "onPass": "n2"
           },
           "n2": {
@@ -108,6 +108,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "ask for a replacement",
+                    "ask replacement"
+                  ]
                 }
               ]
             },
@@ -141,8 +150,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could ask for a replacement.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by service where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -203,8 +212,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about service.",
-            "example": "I think the main issue is service.",
+            "hint": "Give your view on service and point to a fact from the case.",
+            "example": "I think we should look at service, given that the meal was served cold.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -235,8 +244,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because the meal was served cold.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because the meal was served cold.",
             "onPass": "n2"
           },
           "n1h": {
@@ -266,7 +275,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider service.",
+            "example": "I see your point. However, the meal was served cold.",
             "onPass": "n2"
           },
           "n2": {
@@ -293,6 +302,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "ask for a replacement",
+                    "ask replacement"
+                  ]
                 }
               ]
             },
@@ -326,8 +344,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could ask for a replacement.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to ask for a replacement.",
             "onPass": "n4"
           },
           "n4": {
@@ -388,8 +406,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about service.",
-            "example": "I think the main issue is service.",
+            "hint": "Give your view on service and point to a fact from the case.",
+            "example": "I think we should look at service, given that the internet keeps dropping during calls.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -420,8 +438,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because the internet keeps dropping during calls.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because the internet keeps dropping during calls.",
             "onPass": "n2"
           },
           "n1h": {
@@ -451,7 +469,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider service.",
+            "example": "I see your point. However, the internet keeps dropping during calls.",
             "onPass": "n2"
           },
           "n2": {
@@ -478,6 +496,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "ask for a replacement",
+                    "ask replacement"
+                  ]
                 }
               ]
             },
@@ -511,8 +538,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could ask for a replacement.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about service changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

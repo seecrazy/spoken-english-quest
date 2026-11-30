@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: We are going to have a picnic.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "We are going to have a picnic."
         },
         {
@@ -56,7 +56,7 @@
               }
             ]
           },
-          "hint": "Try saying: Let us leave at nine.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Let us leave at nine."
         },
         {
@@ -78,7 +78,7 @@
               }
             ]
           },
-          "hint": "Try saying: I will bring some sandwiches.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I will bring some sandwiches."
         },
         {
@@ -116,7 +116,7 @@
               }
             ]
           },
-          "hint": "Try saying: I am going to visit on Saturday.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I am going to visit on Saturday."
         },
         {
@@ -138,7 +138,7 @@
               }
             ]
           },
-          "hint": "Try saying: I will go by bus.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I will go by bus."
         },
         {
@@ -160,7 +160,7 @@
               }
             ]
           },
-          "hint": "Try saying: We will meet at the station.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "We will meet at the station."
         },
         {
@@ -176,14 +176,16 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "the station is where we will meet",
+                  "where meet",
                   "we will meet at the station",
                   "meet station"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: We will meet at the station.",
-          "example": "We will meet at the station."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "The station is where we will meet."
         },
         {
           "speaker": "npc",

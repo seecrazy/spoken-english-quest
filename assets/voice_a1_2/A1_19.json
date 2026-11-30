@@ -34,7 +34,7 @@
               }
             ]
           },
-          "hint": "Try saying: My name is Alex.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "My name is Alex."
         },
         {
@@ -50,15 +50,15 @@
               {
                 "label": "Include the key detail from this turn",
                 "any": [
-                  "my name is",
-                  "i am",
-                  "i'm"
+                  "i am from",
+                  "i'm from",
+                  "i come from"
                 ],
                 "followingWords": 1
               }
             ]
           },
-          "hint": "Try saying: I am from Canada.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I am from Canada."
         },
         {
@@ -82,7 +82,7 @@
               }
             ]
           },
-          "hint": "Try saying: I like reading.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I like reading."
         },
         {
@@ -122,7 +122,7 @@
               }
             ]
           },
-          "hint": "Try saying: I am Jamie.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I am Jamie."
         },
         {
@@ -146,7 +146,7 @@
               }
             ]
           },
-          "hint": "Try saying: I live in London.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I live in London."
         },
         {
@@ -170,7 +170,7 @@
               }
             ]
           },
-          "hint": "Try saying: I like cooking.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I like cooking."
         },
         {

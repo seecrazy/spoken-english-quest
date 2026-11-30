@@ -50,8 +50,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about focus.",
-            "example": "I think the main issue is focus.",
+            "hint": "Give your view on focus and point to a fact from the case.",
+            "example": "I think we should look at focus, given that a journalist moves away from the agreed topic.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -82,8 +82,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a journalist moves away from the agreed topic.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a journalist moves away from the agreed topic.",
             "onPass": "n2"
           },
           "n1h": {
@@ -113,7 +113,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider focus.",
+            "example": "I see your point. However, a journalist moves away from the agreed topic.",
             "onPass": "n2"
           },
           "n2": {
@@ -140,6 +140,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "return to the current agenda",
+                    "current agenda",
+                    "agenda"
+                  ]
                 }
               ]
             },
@@ -173,8 +183,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could return to the current agenda.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by focus where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -235,8 +245,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about focus.",
-            "example": "I think the main issue is focus.",
+            "hint": "Give your view on focus and point to a fact from the case.",
+            "example": "I think we should look at focus, given that an interviewee drifts into unrelated complaints.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -267,8 +277,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because an interviewee drifts into unrelated complaints.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because an interviewee drifts into unrelated complaints.",
             "onPass": "n2"
           },
           "n1h": {
@@ -298,7 +308,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider focus.",
+            "example": "I see your point. However, an interviewee drifts into unrelated complaints.",
             "onPass": "n2"
           },
           "n2": {
@@ -325,6 +335,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "return to the current agenda",
+                    "current agenda",
+                    "agenda"
+                  ]
                 }
               ]
             },
@@ -358,8 +378,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could return to the current agenda.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to return to the current agenda.",
             "onPass": "n4"
           },
           "n4": {
@@ -385,7 +405,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should return to the current agenda.",
             "onPass": "n5"
           },
@@ -447,8 +467,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about focus.",
-            "example": "I think the main issue is focus.",
+            "hint": "Give your view on focus and point to a fact from the case.",
+            "example": "I think we should look at focus, given that a committee starts discussing future projects too early.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -479,8 +499,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a committee starts discussing future projects too early.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a committee starts discussing future projects too early.",
             "onPass": "n2"
           },
           "n1h": {
@@ -510,7 +530,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider focus.",
+            "example": "I see your point. However, a committee starts discussing future projects too early.",
             "onPass": "n2"
           },
           "n2": {
@@ -537,6 +557,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "return to the current agenda",
+                    "current agenda",
+                    "agenda"
+                  ]
                 }
               ]
             },
@@ -570,8 +600,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could return to the current agenda.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about focus changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

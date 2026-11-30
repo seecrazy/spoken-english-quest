@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like to return this shirt.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like to return this shirt."
         },
         {
@@ -55,7 +55,7 @@
               }
             ]
           },
-          "hint": "Try saying: It is too small.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It is too small."
         },
         {
@@ -77,7 +77,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like a refund.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like a refund."
         },
         {
@@ -116,7 +116,7 @@
               }
             ]
           },
-          "hint": "Try saying: The left side does not work.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "The left side does not work."
         },
         {
@@ -138,7 +138,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I have the receipt.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I have the receipt."
         },
         {
@@ -161,7 +161,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I would like to exchange them.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I would like to exchange them."
         },
         {
@@ -177,6 +177,8 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "yes, i would like to exchange the headphones",
+                  "exchange headphones",
                   "yes, i would like to exchange them",
                   "exchange them",
                   "them"
@@ -184,8 +186,8 @@
               }
             ]
           },
-          "hint": "Confirm it again: Yes, I would like to exchange them.",
-          "example": "Yes, I would like to exchange them."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "Yes, I would like to exchange the headphones."
         },
         {
           "speaker": "npc",

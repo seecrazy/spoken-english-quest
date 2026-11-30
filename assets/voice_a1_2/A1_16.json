@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: I am sorry I am late.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I am sorry I am late."
         },
         {
@@ -55,7 +55,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I missed the bus.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I missed the bus."
         },
         {
@@ -77,7 +77,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, of course.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, of course."
         },
         {
@@ -117,7 +117,7 @@
               }
             ]
           },
-          "hint": "Try saying: I am sorry about that.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I am sorry about that."
         },
         {
@@ -138,7 +138,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I am fine.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I am fine."
         },
         {
@@ -160,7 +160,7 @@
               }
             ]
           },
-          "hint": "Try saying: Of course.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Of course."
         },
         {

@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: The heater is not working.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "The heater is not working."
         },
         {
@@ -56,7 +56,7 @@
               }
             ]
           },
-          "hint": "Try saying: It stopped working last night.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It stopped working last night."
         },
         {
@@ -78,7 +78,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, this afternoon is fine.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, this afternoon is fine."
         },
         {
@@ -117,7 +117,7 @@
               }
             ]
           },
-          "hint": "Try saying: The shower is not working.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "The shower is not working."
         },
         {
@@ -140,7 +140,7 @@
               }
             ]
           },
-          "hint": "Try saying: No, there is no hot water.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "No, there is no hot water."
         },
         {
@@ -163,7 +163,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, please send someone.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, please send someone."
         },
         {
@@ -179,6 +179,9 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "please send someone to look at the shower now",
+                  "shower now",
+                  "now",
                   "yes, please send someone",
                   "send someone",
                   "someone"
@@ -186,8 +189,8 @@
               }
             ]
           },
-          "hint": "Confirm it again: Yes, please send someone.",
-          "example": "Yes, please send someone."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "Please send someone to look at the shower now."
         },
         {
           "speaker": "npc",

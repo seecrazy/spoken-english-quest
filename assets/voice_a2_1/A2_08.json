@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: The mug is cheaper.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "The mug is cheaper."
         },
         {
@@ -54,7 +54,7 @@
               }
             ]
           },
-          "hint": "Try saying: The mug is easier to carry.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "The mug is easier to carry."
         },
         {
@@ -76,7 +76,7 @@
               }
             ]
           },
-          "hint": "Try saying: I think we should buy the mug.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I think we should buy the mug."
         },
         {
@@ -114,7 +114,7 @@
               }
             ]
           },
-          "hint": "Try saying: The train is faster.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "The train is faster."
         },
         {
@@ -136,7 +136,7 @@
               }
             ]
           },
-          "hint": "Try saying: The bus is cheaper.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "The bus is cheaper."
         },
         {
@@ -158,7 +158,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would take the train.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would take the train."
         },
         {
@@ -174,14 +174,17 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "i would take the train today",
+                  "train today",
+                  "today",
                   "i would take the train",
                   "take train"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: I would take the train.",
-          "example": "I would take the train."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "I would take the train today."
         },
         {
           "speaker": "npc",

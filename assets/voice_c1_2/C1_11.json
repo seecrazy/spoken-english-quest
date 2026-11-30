@@ -49,8 +49,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about assumption.",
-            "example": "I think the main issue is assumption.",
+            "hint": "Give your view on assumption and point to a fact from the case.",
+            "example": "I think we should look at assumption, given that a partner mistakes a suggestion for a commitment.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -81,8 +81,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a partner mistakes a suggestion for a commitment.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a partner mistakes a suggestion for a commitment.",
             "onPass": "n2"
           },
           "n1h": {
@@ -112,7 +112,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider assumption.",
+            "example": "I see your point. However, a partner mistakes a suggestion for a commitment.",
             "onPass": "n2"
           },
           "n2": {
@@ -139,6 +139,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "clarify the original wording",
+                    "original wording",
+                    "wording"
+                  ]
                 }
               ]
             },
@@ -172,8 +182,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could clarify the original wording.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by assumption where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -235,8 +245,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about assumption.",
-            "example": "I think the main issue is assumption.",
+            "hint": "Give your view on assumption and point to a fact from the case.",
+            "example": "I think we should look at assumption, given that an international team uses a term in two different ways.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -267,8 +277,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because an international team uses a term in two different ways.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because an international team uses a term in two different ways.",
             "onPass": "n2"
           },
           "n1h": {
@@ -298,7 +308,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider assumption.",
+            "example": "I see your point. However, an international team uses a term in two different ways.",
             "onPass": "n2"
           },
           "n2": {
@@ -325,6 +335,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "clarify the original wording",
+                    "original wording",
+                    "wording"
+                  ]
                 }
               ]
             },
@@ -358,8 +378,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could clarify the original wording.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to clarify the original wording.",
             "onPass": "n4"
           },
           "n4": {
@@ -385,7 +405,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should clarify the original wording.",
             "onPass": "n5"
           },
@@ -447,8 +467,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about assumption.",
-            "example": "I think the main issue is assumption.",
+            "hint": "Give your view on assumption and point to a fact from the case.",
+            "example": "I think we should look at assumption, given that a policy summary implies stronger approval than intended.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -479,8 +499,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a policy summary implies stronger approval than intended.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a policy summary implies stronger approval than intended.",
             "onPass": "n2"
           },
           "n1h": {
@@ -510,7 +530,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider assumption.",
+            "example": "I see your point. However, a policy summary implies stronger approval than intended.",
             "onPass": "n2"
           },
           "n2": {
@@ -537,6 +557,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "clarify the original wording",
+                    "original wording",
+                    "wording"
+                  ]
                 }
               ]
             },
@@ -570,8 +600,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could clarify the original wording.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about assumption changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: How do you say this in English?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "How do you say this in English?"
         },
         {
@@ -54,7 +54,7 @@
               }
             ]
           },
-          "hint": "Try saying: It is a key.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It is a key."
         },
         {
@@ -76,7 +76,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, please spell it.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, please spell it."
         },
         {
@@ -114,7 +114,7 @@
               }
             ]
           },
-          "hint": "Try saying: What is that called in English?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "What is that called in English?"
         },
         {
@@ -136,7 +136,7 @@
               }
             ]
           },
-          "hint": "Try saying: A backpack.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "A backpack."
         },
         {
@@ -158,7 +158,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, please say it again.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, please say it again."
         },
         {

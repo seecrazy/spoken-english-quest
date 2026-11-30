@@ -49,8 +49,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about opposition.",
-            "example": "I think the main issue is opposition.",
+            "hint": "Give your view on opposition and point to a fact from the case.",
+            "example": "I think we should look at opposition, given that the other side argues that an expense is unjustified.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -81,8 +81,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because the other side argues that an expense is unjustified.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because the other side argues that an expense is unjustified.",
             "onPass": "n2"
           },
           "n1h": {
@@ -112,7 +112,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider opposition.",
+            "example": "I see your point. However, the other side argues that an expense is unjustified.",
             "onPass": "n2"
           },
           "n2": {
@@ -139,6 +139,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "restate the opposing argument fairly",
+                    "argument fairly",
+                    "fairly"
+                  ]
                 }
               ]
             },
@@ -172,8 +182,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could restate the opposing argument fairly.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by opposition where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -199,7 +209,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should restate the opposing argument fairly.",
             "onPass": "n5"
           },
@@ -260,8 +270,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about opposition.",
-            "example": "I think the main issue is opposition.",
+            "hint": "Give your view on opposition and point to a fact from the case.",
+            "example": "I think we should look at opposition, given that a presenter supports a new policy you question.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -292,8 +302,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a presenter supports a new policy you question.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a presenter supports a new policy you question.",
             "onPass": "n2"
           },
           "n1h": {
@@ -323,7 +333,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider opposition.",
+            "example": "I see your point. However, a presenter supports a new policy you question.",
             "onPass": "n2"
           },
           "n2": {
@@ -350,6 +360,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "restate the opposing argument fairly",
+                    "argument fairly",
+                    "fairly"
+                  ]
                 }
               ]
             },
@@ -383,8 +403,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could restate the opposing argument fairly.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to restate the opposing argument fairly.",
             "onPass": "n4"
           },
           "n4": {
@@ -444,8 +464,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about opposition.",
-            "example": "I think the main issue is opposition.",
+            "hint": "Give your view on opposition and point to a fact from the case.",
+            "example": "I think we should look at opposition, given that a panelist emphasizes benefits you think are uncertain.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -476,8 +496,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because a panelist emphasizes benefits you think are uncertain.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because a panelist emphasizes benefits you think are uncertain.",
             "onPass": "n2"
           },
           "n1h": {
@@ -507,7 +527,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider opposition.",
+            "example": "I see your point. However, a panelist emphasizes benefits you think are uncertain.",
             "onPass": "n2"
           },
           "n2": {
@@ -534,6 +554,16 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "restate the opposing argument fairly",
+                    "argument fairly",
+                    "fairly"
+                  ]
                 }
               ]
             },
@@ -567,8 +597,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could restate the opposing argument fairly.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about opposition changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {
@@ -594,7 +624,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should restate the opposing argument fairly.",
             "onPass": "n5"
           },

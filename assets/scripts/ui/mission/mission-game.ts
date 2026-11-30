@@ -412,7 +412,7 @@ export class MissionGame {
     const guidance = this.route.length ? undefined : this.session.guidance()[0];
     const action = this.actionLabel();
     const example = !action && this.exampleOpen ? guidance : undefined;
-    const hud = this.hud = card(this.root, 39, 953, 672, example ? 371 : 329, this.cafe ? '#F8EFD9' : '#F5E8CC', 22,
+    const hud = this.hud = card(this.root, 39, 953, 672, example ? 378 : 329, this.cafe ? '#F8EFD9' : '#F5E8CC', 22,
       this.cafe ? '#C8A56E' : undefined);
     if (this.cafe) card(hud, 25, 49, 622, 2, '#D6C8A8', 1);
     const state = this.session.world;
@@ -446,7 +446,7 @@ export class MissionGame {
         return;
       }
     }
-    const reply = this.route.length ? '' : this.spokenLine ?? this.session.reply.line;
+    const reply = this.route.length ? '' : this.session.reply.line;
     text(hud, reply || this.note, 25, 52, 622, this.heard ? 61 : 78, 26, dark, true);
     const note = this.options.store.storageFailed ? 'Could not save progress to this device.'
       : this.voiceError ? 'Voice clip unavailable. Try Replay.' : reply ? this.note : '';
@@ -487,8 +487,8 @@ export class MissionGame {
         toggle.name = 'Toggle example';
         text(hud, guidance.label, 181, 277, 290, 32, 18, '#416653', true);
         if (example) {
-          const strip = card(hud, 24, 319, 624, 43, '#EDE0C1', 9);
-          text(strip, `“${example.speech}”`, 10, 2, 604, 39, 23, '#1D4039', true);
+          const strip = card(hud, 24, 318, 624, 53, '#EDE0C1', 9);
+          text(strip, `“${example.speech}”`, 10, 3, 604, 47, 22, '#1D4039', true).node.name = 'Spoken example';
         }
       }
       if (this.spokenLine && !action) button(hud, 'Replay', 24, 274, 145, 39, () => {

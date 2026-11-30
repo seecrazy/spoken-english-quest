@@ -94,6 +94,25 @@ function cafeService(mesh: SolidMesh, x: number, z: number, w: number, venue: Ve
   mesh.bevel([grinder - 0.32, ART.counter + 0.075, z], [0.20, 0.15, 0.19], '#CAC1A2', ART.join);
 }
 
+function tableService(mesh: SolidMesh, x: number, y: number, z: number, spread: number, cafe: boolean): void {
+  for (const side of [-1, 1]) {
+    const px = x + side * spread, pz = z + side * 0.15;
+    mesh.rim([px, y + 0.014, pz], 0.257, 0.18, 0.020, '#EEE0BF', 12);
+    mesh.cylinder([px, y + 0.007, pz], [0.225, 0.014, 0.225], '#D1BA99');
+    if (cafe) {
+      mesh.loft([px, y + 0.021, pz], [[0, 0.102, 0.102], [0.09, 0.154, 0.154]], side < 0 ? '#D3B28B' : '#709188');
+      mesh.rim([px, y + 0.119, pz], 0.155, 0.126, 0.016, '#E6D6AE', 10);
+      mesh.cylinder([px, y + 0.108, pz], [0.126, 0.011, 0.126], '#644837');
+      mesh.box([px + 0.139, y + 0.013, pz + 0.04], [0.028, 0.021, 0.205], '#C7A471');
+    } else {
+      mesh.box([px + side * 0.17, y + 0.011, pz], [0.055, 0.022, 0.221], '#B19A7C');
+      mesh.cylinder([px + side * 0.16, y + 0.055, pz - 0.17], [0.11, 0.104, 0.11], glass);
+    }
+  }
+  mesh.bevel([x, y + 0.032, z - 0.115], [0.21, 0.064, 0.17], cafe ? '#6F8270' : '#A5745C', ART.join);
+  mesh.box([x, y + 0.068, z - 0.115], [0.16, 0.012, 0.123], paper, 10);
+}
+
 function shelving(mesh: SolidMesh, x: number, z: number, w: number, d: number, theme: string, venue: Venue): void {
   const height = U * (theme === 'shop' ? 4.25 : 3.72), depth = Math.min(d, U * 2.2);
   mesh.bevel([x, U * 0.103, z], [w, U * 0.206, depth], venue.trim, ART.join);
@@ -139,6 +158,15 @@ function streetFront(mesh: SolidMesh, x: number, z: number, w: number, d: number
     masonry(mesh, x + side * w / 2, z - U * 0.18, U * 0.22, d - U * 0.48, 2, '#A18770', true);
     mesh.bevel([x + side * (w / 2 - U * 0.07), height / 2, face - U * 0.31],
       [U * 0.21, height, U * 0.24], venue.trim, ART.join);
+    if (d > M) {
+      const facade = x + side * (w / 2 + 0.037);
+      const windowWidth = Math.min(d * 0.54, M * 1.15);
+      mesh.bevel([facade, 1.36, z], [0.115, 1.04, windowWidth], venue.trim, ART.join);
+      mesh.box([facade + side * 0.068, 1.36, z], [0.029, 0.88, windowWidth - 0.15], index % 2 ? '#819F9D' : '#A7B6AA');
+      mesh.box([facade + side * 0.09, 1.36, z], [0.032, 0.88, 0.049], venue.trim);
+      mesh.bevel([facade + side * 0.057, 0.838, z], [0.224, 0.087, windowWidth + 0.14], paper, ART.join);
+      mesh.box([facade + side * 0.047, 2.033, z], [0.124, 0.15, windowWidth + 0.18], index % 2 ? '#426656' : '#81523F');
+    }
   }
   mesh.bevel([x, height - U * 0.1, z], [w + U * 0.48, U * 0.37, d + U * 0.48], venue.trim);
   const count = Math.max(1, Math.floor(w / (M * 1.06)));
@@ -175,11 +203,8 @@ function furniture(mesh: SolidMesh, block: Box, theme: string, venue: Venue, ind
     const furnished = d > 2 && theme !== 'home' && theme !== 'music';
     const y = table(mesh, x, z, w, furnished ? d * 0.58 : d, venue);
     if (furnished) chairs(mesh, x, z, w, d, venue.trim);
-    if (theme === 'restaurant') {
-      for (const side of [-1, 1]) {
-        mesh.rim([x + side * w * 0.23, y + 0.012, z], 0.244, 0.172, 0.017, '#E8DABC', 14);
-        mesh.cylinder([x + side * w * 0.23, y + 0.005, z], [0.223, 0.01, 0.223], '#CDBFA3');
-      }
+    if (theme === 'restaurant' || theme === 'cafe') {
+      tableService(mesh, x, y, z, w * 0.23, theme === 'cafe');
     } else if (theme !== 'music') {
       mesh.bevel([x - w * 0.18, y + 0.026, z], [0.30, 0.052, 0.225], '#B38F63', ART.join, 12);
       mesh.box([x - w * 0.18, y + 0.054, z], [0.252, 0.009, 0.184], paper, 12);
@@ -293,6 +318,137 @@ function indoor(mesh: SolidMesh, grid: WalkingGrid, venue: Venue, x: number, z: 
   }
 }
 
+type RoomUse = 'service' | 'dining' | 'waiting' | 'work' | 'display';
+const roomUse: Record<string, RoomUse> = {
+  cafe: 'service', restaurant: 'dining', hotel: 'waiting', airport: 'waiting', clinic: 'waiting',
+  shop: 'display', mall: 'display', campus: 'work', home: 'dining', meeting: 'work', office: 'work', music: 'display',
+};
+
+function wallBay(mesh: SolidMesh, x: number, z: number, facing: number, use: RoomUse, venue: Venue): void {
+  const face = x + facing * 0.11;
+  mesh.box([x, 0.66, z], [0.19, 1.32, 2.18], venue.trim);
+  for (const edge of [-1, 1]) {
+    mesh.box([face, 0.66, z + edge * 1.02], [0.12, 1.32, 0.08], wood);
+  }
+  mesh.bevel([face, 1.28, z], [0.22, 0.10, 2.18], wood, ART.join);
+  if (use === 'waiting' || use === 'dining') {
+    const seat = x + facing * 0.23;
+    mesh.bevel([seat, 0.28, z], [0.57, 0.49, 1.78], venue.trim, ART.join);
+    mesh.bevel([seat, 0.49, z], [0.64, 0.13, 1.86], use === 'waiting' ? '#7C9996' : '#A77263', ART.join);
+    for (const dz of [-0.41, 0.41]) {
+      mesh.bevel([x + facing * 0.08, 0.77, z + dz], [0.18, 0.46, 0.78], venue.furnishing, ART.join);
+    }
+    mesh.bevel([face, 1.79, z], [0.12, 0.59, 1.32], venue.trim, ART.join);
+    mesh.box([face + facing * 0.065, 1.79, z], [0.026, 0.45, 1.17], '#B7C9BF');
+    return;
+  }
+
+  for (const height of [0.52, 0.87, 1.20]) {
+    mesh.bevel([face, height, z], [0.37, 0.049, 1.89], wood, ART.join);
+    for (const [index, dz] of [-0.63, -0.31, 0.07, 0.53].entries()) {
+      const shade = ['#BC9B73', '#758A85', '#D6BD97', '#9F6C5F'][index];
+      const depth = 0.128 + index % 2 * 0.046;
+      if (use === 'service') {
+        mesh.cylinder([face + facing * 0.091, height + 0.11, z + dz], [depth, 0.175, depth], shade);
+        mesh.cylinder([face + facing * 0.091, height + 0.207, z + dz], [depth + 0.021, 0.035, depth + 0.021], metal);
+      } else {
+        const tall = 0.175 + index % 3 * 0.040;
+        mesh.bevel([face + facing * 0.083, height + 0.03 + tall / 2, z + dz], [depth, tall, use === 'work' ? 0.137 : 0.22], shade, ART.join);
+      }
+    }
+  }
+}
+
+function indoorDressing(mesh: SolidMesh, grid: WalkingGrid, theme: string, venue: Venue): void {
+  const use = roomUse[theme];
+  const x = (grid.cols - 1) * M / 2, z = (grid.rows - 1) * M / 2;
+  const fromWall = U + 0.13, farWall = (grid.cols - 1.28) * M - 0.13;
+  for (const [edge, dir] of [[fromWall, 1], [farWall, -1]]) {
+    for (let row = 2.4; row < grid.rows - 1.9; row += 3.1) wallBay(mesh, edge, row * M, dir, use, venue);
+  }
+
+  const aisleWidth = (use === 'waiting' ? 2.36 : 1.87) * M;
+  const inset = use === 'waiting' || use === 'display' ? '#8EA49B' : '#957E6D';
+  const lane = (grid.rows - 3.8) * M;
+  mesh.box([x, 0.004, z], [aisleWidth, 0.007, lane], inset);
+  for (const side of [-1, 1]) {
+    mesh.box([x + side * (aisleWidth / 2 - 0.09), 0.009, z], [0.035, 0.006, lane - 0.11], '#C5AB85');
+  }
+
+  if (theme === 'meeting' || theme === 'office') {
+    const desk = grid.blocks.reduce((largest, block) => block.w * block.h > largest.w * largest.h ? block : largest);
+    const wx = (desk.x + (desk.w - 1) / 2) * M, wz = (desk.y + (desk.h - 1) / 2) * M;
+    const height = U * 2.24;
+    mesh.bevel([wx + 0.61, height + 0.04, wz - 0.24], [0.50, 0.065, 0.30], venue.trim, ART.join);
+    mesh.bevel([wx + 0.61, height + 0.28, wz - 0.33], [0.54, 0.39, 0.073], metal, ART.join);
+    mesh.box([wx + 0.61, height + 0.28, wz - 0.286], [0.465, 0.30, 0.018], glass);
+    for (const side of [-1, 1]) {
+      mesh.bevel([wx + side * 0.95, height + 0.03, wz + 0.33], [0.31, 0.058, 0.24], paper, ART.join);
+    }
+  }
+  const headerZ = M * (grid.rows <= 9 ? 2.8 : 4.6);
+  for (const side of [-1, 1]) {
+    mesh.box([x + side * 0.68, 2.85, headerZ], [0.044, ART.ceiling - 2.72, 0.04], metal);
+  }
+  mesh.bevel([x, 2.57, headerZ], [1.89, 0.32, 0.15], venue.trim, ART.join);
+  for (const side of [-1, 1]) {
+    mesh.box([x + side * 0.43, 2.57, headerZ + 0.081], [0.67, 0.15, 0.019], use === 'waiting' ? '#A7C2B7' : '#C9A87A');
+    mesh.box([x + side * 0.53, 2.57, headerZ + 0.093], [0.31, 0.027, 0.014], venue.trim);
+  }
+
+  if (theme === 'cafe' || theme === 'restaurant') {
+    const rear = U + 0.39;
+    for (const side of [-1, 1]) {
+      const bx = x + side * M * 2.39;
+      mesh.bevel([bx, 1.18, rear - 0.09], [2.45, 0.93, 0.17], venue.trim, ART.join);
+      for (const shelf of [1.02, 1.35]) {
+        mesh.bevel([bx, shelf, rear], [2.54, 0.052, 0.40], wood, ART.join);
+        for (let stock = 0; stock < 6; stock++) {
+          const px = bx + (stock - 2.5) * 0.33;
+          const height = 0.13 + stock % 3 * 0.035;
+          mesh.bevel([px, shelf + height / 2 + 0.026, rear + 0.033], [0.23, height, 0.233],
+            ['#C4A480', '#E0C9A0', '#819891'][stock % 3], ART.join);
+        }
+      }
+    }
+  }
+}
+
+function outdoorDressing(mesh: SolidMesh, grid: WalkingGrid, theme: string, venue: Venue): void {
+  const middle = (grid.cols - 1) * M / 2, depth = (grid.rows - 3) * M;
+  for (const edge of [-1, 1]) {
+    const x = middle + edge * 1.64 * M, z = (grid.rows - 1) * M / 2;
+    mesh.box([x, 0.015, z], [0.36, 0.026, depth], '#AFA58B');
+    mesh.box([x + edge * 0.21, 0.025, z], [0.086, 0.042, depth], '#C9BA9C');
+    const border = edge < 0 ? 0.33 : grid.cols - 1.33;
+    for (const at of [2.2, grid.rows - 2.15]) {
+      const bx = border * M, bz = at * M;
+      if (theme === 'market') {
+        mesh.bevel([bx, 0.265, bz], [0.71, 0.53, 0.89], wood, ART.join);
+        mesh.rim([bx, 0.53, bz], 0.61, 0.52, 0.07, '#A78A60', 8);
+      } else {
+        mesh.loft([bx, 0, bz], [[0, 0.49, 0.49], [0.08, 0.49, 0.49], [0.61, 0.39, 0.39]], venue.trim, 'block');
+        mesh.bevel([bx, 0.63, bz], [0.47, 0.09, 0.43], '#9E9480', ART.join);
+      }
+    }
+  }
+  if (theme === 'street') {
+    for (let i = -2; i <= 2; i++) mesh.box([middle + i * 0.58, 0.005, (grid.rows - 2.55) * M], [0.26, 0.008, 1.21], '#DBCAA5');
+  } else {
+    for (const block of grid.blocks.filter(({ y }) => y < 5)) {
+      const x = (block.x + (block.w - 1) / 2) * M, z = (block.y + (block.h - 1) / 2) * M;
+      const width = block.w * M - 0.24, depth = Math.min(block.h * M, 1.41);
+      for (const a of [-1, 1]) for (const b of [-1, 1]) {
+        mesh.box([x + a * (width / 2 - 0.16), 1.39, z + b * (depth / 2 - 0.11)], [0.073, 2.78, 0.073], venue.trim);
+      }
+      mesh.bevel([x, 2.76, z], [width, 0.15, depth + 0.27], '#AC7258', ART.join);
+      for (let stripe = 0; stripe < 5; stripe++) {
+        mesh.box([x + ((stripe + 0.5) / 5 - 0.5) * width, 2.749, z + (depth + 0.27) / 2], [width * 0.09, 0.10, 0.025], '#DDC090');
+      }
+    }
+  }
+}
+
 export function buildScenery(grid: WalkingGrid, theme: string, venue: Venue): SolidMesh {
   const mesh = new SolidMesh({ x: grid.cols, y: grid.rows });
   const w = grid.cols * M, d = grid.rows * M, midX = (w - M) / 2, midZ = (d - M) / 2;
@@ -329,5 +485,7 @@ export function buildScenery(grid: WalkingGrid, theme: string, venue: Venue): So
     mesh.cylinder([wx, U * 8.84, wz], [U * 1.67, U * 0.1, U * 1.67], lamp);
   }
   grid.blocks.forEach((box, index) => furniture(mesh, box, theme, venue, index));
+  if (venue.open) outdoorDressing(mesh, grid, theme, venue);
+  else indoorDressing(mesh, grid, theme, venue);
   return mesh;
 }

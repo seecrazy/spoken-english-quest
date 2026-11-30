@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: Does this cake contain nuts?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Does this cake contain nuts?"
         },
         {
@@ -56,7 +56,7 @@
               }
             ]
           },
-          "hint": "Try saying: Is there a cake without nuts?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Is there a cake without nuts?"
         },
         {
@@ -79,7 +79,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like the plain sponge.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like the plain sponge."
         },
         {
@@ -117,7 +117,7 @@
               }
             ]
           },
-          "hint": "Try saying: Does this dish have milk in it?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Does this dish have milk in it?"
         },
         {
@@ -140,7 +140,7 @@
               }
             ]
           },
-          "hint": "Try saying: Does the rice have any milk?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Does the rice have any milk?"
         },
         {
@@ -162,7 +162,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like the rice.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like the rice."
         },
         {
@@ -178,14 +178,17 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "i would like the rice that was listed without milk",
+                  "without milk",
+                  "milk",
                   "i would like the rice",
                   "rice"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: I would like the rice.",
-          "example": "I would like the rice."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "I would like the rice that was listed without milk."
         },
         {
           "speaker": "npc",

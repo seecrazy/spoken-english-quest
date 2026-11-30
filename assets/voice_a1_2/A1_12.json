@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: It is rainy.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It is rainy."
         },
         {
@@ -54,7 +54,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, it is cold.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, it is cold."
         },
         {
@@ -76,7 +76,7 @@
               }
             ]
           },
-          "hint": "Try saying: Take an umbrella.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Take an umbrella."
         },
         {
@@ -114,7 +114,7 @@
               }
             ]
           },
-          "hint": "Try saying: It is sunny.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It is sunny."
         },
         {
@@ -136,7 +136,7 @@
               }
             ]
           },
-          "hint": "Try saying: No, it is calm.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "No, it is calm."
         },
         {
@@ -157,7 +157,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I am.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I am."
         },
         {

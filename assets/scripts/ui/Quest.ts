@@ -706,12 +706,14 @@ export class Quest extends Component {
     const caption = card(root, 32, 722, 686, 186, '#131E2F', 27, '#435069');
     const speaker = card(root, 51, 698, 171, 52, '#FFDAA0', 18);
     text(speaker, variant.character, 12, 0, 147, 52, 28, '#253145', true, true);
+    const onScreenPrompt = this.lastNpc?.briefing === this.lastNpc?.line ? this.lastNpc?.line : undefined;
     const hideTranscript = this.mode === 'official' && LEVELS.indexOf(scene.level) >= 3 &&
-      !this.npcAudioUnavailable && !this.voiceBriefing;
+      !this.npcAudioUnavailable && !this.voiceBriefing && !onScreenPrompt;
     const keywords = this.mode === 'official' && scene.level === 'B1' &&
       !this.npcAudioUnavailable && this.lastNpc
       ? this.lastNpc.line.match(/[A-Za-z]{6,}/g)?.slice(-4).join(' · ') : undefined;
-    const spoken = hideTranscript ? 'Listen and respond in your own words.' : this.voiceCaption ?? keywords ?? this.lastNpc?.line ?? '…';
+    const spoken = hideTranscript ? 'Listen and respond in your own words.'
+      : onScreenPrompt ?? this.voiceCaption ?? keywords ?? this.lastNpc?.line ?? '…';
     text(caption, spoken, 28, 22, 630, this.voiceBriefing ? 83 : 141, hideTranscript ? 32 : 36, '#FFF9EC', !hideTranscript);
     if (this.voiceBriefing) text(caption, `Briefing: ${this.voiceBriefing}`, 28, 111, 630, 60, 23, '#C5D7C5');
 
@@ -726,19 +728,18 @@ export class Quest extends Component {
     }
     const upcoming = node?.speaker === 'npc' && node.next ? session.graph.nodes[node.next] : node;
     const expanded = upcoming?.speaker === 'player' && this.hintVisible && Boolean(upcoming.example);
-    const extra = expanded ? 34 : 0;
+    const extra = expanded ? 37 : 0;
     if (upcoming?.speaker === 'player') {
       const help = card(root, 40, 922, 670, 127 + extra, '#1D3639', 18, '#49665A');
-      text(help, 'What to say', 20, 7, 390, 32, 22, '#FFD395', true);
-      text(help, upcoming.hint, 20, 40, this.hintVisible ? 630 : 625, this.hintVisible ? 31 : 70,
-        this.hintVisible ? 20 : 25, '#F5EFDC', true);
+      text(help, expanded ? 'Sample reply' : 'What to say', 20, 7, 390, 32, 22, '#FFD395', true);
+      if (!expanded) text(help, upcoming.hint, 20, 44, 630, 68, 25, '#F5EFDC', true);
       if (upcoming.example) {
         button(help, this.hintVisible ? 'Hide example' : 'Example', 492, 3, 157, 40, () => {
           if (this.phase !== 'waiting' && this.phase !== 'npc') return;
           this.hintVisible = !this.hintVisible;
           this.game();
         });
-        if (expanded) text(help, `“${upcoming.example}”`, 20, 72, 630, 81, 24, '#FFE2AA');
+        if (expanded) text(help, `“${upcoming.example}”`, 20, 48, 630, 101, 26, '#FFE2AA').node.name = 'Spoken example';
       }
     }
     this.status = text(root, this.message, 42, 1171 + extra, 666, 61, 24, '#FFBDA7');
@@ -784,7 +785,8 @@ export class Quest extends Component {
         const audio = await fetchVoice(fallback.audio);
         if (generation === this.audioGeneration && this.isValid) {
           this.voiceCaption = fallback.line;
-          this.voiceBriefing = node.briefing ?? node.line.slice(fallback.line.length).replace(/^\s*Here is the situation\.\s*/, '').trim();
+          this.voiceBriefing = node.briefing === node.line ? undefined : node.briefing ??
+            node.line.slice(fallback.line.length).replace(/^\s*Here is the situation\.\s*/, '').trim();
           this.game();
         }
         return { clip: audio, key: fallback.audio, emotion: expressionFor(fallback.line, node.expression) };

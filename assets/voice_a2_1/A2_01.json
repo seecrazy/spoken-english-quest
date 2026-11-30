@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like the chicken.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like the chicken."
         },
         {
@@ -54,7 +54,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like rice, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like rice, please."
         },
         {
@@ -77,7 +77,7 @@
               }
             ]
           },
-          "hint": "Try saying: No onions, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "No onions, please."
         },
         {
@@ -115,7 +115,7 @@
               }
             ]
           },
-          "hint": "Try saying: Can I have a burger, please?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Can I have a burger, please?"
         },
         {
@@ -137,7 +137,7 @@
               }
             ]
           },
-          "hint": "Try saying: I would like fries, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I would like fries, please."
         },
         {
@@ -159,7 +159,7 @@
               }
             ]
           },
-          "hint": "Try saying: To go, please.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "To go, please."
         },
         {
@@ -175,14 +175,16 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "the burger and fries are to go, please",
+                  "fries go",
                   "to go, please",
                   "go"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: To go, please.",
-          "example": "To go, please."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "The burger and fries are to go, please."
         },
         {
           "speaker": "npc",

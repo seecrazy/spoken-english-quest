@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: This is my friend Mia.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "This is my friend Mia."
         },
         {
@@ -56,7 +56,7 @@
               }
             ]
           },
-          "hint": "Try saying: We go to school together.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "We go to school together."
         },
         {
@@ -79,7 +79,7 @@
               }
             ]
           },
-          "hint": "Try saying: She likes music.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "She likes music."
         },
         {
@@ -118,7 +118,7 @@
               }
             ]
           },
-          "hint": "Try saying: This is my teammate Dan.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "This is my teammate Dan."
         },
         {
@@ -140,7 +140,7 @@
               }
             ]
           },
-          "hint": "Try saying: He works in sales.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "He works in sales."
         },
         {
@@ -163,7 +163,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, he starts today.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, he starts today."
         },
         {

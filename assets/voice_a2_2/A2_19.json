@@ -33,7 +33,7 @@
               }
             ]
           },
-          "hint": "Try saying: Go straight to the main hall.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Go straight to the main hall."
         },
         {
@@ -55,7 +55,7 @@
               }
             ]
           },
-          "hint": "Try saying: Turn left at the hall.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Turn left at the hall."
         },
         {
@@ -77,7 +77,7 @@
               }
             ]
           },
-          "hint": "Try saying: The entrance is next to the cafe.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "The entrance is next to the cafe."
         },
         {
@@ -116,7 +116,7 @@
               }
             ]
           },
-          "hint": "Try saying: Walk past the ticket desk.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Walk past the ticket desk."
         },
         {
@@ -138,7 +138,7 @@
               }
             ]
           },
-          "hint": "Try saying: Turn right at the desk.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Turn right at the desk."
         },
         {
@@ -161,7 +161,7 @@
               }
             ]
           },
-          "hint": "Try saying: It is above the glass doors.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "It is above the glass doors."
         },
         {
@@ -177,15 +177,16 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
-                  "it is above the glass doors",
+                  "the exit sign is above the glass doors",
                   "glass doors",
-                  "doors"
+                  "doors",
+                  "it is above the glass doors"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: It is above the glass doors.",
-          "example": "It is above the glass doors."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "The exit sign is above the glass doors."
         },
         {
           "speaker": "npc",

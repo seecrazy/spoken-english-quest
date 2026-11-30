@@ -51,8 +51,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about summary.",
-            "example": "I think the main issue is summary.",
+            "hint": "Give your view on summary and point to a fact from the case.",
+            "example": "I think we should look at summary, given that an annual review has several decisions and two unresolved questions.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -83,8 +83,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because an annual review has several decisions and two unresolved questions.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because an annual review has several decisions and two unresolved questions.",
             "onPass": "n2"
           },
           "n1h": {
@@ -114,7 +114,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider summary.",
+            "example": "I see your point. However, an annual review has several decisions and two unresolved questions.",
             "onPass": "n2"
           },
           "n2": {
@@ -141,6 +141,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "assign owners for follow-up",
+                    "follow up"
+                  ]
                 }
               ]
             },
@@ -174,8 +183,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could assign owners for follow-up.",
+            "hint": "Say what you would change if the first attempt fails.",
+            "example": "If the first attempt fails, I would ask the people affected by summary where the plan broke down.",
             "onPass": "n4"
           },
           "n4": {
@@ -236,8 +245,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about summary.",
-            "example": "I think the main issue is summary.",
+            "hint": "Give your view on summary and point to a fact from the case.",
+            "example": "I think we should look at summary, given that an editorial meeting mixed feedback with final decisions.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -268,8 +277,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because an editorial meeting mixed feedback with final decisions.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because an editorial meeting mixed feedback with final decisions.",
             "onPass": "n2"
           },
           "n1h": {
@@ -299,7 +308,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider summary.",
+            "example": "I see your point. However, an editorial meeting mixed feedback with final decisions.",
             "onPass": "n2"
           },
           "n2": {
@@ -326,6 +335,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "assign owners for follow-up",
+                    "follow up"
+                  ]
                 }
               ]
             },
@@ -359,8 +377,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could assign owners for follow-up.",
+            "hint": "Name a condition you would check before you commit.",
+            "example": "We should go ahead only if we have the people and time to assign owners for follow-up.",
             "onPass": "n4"
           },
           "n4": {
@@ -386,7 +404,7 @@
                 }
               ]
             },
-            "hint": "End with The bottom line or another summary phrase.",
+            "hint": "Summarize what you want on the record and give a next step.",
             "example": "To sum up, we should assign owners for follow-up.",
             "onPass": "n5"
           },
@@ -449,8 +467,8 @@
                 }
               ]
             },
-            "hint": "Use I think to give your opinion about summary.",
-            "example": "I think the main issue is summary.",
+            "hint": "Give your view on summary and point to a fact from the case.",
+            "example": "I think we should look at summary, given that two teams agreed on goals but not responsibilities.",
             "onPass": {
               "good": "n1h",
               "ok": "n1e"
@@ -481,8 +499,8 @@
                 }
               ]
             },
-            "hint": "Give a reason using because or since.",
-            "example": "It matters because two teams agreed on goals but not responsibilities.",
+            "hint": "Explain why this matters using because or since.",
+            "example": "This matters because two teams agreed on goals but not responsibilities.",
             "onPass": "n2"
           },
           "n1h": {
@@ -512,7 +530,7 @@
               ]
             },
             "hint": "Address the objection using however, although, or I see your point.",
-            "example": "I see your point, but we should consider summary.",
+            "example": "I see your point. However, two teams agreed on goals but not responsibilities.",
             "onPass": "n2"
           },
           "n2": {
@@ -539,6 +557,15 @@
                     "we should"
                   ],
                   "followingWords": 2
+                }
+              ],
+              "phrases": [
+                {
+                  "label": "Name the action you would take",
+                  "any": [
+                    "assign owners for follow-up",
+                    "follow up"
+                  ]
                 }
               ]
             },
@@ -572,8 +599,8 @@
                 }
               ]
             },
-            "hint": "Say when you would continue or change plans using If or Once.",
-            "example": "If the situation changes, we could assign owners for follow-up.",
+            "hint": "Say what new information would make you change course.",
+            "example": "If new evidence about summary changes our assessment, I would review the plan before going ahead.",
             "onPass": "n4"
           },
           "n4": {

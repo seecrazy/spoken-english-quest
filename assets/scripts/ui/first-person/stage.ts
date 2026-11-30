@@ -649,12 +649,16 @@ export class FirstPersonStage<T extends string> {
   }
 
   private assistAction(useFocus = false): void {
+    const spot = this.options.spots.find(({ id }) => id === this.guidance);
+    if (!useFocus && this.action?.touched && spot && spot.id !== this.action.target) {
+      this.go(spot);
+      return;
+    }
     if (!this.canWalk()) return;
     if (this.travel.guided) {
       this.travel.stop();
       return;
     }
-    const spot = this.options.spots.find(({ id }) => id === this.guidance);
     if (this.focused && (useFocus || !spot || this.focused.id === spot.id)) { this.use(this.focused); return; }
     if (spot) this.go(spot);
   }

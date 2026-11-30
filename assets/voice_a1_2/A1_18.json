@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: Goodbye. See you tomorrow.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Goodbye. See you tomorrow."
         },
         {
@@ -53,7 +53,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, I am.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, I am."
         },
         {
@@ -75,7 +75,7 @@
               }
             ]
           },
-          "hint": "Try saying: Thank you. You too.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Thank you. You too."
         },
         {
@@ -114,7 +114,7 @@
               }
             ]
           },
-          "hint": "Try saying: Bye. Have a good trip.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Bye. Have a good trip."
         },
         {
@@ -135,7 +135,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, you can.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, you can."
         },
         {
@@ -158,7 +158,7 @@
               }
             ]
           },
-          "hint": "Try saying: You are welcome.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "You are welcome."
         },
         {

@@ -32,7 +32,7 @@
               }
             ]
           },
-          "hint": "Try saying: Could you say that again, please?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Could you say that again, please?"
         },
         {
@@ -56,7 +56,7 @@
               }
             ]
           },
-          "hint": "Try saying: Thursday at nine fifteen.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Thursday at nine fifteen."
         },
         {
@@ -78,7 +78,7 @@
               }
             ]
           },
-          "hint": "Try saying: No, please repeat the address.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "No, please repeat the address."
         },
         {
@@ -117,7 +117,7 @@
               }
             ]
           },
-          "hint": "Try saying: Could you repeat the gate number?",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Could you repeat the gate number?"
         },
         {
@@ -143,7 +143,7 @@
               }
             ]
           },
-          "hint": "Try saying: I need gate seventeen.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "I need gate seventeen."
         },
         {
@@ -165,7 +165,7 @@
               }
             ]
           },
-          "hint": "Try saying: Yes, please tell me the time.",
+          "hint": "Answer the question using the detail from the conversation.",
           "example": "Yes, please tell me the time."
         },
         {
@@ -181,14 +181,20 @@
               {
                 "label": "Repeat the detail you just confirmed",
                 "any": [
+                  "yes, could you tell me the departure time for gate seventeen",
+                  "gate seventeen",
+                  "seventeen",
+                  "yes, could you tell me the departure time for gate 17",
+                  "gate 17",
+                  "17",
                   "yes, please tell me the time",
                   "me time"
                 ]
               }
             ]
           },
-          "hint": "Confirm it again: Yes, please tell me the time.",
-          "example": "Yes, please tell me the time."
+          "hint": "Confirm the same detail so the speaker can check it.",
+          "example": "Yes, could you tell me the departure time for gate seventeen?"
         },
         {
           "speaker": "npc",
