@@ -608,7 +608,15 @@ export class Quest extends Component {
       const { character, theme, id } = session.variant;
       const canWalk = () => this.phase === 'explore' || this.phase === 'deliver';
       const interact = (target: FieldTarget) => this.reachFieldTarget(target);
-      this.field = camera ? new FirstPersonField(root, camera, theme, id, character, this.progress.settings, this.reducedMotion(), canWalk, interact)
+      const describeTask = () => {
+        const node = session.node;
+        const player = node?.speaker === 'npc' && node.next ? session.graph.nodes[node.next] : node;
+        const followUp = typeof session.variant.followUp === 'object' ? session.variant.followUp : undefined;
+        return { objective: session.scene.objective, detail: node?.speaker === 'npc' ? node.briefing : this.lastNpc?.briefing,
+          hint: player?.speaker === 'player' ? player.hint : undefined, topic: followUp?.topic, next: followUp?.action,
+          advanced: LEVELS.indexOf(session.scene.level) >= 2 };
+      };
+      this.field = camera ? new FirstPersonField(root, camera, theme, id, character, this.progress.settings, this.reducedMotion(), canWalk, interact, describeTask)
         : new FieldMap(root, theme, id, character, this.reducedMotion(), canWalk, interact);
       this.stagedSession = session;
     }

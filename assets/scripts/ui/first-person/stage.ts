@@ -1,19 +1,23 @@
-import { Camera, Color, DirectionalLight, FogInfo, Graphics, Input, input, KeyCode, Label, Layers, Node, PointLight, Rect, screen, UITransform, Vec3 } from 'cc';
+import { Camera, Color, DirectionalLight, FogInfo, Graphics, Input, input, KeyCode, Label, Layers, Node, PointLight, Rect, screen, sys, UITransform, Vec3 } from 'cc';
 import type { EventKeyboard, EventTouch, Scene } from 'cc';
-import { angleDelta, BASE_FOV, bearing, FirstPersonTravel, routeLength, TILE_METRES as M, viewFeedback } from '../../domain/mission/first-person';
+import { angleDelta, BASE_FOV, bearing, FirstPersonTravel, routeLength, tileAt, TILE_METRES as M, viewFeedback } from '../../domain/mission/first-person';
 import type { LookSensitivity } from '../../domain/mission/first-person';
 import { damp, ease, Gait, MOTIONS, reachPose } from '../../domain/mission/performance';
 import type { Interaction, SpeechFrame } from '../../domain/mission/performance';
+import { distance } from '../../domain/mission/maps';
 import type { Tile, WalkingGrid } from '../../domain/mission/maps';
+import { objectVerb } from '../../domain/mission/world-props';
+import type { ObjectId, PropReading, WorldProp } from '../../domain/mission/world-props';
 import { button, card, color, frame, text } from '../draw';
 import { doorway, interactionFixture, pickupTray } from './fixtures';
 import { ART } from './forms';
+import { propHitHeight, propIndicator, propMesh } from './props-art';
 import { RoomMaterials, SolidMesh } from './meshes';
 import { buildActor, buildHand, cupModel, shopOrder } from './people';
 import { buildScenery, venues } from './scenery';
 import { SpatialAudio, touchFeedback } from './spatial-audio';
 
-export interface StageSpot<T extends string> extends Tile { id: T; label: string; actor?: string; counterOffset?: number; door?: boolean }
+export interface StageSpot<T extends string> extends Tile { id: T; label: string; actor?: string; counterOffset?: number; door?: boolean; prop?: WorldProp }
 export interface StageOptions<T extends string> {
   uiCamera: Camera;
   grid: WalkingGrid;
@@ -26,6 +30,11 @@ export interface StageOptions<T extends string> {
   sensitivity: LookSensitivity;
   sound: boolean;
   guideList?: boolean;
+  exploration?: {
+    scope: string;
+    read(prop: WorldProp): PropReading;
+    take?(id: ObjectId): boolean;
+  };
   canWalk(): boolean;
   canInteract?(spot: StageSpot<T>): boolean;
   action?(spot: StageSpot<T>): Interaction | undefined;
@@ -39,6 +48,7 @@ interface Place<T extends string> {
   marker: Node;
   actor?: ReturnType<typeof buildActor>;
   door?: Node;
+  object?: { anchor: Node; indicator?: Node; cups?: [Node, Node]; switched: boolean; press: number };
 }
 
 const mint = '#AFE5B1';
@@ -66,6 +76,7 @@ export class FirstPersonStage<T extends string> {
   private readonly materials: RoomMaterials;
   private readonly sound: SpatialAudio;
   private readonly places: Place<T>[];
+  private focusSpots: StageSpot<T>[];
   private readonly hands: ReturnType<typeof buildHand>;
   private readonly venue: (typeof venues)[string];
   private readonly dust: Node[];
@@ -100,6 +111,12 @@ export class FirstPersonStage<T extends string> {
   private focused?: StageSpot<T>;
   private flashing?: T;
   private list?: Node;
+  private sheet?: Node;
+  private queuedPlace?: StageSpot<T>;
+  private readonly watched = new Set<ObjectId>();
+  private readonly hitScreen = new Vec3();
+  private seated = false;
+  private seatLevel = 0;
   private time = 0;
   private readonly gait = new Gait();
   private readonly contactPoint = new Vec3();
@@ -176,6 +193,7 @@ export class FirstPersonStage<T extends string> {
     this.lamp.range = 6.5;
     this.lamp.luminousFlux = 590;
     this.places = options.spots.map((spot) => this.makePlace(spot));
+    this.focusSpots = options.spots;
     this.hands = buildHand(this.materials, rig, theme);
 
     this.order = this.materials.model(this.world, 'Pickup tray', pickupTray());
@@ -231,6 +249,13 @@ export class FirstPersonStage<T extends string> {
     this.assist = button(this.root, 'Guide', 195, height - 76, 360, 56, () => this.assistAction(), true);
     this.guide = this.assist.getComponentInChildren(Label)!;
     if (options.guideList) button(this.root, 'Places', 25, 15, 124, 42, () => this.toggleList());
+    if (options.exploration) {
+      try {
+        const values: unknown = JSON.parse(sys.localStorage.getItem(this.notesKey()) ?? '[]');
+        if (Array.isArray(values)) for (const spot of options.spots) if (spot.prop && values.includes(spot.prop.id)) this.watched.add(spot.prop.id);
+      } catch { /* Explore with in-memory notes if storage is unavailable. */ }
+      button(this.root, 'Notebook', 164, 15, 152, 42, () => this.openNotes());
+    }
     gestures.on(Node.EventType.TOUCH_START, this.touchStart, this);
     gestures.on(Node.EventType.TOUCH_MOVE, this.touchMove, this);
     gestures.on(Node.EventType.TOUCH_END, this.touchEnd, this);
@@ -267,6 +292,37 @@ export class FirstPersonStage<T extends string> {
   private makePlace(spot: StageSpot<T>): Place<T> {
     const model = this.node(this.world, 'Interact · ' + spot.label);
     model.setPosition(spot.x * M, 0, spot.y * M);
+    if (spot.prop) {
+      const prop = spot.prop;
+      model.setPosition(spot.x * M + (prop.offsetX ?? 0), prop.height, spot.y * M + (prop.offsetZ ?? 0));
+      model.setRotationFromEuler(0, prop.yaw ?? 0, 0);
+      const anchor = this.node(model, 'Object contact');
+      anchor.setPosition(0, propHitHeight[prop.fixture], 0.055);
+      const mark = new SolidMesh();
+      mark.box([0, 0.013, 0.028], [0.076, 0.017, 0.036], '#E1D8A1');
+      const marker = this.materials.model(anchor, 'Object focus', mark);
+      marker.setPosition(0, 0.16, 0);
+      marker.active = false;
+      const object: NonNullable<Place<T>['object']> = { anchor, switched: false, press: -5 };
+      let door: Node | undefined;
+      if (prop.fixture === 'door') {
+        const fixture = doorway(this.venue.trim, this.venue.furnishing);
+        this.materials.model(model, 'Frame', fixture.frame);
+        door = this.materials.model(model, 'Movable door', fixture.door);
+        door.setPosition(fixture.hingeX, 0, 0);
+      } else if (prop.fixture === 'cup') {
+        object.cups = [this.materials.model(model, 'Spare hot cup', cupModel()), this.materials.model(model, 'Spare iced cup', cupModel(true))];
+        object.cups[1].active = false;
+      } else {
+        this.materials.model(model, 'Fixture · ' + prop.fixture, propMesh(prop.fixture, this.venue.trim, prop.stand ? prop.height : 0));
+        if (prop.fixture === 'lamp' || prop.fixture === 'bell') {
+          object.indicator = this.materials.model(model, 'Contact indicator', propIndicator(prop.fixture));
+          object.indicator.active = prop.fixture === 'bell';
+        }
+      }
+      return { spot, model, marker, door, object };
+    }
+
     const icon = new SolidMesh();
     icon.cylinder([0, 0.014, 0], [0.61, 0.027, 0.61], '#445C47');
     icon.cylinder([0, 0.033, 0], [0.47, 0.016, 0.47], '#D0B277');
@@ -364,7 +420,7 @@ export class FirstPersonStage<T extends string> {
     this.sound.contact(kind);
   }
 
-  private canWalk(): boolean { return !this.action && this.options.canWalk(); }
+  private canWalk(): boolean { return !this.action && !this.sheet && this.options.canWalk(); }
 
   private updateAction(dt: number): void {
     const action = this.action;
@@ -375,7 +431,12 @@ export class FirstPersonStage<T extends string> {
       action.touched = true;
       if (action.commit() && !this.disposed) this.contact(action.target, action.kind);
     }
-    if (action.age >= end) this.action = undefined;
+    if (action.age >= end) {
+      this.action = undefined;
+      const next = this.queuedPlace;
+      this.queuedPlace = undefined;
+      if (next) this.go(next);
+    }
   }
 
   suspend(): void {
@@ -386,6 +447,9 @@ export class FirstPersonStage<T extends string> {
     this.sprintTouch = false;
     this.travel.stop();
     this.action = undefined;
+    this.queuedPlace = undefined;
+    this.closeSheet();
+    if (this.list) this.toggleList();
     this.sound.dispose();
   }
 
@@ -393,6 +457,7 @@ export class FirstPersonStage<T extends string> {
     if (this.keys.has(event.keyCode)) return;
     this.keys.add(event.keyCode);
     this.sound.unlock();
+    if (event.keyCode === KeyCode.ESCAPE && this.sheet) this.closeSheet();
     if (event.keyCode === KeyCode.KEY_E) this.assistAction(true);
   }
 
@@ -409,7 +474,9 @@ export class FirstPersonStage<T extends string> {
     this.sound.unlock();
     const point = this.local(event);
     const moving = point.x < -96 && point.y < -25 && ![...this.touches.values()].some((touch) => touch.moving);
-    const aim = !moving && Math.abs(point.x) < 87 && Math.abs(point.y) < 73 ? this.focused?.id : undefined;
+    const pixel = event.getLocation();
+    const picked = this.objectAt(pixel.x, pixel.y);
+    const aim = picked?.id ?? (!moving && Math.abs(point.x) < 87 && Math.abs(point.y) < 73 ? this.focused?.id : undefined);
     this.touches.set(id, { moving, x: point.x, y: point.y, distance: 0, aim });
   }
 
@@ -421,6 +488,7 @@ export class FirstPersonStage<T extends string> {
     const point = this.local(event);
     const dx = point.x - touch.x, dy = point.y - touch.y;
     if (touch.moving) {
+      touch.distance = Math.max(touch.distance, Math.hypot(dx, dy) >= 8 ? Math.hypot(dx, dy) : 0);
       const length = Math.max(48, Math.hypot(dx, dy));
       this.stick = { x: dx / length, y: dy / length };
       this.stickKnob.setPosition(this.stick.x * 31, this.stick.y * 31);
@@ -441,7 +509,11 @@ export class FirstPersonStage<T extends string> {
     if (id === null) return;
     const touch = this.touches.get(id);
     this.touchCancel(event);
-    if (touch && !touch.distance && touch.aim === this.focused?.id && this.focused && this.canWalk()) this.use(this.focused);
+    if (!touch || touch.distance || !touch.aim || !this.canWalk()) return;
+    const pixel = event.getLocation();
+    const picked = this.objectAt(pixel.x, pixel.y);
+    if (picked?.id === touch.aim) this.use(picked);
+    else if (this.focused?.id === touch.aim) this.use(this.focused);
   }
 
   private touchCancel(event: EventTouch): void {
@@ -454,8 +526,118 @@ export class FirstPersonStage<T extends string> {
     this.touches.delete(id);
   }
 
+  private objectAt(screenX: number, screenY: number): StageSpot<T> | undefined {
+    if (!this.canWalk() || this.travel.guided) return;
+    const cell = tileAt(this.travel.position);
+    const range = screen.windowSize.width * 0.086;
+    let closest = range, selected: StageSpot<T> | undefined;
+    for (const { spot, object, model } of this.places) {
+      if (!object || !model.active || distance(cell, spot) > 1 ||
+        Math.hypot(this.travel.position.x - spot.x, this.travel.position.y - spot.y) > 1.67 ||
+        Math.abs(angleDelta(this.yaw, bearing(this.travel.position, spot))) > 70) continue;
+      const point = this.camera.worldToScreen(object.anchor.worldPosition, this.hitScreen);
+      if (point.z <= 0 || point.z > 1) continue;
+      const offset = Math.hypot(point.x - screenX, point.y - screenY);
+      if (offset < closest) { closest = offset; selected = spot; }
+    }
+    return selected;
+  }
+
+  private notesKey(): string { return `eqg_scene_notes_v1:${this.options.exploration?.scope}`; }
+
+  private closeSheet(): void {
+    this.sheet?.removeFromParent();
+    this.sheet?.destroy();
+    this.sheet = undefined;
+    this.seated = false;
+  }
+
+  private openSheet(title: string, height: number): Node {
+    if (this.list) this.toggleList();
+    this.closeSheet();
+    this.travel.stop();
+    this.sheet = card(this.root, 48, 80, 654, height, '#F8EEDD', 22, '#AD9275');
+    this.sheet.name = 'Object reading';
+    text(this.sheet, title, 24, 14, 438, 61, 32, '#203B42', true);
+    button(this.sheet, 'Close', 491, 18, 137, 50, () => this.closeSheet());
+    return this.sheet;
+  }
+
+  private showReading(prop: WorldProp, discover: boolean): void {
+    const exploration = this.options.exploration;
+    if (!exploration) return;
+    const reading = exploration.read(prop);
+    if (discover && !this.watched.has(prop.id)) {
+      this.watched.add(prop.id);
+      try { sys.localStorage.setItem(this.notesKey(), JSON.stringify(Array.from(this.watched))); } catch { /* Keep in-memory notes. */ }
+    }
+    const panel = this.openSheet(reading.title, reading.action && discover ? 349 : 288);
+    this.seated = discover && prop.fixture === 'seat' && !this.options.reduced;
+    const { lines, phrase } = reading;
+    text(panel, lines.join('\n'), 25, 83, 606, 106, 28, '#29454B', true);
+    if (phrase) {
+      const strip = card(panel, 24, 198, 606, 73, '#E7DFCA', 13);
+      text(strip, 'In English', 13, 2, 581, 26, 17, '#506458', true);
+      text(strip, phrase, 13, 24, 581, 43, 25, '#24473E', true);
+    }
+    if (reading.action && discover) button(panel, reading.action, 24, 282, 606, 49, () => {
+      const place = this.places.find(({ spot }) => spot.prop?.id === prop.id);
+      if (!place || this.action && !this.action.touched) return;
+      this.closeSheet();
+      this.action = undefined;
+      this.perform(place.spot.id, 'pickup', () => exploration.take?.(prop.id) === true);
+    }, true);
+  }
+
+  private openNotes(page = 0): void {
+    if (this.action) return;
+    const props = this.places.flatMap(({ spot }) => spot.prop && this.watched.has(spot.prop.id) ? [spot.prop] : []);
+    const perPage = 5, pages = Math.max(1, Math.ceil(props.length / perPage));
+    const panel = this.openSheet('Notebook', props.length ? 396 : 192);
+    if (!props.length) {
+      text(panel, 'Check objects in the room to save useful details here.', 24, 83, 606, 81, 27, '#29454B', true);
+      return;
+    }
+    props.slice(page * perPage, (page + 1) * perPage).forEach((prop, index) => {
+      button(panel, prop.title, 24, 79 + index * 49, 606, 45, () => this.showReading(prop, false));
+    });
+    if (pages > 1) {
+      button(panel, 'Previous notes', 24, 336, 246, 43, page > 0 ? () => this.openNotes(page - 1) : undefined);
+      button(panel, 'More notes', 378, 336, 252, 43, page + 1 < pages ? () => this.openNotes(page + 1) : undefined);
+    }
+  }
+
+  setObjectState(id: ObjectId, options: { light?: boolean; iced?: boolean; shown?: boolean }): void {
+    const place = this.places.find(({ spot }) => spot.prop?.id === id);
+    if (!place?.object) return;
+    if (options.shown !== undefined && place.model.active !== options.shown) {
+      place.model.active = options.shown;
+      this.focusSpots = this.places.filter(({ model }) => model.active).map(({ spot }) => spot);
+    }
+    if (options.light !== undefined && place.object.indicator) place.object.indicator.active = options.light;
+    if (options.iced !== undefined && place.object.cups) {
+      place.object.cups[0].active = !options.iced;
+      place.object.cups[1].active = options.iced;
+    }
+  }
+
   private use(spot: StageSpot<T>): void {
     if (!this.canWalk() || this.options.canInteract?.(spot) === false) return;
+    if (spot.prop) {
+      const prop = spot.prop;
+      const object = this.places.find((candidate) => candidate.spot === spot)?.object;
+      this.perform(spot.id, prop.fixture === 'door' ? 'door' : 'inspect', () => {
+        if (object) {
+          if (prop.fixture === 'door') object.switched = !object.switched;
+          if (prop.fixture === 'bell') { object.press = this.time; this.sound.bell(); }
+          if (prop.fixture === 'lamp' && prop.id !== 'object:queue' && object.indicator)
+            object.indicator.active = !object.indicator.active;
+        }
+        this.showReading(prop, true);
+        return true;
+      });
+      return;
+    }
     const kind = this.options.action?.(spot) ?? (spot.actor || spot.door ? undefined : 'inspect');
     const commit = () => this.options.interact(spot) !== false;
     if (kind) this.perform(spot.id, kind, commit);
@@ -478,22 +660,34 @@ export class FirstPersonStage<T extends string> {
   }
 
   private go(spot: StageSpot<T>): void {
-    if (!this.canWalk() || this.options.canInteract?.(spot) === false) return;
-    this.sound.unlock();
+    if (this.sheet || !this.options.canWalk() || this.options.canInteract?.(spot) === false) return;
     if (this.list) this.toggleList();
+    if (this.action) { this.queuedPlace = spot; return; }
+    this.sound.unlock();
     this.travel.guide(spot);
   }
 
   private toggleList(): void {
     if (this.list) {
+      this.list.removeFromParent();
       this.list.destroy();
       this.list = undefined;
-      return;
+    } else if (!this.sheet) this.showPlaces(0);
+  }
+
+  private showPlaces(page: number): void {
+    this.list?.removeFromParent();
+    this.list?.destroy();
+    const available = this.places.filter(({ model }) => model.active);
+    const perPage = 5, pages = Math.ceil(available.length / perPage);
+    const visible = available.slice(page * perPage, (page + 1) * perPage);
+    this.list = card(this.root, 26, 66, 345, 63 + visible.length * 49, '#17292BEB', 17, '#769785');
+    for (const [index, { spot }] of visible.entries()) {
+      button(this.list, spot.label, 10, 8 + index * 49, 325, 44, () => this.go(spot));
     }
-    this.list = card(this.root, 26, 65, 302, 18 + this.options.spots.length * 50, '#17292BEB', 17, '#769785');
-    this.options.spots.forEach((spot, index) => {
-      button(this.list!, spot.label, 12, 9 + index * 50, 278, 44, () => this.go(spot));
-    });
+    const bottom = 12 + visible.length * 49;
+    button(this.list, page > 0 ? 'Back' : 'Close', 10, bottom, 115, 41, () => page > 0 ? this.showPlaces(page - 1) : this.toggleList());
+    if (page + 1 < pages) button(this.list, 'More places', 145, bottom, 190, 41, () => this.showPlaces(page + 1));
   }
 
   update(dt: number, conversation: Conversation<T> = {}): void {
@@ -527,6 +721,7 @@ export class FirstPersonStage<T extends string> {
     this.sound.mix(position, this.yaw, { x: this.options.grid.cols * 0.54, y: 2.9 }, Boolean(conversation.busy));
     if (gait.planted) this.sound.footfall(
       this.venue.open && position.x > 2.3 && position.x < this.options.grid.cols - 3.3 ? 'stone' : this.venue.footing);
+    this.seatLevel = damp(this.seatLevel, Number(this.seated), elapsed, 7);
     const impact = Math.max(0, 1 - (this.time - this.pressAt) / 0.22);
     const reach = this.action ? reachPose(this.action.kind, this.action.age) : 0;
     const feedback = viewFeedback(this.time, gait.phase, gait.weight, movement.sprint, impact * 0.25, this.options.reduced);
@@ -536,12 +731,12 @@ export class FirstPersonStage<T extends string> {
     const theta = this.yaw * Math.PI / 180;
     const weight = this.options.reduced ? 0 : reach * (this.action?.kind === 'inspect' ? 0.13 : 0.28);
     this.camera.node.setPosition(position.x * M + Math.cos(theta) * feedback.lateral + Math.sin(theta) * weight,
-      feedback.eye - weight * 0.23, position.y * M + Math.sin(theta) * feedback.lateral - Math.cos(theta) * weight);
+      feedback.eye - weight * 0.23 - this.seatLevel * 0.39, position.y * M + Math.sin(theta) * feedback.lateral - Math.cos(theta) * weight);
     const pitchLean = this.options.reduced ? 0 : gait.tilt * -1.65 - reach * 1.2;
     this.camera.node.setRotationFromEuler(this.pitch + pitchLean, -this.yaw, 0);
     const walkingEnabled = this.canWalk();
     this.focused = walkingEnabled && !this.travel.guided
-      ? this.travel.focus(this.options.spots, { yaw: this.yaw, pitch: this.pitch }) : undefined;
+      ? this.travel.focus(this.focusSpots, { yaw: this.yaw, pitch: this.pitch }) : undefined;
     const framed = feedback.fov - (this.focused && !this.options.reduced && !movement.sprint ? 1.35 : 0);
     this.camera.fov += (framed - this.camera.fov) * Math.min(1, elapsed * 10);
     const showReticle = walkingEnabled && !conversation.voice;
@@ -559,19 +754,22 @@ export class FirstPersonStage<T extends string> {
     const turned = goal ? angleDelta(this.yaw, bearing(position, nextWaypoint ?? route?.[0] ?? goal)) : 0;
     const mark = Math.abs(turned) < 20 ? '↑' : Math.abs(turned) > 150 ? '↶' : turned < 0 ? '‹' : '›';
     const distance = route?.length ? `  ·  ${Math.max(1, Math.round(routeLength(position, route)))} m` : '';
-    const tip = this.focused?.label ?? (goal ? `${mark}  ${goal.label}${distance}` : 'Look around');
+    const tip = this.focused?.prop ? `${objectVerb(this.focused.prop)}  ·  ${this.focused.label}` : this.focused?.label ?? (goal ? `${mark}  ${goal.label}${distance}` : 'Look around');
     if (this.message.string !== tip) this.message.string = tip;
     const nearby = this.focused && (!goal || this.focused.id === goal.id) && this.options.canInteract?.(this.focused) !== false ? this.focused : undefined;
     const action = guidedTarget ? 'Stop guide' : nearby ? `Interact · ${nearby.label}` : goal ? `Guide · ${goal.label}` : 'Guide';
     if (this.guide.string !== action) this.guide.string = action;
     this.assist.active = Boolean((nearby || goal) && walking);
-    this.targetPlate.active = walking && !this.focused;
+    this.targetPlate.active = walking && (!this.focused || Boolean(this.focused.prop));
     this.stickControl.active = walking;
     this.sprintButton.active = walking;
     this.waypoint.active = Boolean(walking && goal && this.focused?.id !== goal?.id);
     if (goal && this.waypoint.active) {
       const vertical = (goal.actor || goal.door ? 1.89 : 1.30) + (this.options.reduced ? 0 : Math.sin(this.time * 3) * 0.038);
-      this.waypoint.setPosition(goal.x * M, vertical, goal.y * M - (goal.counterOffset ?? 0));
+      const goalObject = goal.prop && this.places.find(({ spot }) => spot.id === goal.id)?.object;
+      if (goalObject) this.waypoint.setPosition(
+        goalObject.anchor.worldPosition.x, goalObject.anchor.worldPosition.y + 0.22, goalObject.anchor.worldPosition.z);
+      else this.waypoint.setPosition(goal.x * M, vertical, goal.y * M - (goal.counterOffset ?? 0));
       this.waypoint.setRotationFromEuler(0, -this.yaw, 0);
     }
     this.routeMarks.forEach((dot, index) => {
@@ -589,10 +787,14 @@ export class FirstPersonStage<T extends string> {
     this.lamp.luminousFlux = 590 + (animated ? Math.sin(this.time * 2.3) * 21 : 0);
     const doorProgress = reduced ? 1 : ease((this.time - this.doorAt) / 0.44);
     this.open = this.doorStart + (Number(this.doorOpen) - this.doorStart) * doorProgress;
-    for (const { spot, marker, actor, door } of this.places) {
+    for (const { spot, marker, actor, door, object } of this.places) {
       marker.active = this.focused?.id === spot.id || spot.id === this.guidance;
       marker.setScale(this.focused?.id === spot.id ? 1.18 : 0.76, 1, this.focused?.id === spot.id ? 1.18 : 0.76);
-      if (door) door.setRotationFromEuler(0, this.open * 82, 0);
+      if (object) {
+        if (door) door.setRotationFromEuler(0, damp(door.eulerAngles.y, object.switched ? 76 : 0, dt, 8), 0);
+        if (spot.prop?.fixture === 'bell' && object.indicator)
+          object.indicator.setPosition(0, -Math.max(0, 1 - (this.time - object.press) / 0.18) * 0.024, 0);
+      } else if (door) door.setRotationFromEuler(0, this.open * 82, 0);
       if (!actor) continue;
       const dx = position.x - spot.x, dz = position.y - spot.y + (spot.counterOffset ?? 0) / M;
       const distance = Math.hypot(dx, dz);
@@ -646,6 +848,7 @@ export class FirstPersonStage<T extends string> {
     if (pose && current && place) {
       if (current.kind === 'handoff' && place.actor) this.contactPoint.set(place.actor.grip.worldPosition);
       else if (current.kind === 'door' && place.door) Vec3.transformMat4(this.contactPoint, this.handleOffset, place.door.worldMatrix);
+      else if (place.object) this.contactPoint.set(place.object.anchor.worldPosition);
       else if (current.kind === 'pickup') this.contactPoint.set(this.order.worldPosition).add3f(0, 0.011, 0);
       else this.contactPoint.set(place.model.worldPosition).add3f(0, ART.counter + 0.06, 0.07);
       this.camera.node.inverseTransformPoint(this.contactPoint, this.contactPoint);

@@ -3,6 +3,8 @@ import test from 'node:test';
 import { MAPS, distance, walkable } from '../assets/scripts/domain/mission/maps.ts';
 import { MissionSession, MissionStore, missionIds } from '../assets/scripts/domain/mission/session.ts';
 import { Progress } from '../assets/scripts/domain/progress.ts';
+import { missionReading, takeMissionObject } from '../assets/scripts/domain/mission/object-readings.ts';
+import { missionObjects } from '../assets/scripts/domain/mission/world-props.ts';
 
 function standAt(session, target) {
   session.clearInteraction();
@@ -77,6 +79,70 @@ test('a wrong coffee remains in hand, then a correction replaces its ticket and 
   standAt(s, 'friend');
   s.interact('friend', true);
   assert.equal(s.stars, 3);
+});
+
+test('receipt, queue and spare coffee reflect the same order, and a spoken correction recovers a wrong pickup', () => {
+  const s = new MissionSession('cafe', 'official');
+  const objects = missionObjects('cafe');
+  const read = (id) => missionReading(s, objects.find((prop) => prop.id === `object:${id}`), true);
+  assert.match(read('receipt').lines.join(' '), /after you confirm/);
+  standAt(s, 'counter');
+  say(s, 'Do you have oat milk?');
+  assert.equal(s.reply.line, read('specials').lines[0]);
+  assert.deepEqual(s.world.draft, {});
+  say(s, 'A small iced latte, please.');
+  say(s, 'Yes, please.');
+  assert.match(read('receipt').lines[0], /#12/);
+  assert.match(read('queue').lines[0], /Preparing/);
+  s.tick(2000);
+  assert.match(read('queue').lines[0], /Ready/);
+  standAt(s, 'pickup');
+  say(s, 'Order twelve, the iced latte.');
+  const other = objects.find((prop) => prop.id === 'object:other-cup');
+  s.path(other, true).forEach((tile) => s.move(tile));
+  assert.match(read('other-cup').lines[0], /hot latte/);
+  assert.ok(takeMissionObject(s, other.id));
+  assert.equal(s.world.otherCup, true);
+  const restored = new MissionSession('cafe', 'official', s.snapshot());
+  standAt(restored, 'friend');
+  restored.interact('friend', true);
+  assert.equal(restored.stars, undefined);
+  standAt(restored, 'counter');
+  say(restored, 'Sorry, I ordered it hot.');
+  assert.equal(restored.world.otherCup, true);
+  say(restored, 'Sorry, I ordered it iced.');
+  assert.equal(restored.world.otherCup, undefined);
+  assert.equal(restored.world.ticket.number, 12);
+  standAt(restored, 'pickup');
+  say(restored, 'Order twelve, the iced latte.');
+  restored.interact('pickup', true);
+  standAt(restored, 'friend');
+  restored.interact('friend', true);
+  assert.equal(restored.stars, 3);
+});
+
+test('meeting evidence feeds spoken approvals, while the directory keeps navigation dialogue gated', () => {
+  const m = new MissionSession('meeting', 'practice');
+  const read = (s, id) => missionReading(s, missionObjects(s.id).find((prop) => prop.id === `object:${id}`), true);
+  assert.match(read(m, 'staffing').lines.join(' '), /12 tickets/);
+  assert.match(read(m, 'calendar').lines[0], /36 tickets/);
+  read(m, 'client');
+  assert.equal(m.world.supports, false);
+  assert.equal(m.world.announces, false);
+  standAt(m, 'board');
+  say(m, 'A full launch needs thirty tickets; however, a small pilot on Friday only needs eight tickets.');
+  assert.match(read(m, 'projector').lines.join(' '), /Pilot · Fri/);
+  assert.equal(m.world.supports, true);
+  say(m, 'We will send customers a progress update on Friday.');
+  standAt(m, 'lead');
+  say(m, 'Please confirm the plan.');
+  assert.ok(m.stars);
+  const s = new MissionSession('street', 'practice');
+  assert.match(read(s, 'directory').lines.join(' '), /Library.*Bakery/);
+  assert.equal(s.world.stage, 'ask');
+  standAt(s, 'destination');
+  s.interact('destination', true);
+  assert.equal(s.stars, undefined);
 });
 
 test('an ambiguous order is clarified and a late recognition cannot change another station', () => {

@@ -16,7 +16,11 @@ export interface CoffeeState {
   completeUtterance: boolean;
   verifiedPickup: boolean;
   usedHint: boolean;
+  otherCup?: true;
 }
+
+export const CAFE_SERVICE = { prices: { latte: 4, americano: 3, tea: 2 }, milk: 'Regular milk is available. We are out of oat milk.',
+  payment: 'You can pay by card or in cash.' } as const;
 
 export const COFFEE: Record<CoffeeId, { goal: Order; friend: string; cashier: string }> = {
   cafe: { goal: { drink: 'latte', size: 'small', temp: 'iced' }, friend: 'Avery', cashier: 'Lily' },
@@ -51,6 +55,7 @@ export function validOrder(order: unknown, requireAll: boolean): order is Draft 
 
 export const englishOrder = (order: Order): string => `${order.size} ${order.temp} ${order.drink}`;
 export const exactOrder = (a: Order, b: Order): boolean => fields.every((field) => a[field] === b[field]);
+export const alternateCup = (order: Order): Order => ({ ...order, temp: order.temp === 'iced' ? 'hot' : 'iced' });
 export const englishWords = (speech: string): string => speech.toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9' ]/g, ' ').replace(/ +/g, ' ').trim();
 
 const line = (speech: string, note: string): Reply => ({ line: speech, note });
@@ -126,8 +131,13 @@ export function coffeeSpeech(state: CoffeeState, target: Target, speech: string)
   if (target !== 'counter') return line('', 'Speak at the counter or pickup station.');
 
   if (/\b(?:how much|what does it cost|what is the price)\b/.test(text)) {
-    return line('A latte is four dollars, an americano is three, and tea is two.', 'Menu prices: latte $4 · americano $3 · tea $2.');
+    const { latte, americano, tea } = CAFE_SERVICE.prices;
+    return line('A latte is four dollars, an americano is three, and tea is two.', `Menu prices: latte $${latte} · americano $${americano} · tea $${tea}.`);
   }
+  if (/\boat(?: milk)?\b|\b(?:what|which) (?:kind of )?milk\b/.test(text))
+    return line(CAFE_SERVICE.milk, 'Confirm that regular milk is okay or choose a drink without milk.');
+  if (/\b(?:pay by card|take cards|accept cards|pay in cash)\b/.test(text))
+    return line(CAFE_SERVICE.payment, 'The card reader displays the order total.');
   if (state.edits && explicitCancel.test(text)) {
     state.edits = false;
     state.draft = {};
@@ -141,6 +151,14 @@ export function coffeeSpeech(state: CoffeeState, target: Target, speech: string)
   }
   const active = state.ticket;
   const hasFields = fields.some((field) => draft[field] || excluded[field]);
+  if (active && state.otherCup) {
+    if (draft.temp !== active.order.temp || fields.some((field) => excluded[field] || (draft[field] && draft[field] !== active.order[field]))) {
+      return line('What did you order?', 'Check the receipt and tell the barista the right temperature.');
+    }
+    delete state.otherCup;
+    active.phase = 'ready';
+    return line('Here is the right drink.', 'The barista has replaced the cup. Go to pickup and confirm your order number.');
+  }
   if (active && !state.edits) {
     if (!hasFields || (!correctionWords.test(text) && !fields.some((field) => excluded[field]))) return line('Your order is on the ticket.', 'To make a change, say “Sorry, I meant…”');
     state.edits = true;
@@ -167,7 +185,10 @@ export function coffeeSpeech(state: CoffeeState, target: Target, speech: string)
 
 export function coffeeAction(state: CoffeeState, id: CoffeeId, target: Target, commit = false): Reply {
   const ticket = state.ticket;
-  if (target === 'menu') return line('Latte · Americano · Tea', 'All drinks come in small, medium, or large, hot or iced.');
+  if (target === 'menu') {
+    const { latte, americano, tea } = CAFE_SERVICE.prices;
+    return line(`Latte $${latte} · Americano $${americano} · Tea $${tea}`, 'Small, medium, or large. Ask about milk or choose hot or iced.');
+  }
   if (target === 'counter') {
     if (state.ticket && !state.edits) return line('Need to change your order?', 'Say what to change, then confirm the new drink.');
     if (!state.draft.drink) return id === 'airport'
@@ -188,7 +209,7 @@ export function coffeeAction(state: CoffeeState, id: CoffeeId, target: Target, c
   if (ticket?.phase !== 'carried') return line(`I am waiting for my ${englishOrder(goal)}.`, `${friend} is waiting for the drink.`);
   if (!commit) return line('Is that my drink?', `Hand the cup to ${friend}.`);
   if (state.edits) return line('Are you still changing that order?', 'Confirm the changes at the counter first.');
-  if (!exactOrder(ticket.order, goal)) return line(`I asked for a ${englishOrder(goal)}.`, 'This is the wrong drink. Take it back and ask for a correction.');
+  if (state.otherCup || !exactOrder(ticket.order, goal)) return line(`I asked for a ${englishOrder(goal)}.`, 'This is the wrong drink. Take it back and ask for a correction.');
   ticket.phase = 'delivered';
   return line('Perfect. Thanks!', `Delivered the correct drink to ${friend}.`);
 }
@@ -203,6 +224,7 @@ export function coffeeCues(state: CoffeeState, id: CoffeeId, target: Target): Cu
     ];
   }
   if (target !== 'counter') return [];
+  if (ticket && state.otherCup) return [{ label: 'Correct the cup using the receipt', speech: `Sorry, I ordered it ${ticket.order.temp}.` }];
   if (ticket && !state.edits) {
     return [{ label: 'Correct the order', speech: `Sorry, I meant a ${englishOrder(goal)}.` }];
   }

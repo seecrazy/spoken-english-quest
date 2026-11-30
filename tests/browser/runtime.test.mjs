@@ -128,7 +128,14 @@ async function target(page, label, byName = false) {
     if (!node?.activeInHierarchy) return;
     const point = canvas.getComponent(cc.Canvas).cameraComponent.worldToScreen(node.getWorldPosition());
     return [innerWidth * point.x / cc.screen.windowSize.width, innerHeight * (1 - point.y / cc.screen.windowSize.height)];
-  }, { label, byName });
+  }, { label, byName }).catch(async (error) => {
+    const visible = await page.evaluate(() => {
+      const cc = window.questTest;
+      return cc?.director.getScene()?.getChildByName('Canvas')?.getComponentsInChildren(cc.Label)
+        .filter(({ node }) => node.activeInHierarchy).map(({ string }) => string);
+    }).catch(() => []);
+    throw new Error(`Could not find ${JSON.stringify(label)}. Visible labels: ${visible?.join(' | ')}`, { cause: error });
+  });
   const coordinates = await handle.jsonValue();
   await handle.dispose();
   return coordinates;
@@ -393,7 +400,8 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     await speak(page, 'Yes, a small iced latte.', 425);
     await target(page, 'The pickup light is on');
     await tap(page, 'Guide', true);
-    await speak(page, 'Twelve, please.', 425);
+    await target(page, 'Say “Order 12, please,”');
+    await speak(page, 'Order twelve, the iced latte, please.', 650);
     const beforePickup = await page.evaluate(() => window.hapticCount);
     await tap(page, 'Take cup');
     const pickup = await page.evaluate(() => {
@@ -427,6 +435,74 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
         });
     }), true);
     assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('a themed object can be tapped in the world and its notes can be reopened', { timeout: 55000 }, async () => {
+  const page = await mobilePage();
+  try {
+    await open(page, '?level=A1&scene=1');
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Play stage');
+    await tap(page, 'Places', true);
+    await tap(page, 'Menu board', true);
+    await target(page, 'The menu lists the drinks');
+    await tap(page, 'Close', true);
+    await target(page, 'Move', true);
+    const point = await page.evaluate(() => {
+      const { Camera, director, screen } = window.questTest;
+      const world = director.getScene().children.find((node) => node.name.startsWith('3D room'));
+      const menu = world.getChildByName('Interact · Menu board');
+      const position = world.getComponentInChildren(Camera).worldToScreen(menu.getChildByName('Object contact').worldPosition);
+      return [innerWidth * position.x / screen.windowSize.width, innerHeight * (1 - position.y / screen.windowSize.height)];
+    });
+    await page.touchscreen.tap(...point);
+    await target(page, 'What sizes do you have?');
+    await tap(page, 'Close', true);
+    await target(page, 'Move', true);
+    await open(page, '?level=A1&scene=1');
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Resume stage');
+    await tap(page, 'Notebook', true);
+    await tap(page, 'Menu board', true);
+    await target(page, 'The menu lists the drinks');
+    assert.ok(await page.evaluate(() => Object.entries(localStorage)
+      .some(([key, value]) => key.startsWith('eqg_scene_notes_v1:') && JSON.parse(value).includes('object:field-0'))));
+    assert.equal(await page.evaluate(() => window.micStarts), 0);
+  } finally { await page.close(); }
+});
+
+test('café object labels show the wrong cup and a spoken correction restores its original ticket', { timeout: 55000 }, async () => {
+  const page = await mobilePage();
+  try {
+    await page.addInitScript(() => localStorage.setItem('eqg_tasks_v1', JSON.stringify({
+      'cafe/practice': { speaking: true, state: {
+        version: 1, id: 'cafe', mode: 'practice', position: { x: 10, y: 5 }, brewMs: 0,
+        world: { kind: 'coffee', draft: {}, nextNumber: 13, edits: false, completeUtterance: true, verifiedPickup: true, usedHint: false,
+          ticket: { number: 12, order: { drink: 'latte', size: 'small', temp: 'iced' }, phase: 'claimed' } },
+      } },
+    })));
+    await open(page, '?level=A1&scene=4');
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Resume practice');
+    await tap(page, 'Places', true);
+    await tap(page, 'More places', true);
+    await tap(page, 'More places', true);
+    await tap(page, 'Other drink on the tray', true);
+    await target(page, 'Your receipt · #12 · small iced latte');
+    await target(page, 'Cup label · small hot latte');
+    await tap(page, 'Take this cup', true);
+    await target(page, 'Cup in hand · small hot latte');
+    await tap(page, 'Places', true);
+    await tap(page, 'Counter', true);
+    await speak(page, 'Sorry, I ordered it iced.', 470);
+    await target(page, 'The barista has replaced the cup.');
+    await tap(page, 'Guide', true);
+    await speak(page, 'Order twelve, the iced latte.', 480);
+    await tap(page, 'Take cup');
+    await tap(page, 'Guide', true);
+    await tap(page, 'Hand over cup');
+    await target(page, 'Delivered small iced latte');
   } finally { await page.close(); }
 });
 

@@ -12,7 +12,7 @@ export function touchFeedback(): void {
   } catch { /* Devices without vibration still receive the on-screen feedback. */ }
 }
 
-type Sound = Footing | 'room' | 'outside' | 'touch' | 'cloth' | 'latch';
+type Sound = Footing | 'room' | 'outside' | 'touch' | 'cloth' | 'latch' | 'bell';
 const STEP_RATES = [0.94, 1.04, 0.98, 1.07];
 
 export class SpatialAudio {
@@ -93,6 +93,7 @@ export class SpatialAudio {
     this.play(kind === 'door' ? 'latch' : 'touch', (kind === 'inspect' ? 0.12 : 0.18) * weight);
     if (kind !== 'inspect') this.play('cloth', 0.075 * weight, 1, 0.036);
   }
+  bell(): void { this.play('bell', this.voice ? 0.07 : 0.17); }
 
   private play(key: Sound, volume: number, rate = 1, delay = 0): void {
     if (!this.ctx) return;
@@ -122,7 +123,7 @@ export class SpatialAudio {
       const noise = seed / 1073741823.5 - 1, time = i / rate;
       filtered += (noise - filtered) * (key === 'grass' || key === 'outside' ? 0.12 : 0.32);
       const attack = Math.min(1, time * (key === 'cloth' ? 65 : 245));
-      const decay = Math.exp(-time * (key === 'metal' || key === 'cloth' ? 21 : 34));
+      const decay = Math.exp(-time * (key === 'bell' ? 12 : key === 'metal' || key === 'cloth' ? 21 : 34));
       const tone = (hz: number) => Math.sin(time * Math.PI * 2 * hz);
       const sample = ambient ? (key === 'room'
         ? tone(54) * 0.075 + tone(116) * 0.04 + filtered * 0.16
@@ -132,7 +133,8 @@ export class SpatialAudio {
             : key === 'grass' ? (filtered * 0.42 + noise * 0.11)
               : key === 'touch' ? (tone(141) * 0.27 + tone(260) * 0.13 + filtered * 0.18)
                 : key === 'latch' ? (tone(177) * 0.28 + tone(318) * 0.14 + filtered * 0.23)
-                  : key === 'cloth' ? filtered * 0.29 : tone(112) * 0.26 + filtered * 0.48) * attack * decay;
+                  : key === 'bell' ? tone(440) * 0.35 + tone(657) * 0.08
+                    : key === 'cloth' ? filtered * 0.29 : tone(112) * 0.26 + filtered * 0.48) * attack * decay;
       if (i < length) data[i] = sample;
       else {
         const offset = i - length, blend = offset / fade;

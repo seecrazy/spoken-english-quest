@@ -40,6 +40,8 @@ export function missionVoice(id: MissionId, target: Target, line: string, exact:
 
   if (id === 'cafe' || id === 'airport') {
     if (target === 'counter') {
+      if (/^(?:Regular milk|You can pay by card|A latte is four dollars|What did you order)/.test(line)) return;
+      if (line === 'Here is the right drink.') return cue('take');
       if (/^Order \d+\./.test(line)) return id === 'cafe' ? cue('wait-lily')
         : clip('A1_04_B_4', 'Got it. I’ll make your drink now.');
       if (/^Sure\. What size|^What size/.test(line)) return clip('A1_04_A_2', 'Sure. What size would you like?');

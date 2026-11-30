@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { angleDelta, BASE_FOV, bearing, EYE_HEIGHT, FirstPersonTravel, routeLength, spatialMix, TILE_METRES, tileAt, viewFeedback } from '../assets/scripts/domain/mission/first-person.ts';
 import { fieldPlan } from '../assets/scripts/domain/mission/field.ts';
-import { distance, MAPS, sameTile, walkable } from '../assets/scripts/domain/mission/maps.ts';
+import { distance, MAPS, route, sameTile, walkable } from '../assets/scripts/domain/mission/maps.ts';
+import { fieldObjects, missionObjects } from '../assets/scripts/domain/mission/world-props.ts';
 import { Progress } from '../assets/scripts/domain/progress.ts';
 import { ART, axisBetween, bevelBox, lip, profile } from '../assets/scripts/ui/first-person/forms.ts';
 import { Gait, MOTIONS, reachPose, speechPose } from '../assets/scripts/domain/mission/performance.ts';
@@ -64,6 +65,21 @@ test('first-person guidance can interact with every point across the venue layou
       assert.equal(reached, spot, spot.id);
       assert.equal(view.focus(map.spots), spot, spot.id);
     }
+  }
+});
+
+test('every authored object in all themed layouts and missions has a reachable contact point', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../assets/catalog/catalog.json', import.meta.url), 'utf8'));
+  const themes = new Set(Object.values(catalog).flatMap((entries) => entries.flatMap(({ themes }) => themes)));
+  const areas = Object.entries(MAPS).map(([id, grid]) => ({ id, grid, objects: missionObjects(id) }));
+  for (const theme of themes) for (const letter of ['A', 'B', 'C']) {
+    const id = theme + '_' + letter, grid = fieldPlan(theme, id);
+    areas.push({ id, grid, objects: fieldObjects(theme, grid, id) });
+  }
+  for (const { id, grid, objects } of areas) {
+    assert.ok(grid.spots.length + objects.length >= 10, id);
+    assert.equal(new Set(objects.map(({ id }) => id)).size, objects.length, id);
+    for (const prop of objects) assert.ok(route(grid, grid.start, prop, true), `${id}: ${prop.title}`);
   }
 });
 

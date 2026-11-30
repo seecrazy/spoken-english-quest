@@ -239,6 +239,7 @@ function validSave(value: MissionSave, id: MissionId, mode: MissionMode): boolea
     world.nextNumber < 12 || ![world.edits, world.completeUtterance, world.verifiedPickup, world.usedHint]
       .every((flag) => typeof flag === 'boolean')) return false;
   const ticket = world.ticket;
+  if (world.otherCup !== undefined && (world.otherCup !== true || ticket?.phase !== 'carried')) return false;
   if (ticket === undefined) return !world.edits && world.nextNumber === 12;
   return Boolean(ticket && Number.isSafeInteger(ticket.number) && ticket.number >= 12 &&
     world.nextNumber === ticket.number + 1 && validOrder(ticket.order, true) &&

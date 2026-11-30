@@ -1,11 +1,14 @@
 import { Node, UITransform, Vec3 } from 'cc';
 import type { Camera, EventTouch, Label } from 'cc';
-import { COFFEE, describe, exactOrder } from '../../domain/mission/coffee';
+import { alternateCup, COFFEE, describe, exactOrder } from '../../domain/mission/coffee';
 import type { CoffeeId, Hotspot, Target, Tile } from '../../domain/mission/maps';
 import { PLANS } from '../../domain/mission/meeting';
 import { NAVIGATION } from '../../domain/mission/navigation';
 import { SHOPPING, shoppingTotal } from '../../domain/mission/shopping';
 import type { MissionSession, MissionStore } from '../../domain/mission/session';
+import { missionReading, takeMissionObject } from '../../domain/mission/object-readings';
+import { missionObjects } from '../../domain/mission/world-props';
+import type { ObjectId } from '../../domain/mission/world-props';
 import type { Settings } from '../../domain/progress';
 import type { Stars } from '../../domain/session';
 import type { Voice } from '../../voice/voice';
@@ -41,7 +44,7 @@ interface Options {
 export class MissionGame {
   readonly root: Node;
   private readonly world?: MissionMap;
-  private readonly firstPerson?: FirstPersonStage<Target>;
+  private readonly firstPerson?: FirstPersonStage<Target | ObjectId>;
   private readonly session: MissionSession;
   private readonly options: Options;
   private hud?: Node;
@@ -82,21 +85,41 @@ export class MissionGame {
       text(goal, session.goal, 13, 0, 645, 37, 23, '#F4D6A3', true);
     } else text(root, session.goal, 39, 161, 668, 39, 26, bright, true);
     if (options.camera) {
-      this.firstPerson = new FirstPersonStage(root, {
+      const props = missionObjects(session.id);
+      this.firstPerson = new FirstPersonStage<Target | ObjectId>(root, {
         uiCamera: options.camera, grid: session.map, start: session.position, top: 215, height: 728,
         theme: session.id === 'store' ? 'shop' : session.id,
-        spots: session.map.spots.map((spot) => ({
+        spots: [...session.map.spots.map((spot) => ({
           ...spot, counterOffset: spot.id === 'counter' ? 0.81 : undefined, door: spot.id === 'destination',
-        })),
+        })), ...props.map((prop) => ({ ...prop, label: prop.title, prop }))],
         reduced: options.reducedMotion, sensitivity: options.settings.lookSensitivity ?? 'normal',
         sound: options.settings.sound, guideList: true,
         canWalk: () => this.live && !this.completed && !this.recording,
         canInteract: (spot) => this.session.target !== spot.id || Boolean(this.actionLabel()),
-        action: (spot) => this.session.target === spot.id ? this.actionMotion(spot.id) : undefined,
+        action: (spot) => this.session.target === spot.id ? this.actionMotion(this.session.target) : undefined,
+        exploration: {
+          scope: `mission-${session.id}`,
+          read: (prop) => {
+            const reading = missionReading(this.session, prop, true);
+            this.save();
+            this.render();
+            return reading;
+          },
+          take: (id) => {
+            if (!takeMissionObject(this.session, id)) return false;
+            this.session.clearInteraction();
+            this.spokenLine = undefined;
+            this.note = this.session.reply.note;
+            this.save();
+            this.render();
+            return true;
+          },
+        },
         moved: (tile) => this.moveFirstPerson(tile),
         interact: (spot) => {
-          if (this.session.target === spot.id) return this.commit(spot.id);
-          this.destination = spot;
+          if (spot.prop) return false;
+          if (this.session.target === spot.id) return this.commit(this.session.target);
+          this.destination = { ...spot, id: spot.id as Target };
           return this.arrive();
         },
       });
@@ -104,7 +127,7 @@ export class MissionGame {
       this.world = new MissionMap(root, session, (spot) => this.go(spot, spot), options.reducedMotion);
       this.world.root.on(Node.EventType.TOUCH_END, this.walkTap, this);
     }
-    this.note = session.reply.note || (this.firstPerson ? 'Aim at nearby objects, or follow the Guide.'
+    this.note = session.reply.note || (this.firstPerson ? 'Tap nearby objects to explore, or follow the Guide.'
       : this.cafe ? 'Tap the counter to talk to Lily.' : 'Tap the ground to walk. Tap people or objects to interact.');
     this.render();
   }
@@ -305,6 +328,7 @@ export class MissionGame {
     if (previousExample !== this.session.guidance()[0]?.speech) this.exampleOpen = false;
     this.heard = heardReply(speech);
     this.note = this.session.reply.note;
+    if (this.session.world.kind === 'coffee' && this.session.world.ticket?.phase !== 'carried') this.rejected = false;
     this.speak(this.session.reply.replay === true);
     this.save();
     this.render();
@@ -509,6 +533,7 @@ export class MissionGame {
         if (state.edits) return `Revised order  ${describe(state.draft)}`;
         if (!state.ticket) return this.cafe && !state.draft.drink ? 'Order at the counter' : `Order draft  ${describe(state.draft)}`;
         const { number, order, phase } = state.ticket;
+        if (state.otherCup) return `Cup in hand · ${describe(alternateCup(order))}`;
         const labels = { brewing: 'Brewing', ready: 'Ready', claimed: 'On tray', carried: 'In hand', delivered: 'Delivered' };
         return `#${number}  ${describe(order)} · ${labels[phase]}`;
       }
@@ -569,7 +594,7 @@ export class MissionGame {
     if (world.edits) return 'Confirm the correction at the counter to replace your order.';
     if (ticket?.phase === 'carried') {
       const { goal, friend } = COFFEE[id];
-      return exactOrder(ticket.order, goal)
+      return !world.otherCup && exactOrder(ticket.order, goal)
         ? `Walk over to ${friend} and hand over the cup.`
         : 'That cup does not match the order. Tell the barista what to change.';
     }

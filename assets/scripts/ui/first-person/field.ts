@@ -3,24 +3,41 @@ import { fieldPlan } from '../../domain/mission/field';
 import type { FieldTarget } from '../../domain/mission/field';
 import type { SpeechFrame } from '../../domain/mission/performance';
 import type { Settings } from '../../domain/progress';
+import { fieldObjects } from '../../domain/mission/world-props';
+import type { ObjectId } from '../../domain/mission/world-props';
 import { FirstPersonStage } from './stage';
 
 export class FirstPersonField {
   readonly plan;
-  private readonly stage: FirstPersonStage<FieldTarget>;
+  private readonly stage: FirstPersonStage<FieldTarget | ObjectId>;
 
   constructor(parent: Node, camera: Camera, theme: string, variant: string, actor: string,
-    settings: Settings, reduced: boolean, canWalk: () => boolean, interact: (target: FieldTarget) => void) {
+    settings: Settings, reduced: boolean, canWalk: () => boolean, interact: (target: FieldTarget) => void,
+    context: () => { objective: string; detail?: string; hint?: string; topic?: string; next?: string; advanced: boolean }) {
     this.plan = fieldPlan(theme, variant);
-    this.stage = new FirstPersonStage(parent, {
+    const props = fieldObjects(theme, this.plan, variant);
+    this.stage = new FirstPersonStage<FieldTarget | ObjectId>(parent, {
       uiCamera: camera, grid: this.plan, start: this.plan.start, theme, top: 199, height: 625,
       reduced, sensitivity: settings.lookSensitivity ?? 'normal', sound: settings.sound,
-      canWalk, moved: () => {}, interact: (spot) => interact(spot.id),
-      spots: this.plan.spots.map((spot) => ({
+      canWalk, moved: () => {}, interact: (spot) => { if (!spot.prop) interact(spot.id as FieldTarget); }, guideList: true,
+      exploration: { scope: variant, read: (prop) => {
+        const current = context();
+        if (prop.task === 'objective') {
+          return { title: prop.title, lines: [current.objective], phrase: current.hint ?? prop.phrase };
+        }
+        if (prop.task === 'evidence') {
+          const facts = [current.detail || current.topic || current.objective];
+          if (current.advanced && current.next) facts.push(`Possible next step · ${current.next}`);
+          return { title: prop.title, lines: facts, phrase: current.advanced ?
+            'The evidence suggests … However, we should also consider …' : current.hint ?? prop.phrase };
+        }
+        return { title: prop.title, lines: [prop.fact ?? ''], phrase: prop.phrase };
+      } },
+      spots: [...this.plan.spots.map((spot) => ({
         ...spot, label: spot.id === 'brief' ? this.plan.brief : spot.id === 'deliver' ? this.plan.deliver : actor,
         actor: spot.id === 'speak' ? actor : undefined,
         counterOffset: spot.id === 'speak' && this.plan.style === 'counter' ? 1.81 : undefined,
-      })),
+      })), ...props.map((prop) => ({ ...prop, label: prop.title, prop }))],
     });
     this.setGoal('brief');
   }

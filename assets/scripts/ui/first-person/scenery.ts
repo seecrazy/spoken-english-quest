@@ -68,6 +68,32 @@ function table(mesh: SolidMesh, x: number, z: number, w: number, d: number, venu
   return height;
 }
 
+function chairs(mesh: SolidMesh, x: number, z: number, w: number, d: number, trim: string): void {
+  for (const side of [-1, 1]) for (const column of [-1, 1]) {
+    const sx = x + column * w * 0.22, sz = z + side * (d / 2 - 0.24);
+    for (const dx of [-0.146, 0.146]) for (const dz of [-0.14, 0.14])
+      mesh.box([sx + dx, 0.199, sz + dz], [0.049, 0.40, 0.052], trim);
+    mesh.bevel([sx, 0.414, sz], [0.389, 0.068, 0.383], wood, ART.join);
+    for (const dx of [-0.14, 0.14]) mesh.box([sx + dx, 0.61, sz + side * 0.16], [0.050, 0.38, 0.052], trim);
+    mesh.bevel([sx, 0.772, sz + side * 0.16], [0.38, 0.104, 0.065], wood, ART.join);
+  }
+}
+
+function cafeService(mesh: SolidMesh, x: number, z: number, w: number, venue: Venue): void {
+  const tray = x + w * 0.22;
+  mesh.bevel([tray, ART.counter + 0.019, z], [0.96, 0.038, 0.43], wood, ART.join);
+  for (const step of [0, 1, 2]) {
+    const cup = tray - 0.28 + step * 0.26;
+    mesh.cylinder([cup, ART.counter + 0.076, z], [0.14, 0.11, 0.143], paper);
+    mesh.rim([cup, ART.counter + 0.138, z], 0.151, 0.101, 0.024, '#D8C5A2', 10);
+  }
+  const grinder = x - w * 0.13;
+  mesh.bevel([grinder, ART.counter + 0.119, z], [0.264, 0.238, 0.285], venue.trim, ART.join);
+  mesh.loft([grinder, ART.counter + 0.227, z], [[0, 0.128, 0.128], [0.15, 0.229, 0.229], [0.17, 0.21, 0.21]], '#A4896F');
+  mesh.cylinder([grinder, ART.counter + 0.409, z], [0.232, 0.026, 0.232], metal);
+  mesh.bevel([grinder - 0.32, ART.counter + 0.075, z], [0.20, 0.15, 0.19], '#CAC1A2', ART.join);
+}
+
 function shelving(mesh: SolidMesh, x: number, z: number, w: number, d: number, theme: string, venue: Venue): void {
   const height = U * (theme === 'shop' ? 4.25 : 3.72), depth = Math.min(d, U * 2.2);
   mesh.bevel([x, U * 0.103, z], [w, U * 0.206, depth], venue.trim, ART.join);
@@ -137,6 +163,7 @@ function furniture(mesh: SolidMesh, block: Box, theme: string, venue: Venue, ind
     const counterZ = back ? z - d * 0.32 : z;
     casework(mesh, x, counterZ, w, U * (back ? 2.1 : 2.54), theme, venue);
     if (theme === 'cafe' && !back) espressoMachine(mesh, x - w * 0.26, ART.counter, counterZ + 0.01);
+    if (theme === 'cafe' && back) cafeService(mesh, x, counterZ, w, venue);
     return;
   }
   if (theme === 'shop' || theme === 'clinic' || theme === 'campus') {
@@ -145,7 +172,9 @@ function furniture(mesh: SolidMesh, block: Box, theme: string, venue: Venue, ind
     return;
   }
   if (['cafe', 'restaurant', 'home', 'office', 'meeting', 'music'].includes(theme) && block.w <= 4) {
-    const y = table(mesh, x, z, w, d, venue);
+    const furnished = d > 2 && theme !== 'home' && theme !== 'music';
+    const y = table(mesh, x, z, w, furnished ? d * 0.58 : d, venue);
+    if (furnished) chairs(mesh, x, z, w, d, venue.trim);
     if (theme === 'restaurant') {
       for (const side of [-1, 1]) {
         mesh.rim([x + side * w * 0.23, y + 0.012, z], 0.244, 0.172, 0.017, '#E8DABC', 14);
