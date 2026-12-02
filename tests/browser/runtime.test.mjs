@@ -120,6 +120,7 @@ test('home controls retain full-size touch targets on a short phone screen', asy
   try {
     await open(page);
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Stage library', true);
     await target(page, 'Challenges & ranks', true);
     const heights = await page.evaluate(() => {
       const cc = window.questTest;
@@ -235,6 +236,111 @@ async function speak(page, line, duration) {
   await page.waitForTimeout(duration);
   await tap(page, 'Listening ·');
 }
+
+test('the Echo Isles journey can be played end to end, with spoken progress and a ferry save', { timeout: 110000 }, async () => {
+  const page = await mobilePage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const openHome = async () => {
+    await open(page);
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+  };
+  const checkpoint = (island, at, stop, value) => page.waitForFunction(({ island, at, stop, value }) => {
+    const saved = JSON.parse(localStorage.getItem('eqg_voyage_v1'))?.islands[island];
+    return saved && (at === null || saved.at === at) && (!stop || saved.stops[stop] === value);
+  }, { island, at, stop, value });
+  const land = async (island, id) => {
+    await tap(page, `Land · ${id}`, true);
+    await checkpoint(island, id);
+  };
+  const shift = async (island, id, position, dragControl = false) => {
+    if (dragControl) {
+      const [x, y] = await target(page, `Control · ${id}`, true);
+      await drag(page, x, y, 58, 0);
+    } else await tap(page, `Control · ${id}`, true);
+    await checkpoint(island, null, id, position);
+  };
+  const talk = async (id, ...answers) => {
+    await tap(page, `Keeper · ${id}`, true);
+    await tap(page, 'Choose reply', true);
+    for (const answer of answers) await tap(page, answer, true);
+    await page.waitForFunction((id) => {
+      const saves = JSON.parse(localStorage.getItem('eqg_voyage_v1'));
+      return saves.islands[saves.last].seals.includes(id);
+    }, id);
+  };
+  const finish = async (island) => {
+    await land(island, 'light');
+    await tap(page, 'Next island', true);
+    await checkpoint(island + 1, 'start');
+  };
+  try {
+    await page.addInitScript(() => {
+      const key = 'eqg_progress_v1';
+      const saved = JSON.parse(localStorage.getItem(key) ?? '{"version":2,"histories":{}}');
+      localStorage.setItem(key, JSON.stringify({ ...saved, settings: { ...saved.settings, reducedMotion: true, recordMode: 'toggle' } }));
+    });
+    await openHome();
+    await tap(page, 'Island 2', true);
+    await target(page, 'Restore the previous island');
+    await tap(page, 'Island 1', true);
+    await tap(page, 'Begin journey', true);
+    await tap(page, 'Land · light', true);
+    await target(page, 'Meet the keeper before heading for the light.');
+    await tap(page, 'Keeper · keeper', true);
+    await target(page, 'What’s your name?');
+    await speak(page, 'I’m from Canada.', 380);
+    await target(page, 'Heard: “I’m from Canada.”');
+    await speak(page, 'My name is Jamie.', 390);
+    await target(page, 'The path to the light is open.');
+    await land(0, 'ferry');
+    await shift(0, 'ferry', 1);
+    await openHome();
+    await tap(page, 'Continue journey', true);
+    await checkpoint(0, 'ferry', 'ferry', 1);
+    await finish(0);
+
+    await talk('bakery', 'I turn left.');
+    await land(1, 'compass');
+    await shift(1, 'compass', 1, true);
+    await finish(1);
+
+    await land(2, 'lift');
+    await shift(2, 'lift', 1);
+    await talk('cafe', 'I’d like a latte, please.', 'Small, please.');
+    await finish(2);
+
+    await land(3, 'tide');
+    await shift(3, 'tide', 1);
+    await talk('market', 'Two dollars.');
+    await land(3, 'tide');
+    await shift(3, 'tide', 2);
+    await finish(3);
+
+    await land(4, 'garden-bridge');
+    await shift(4, 'garden-bridge', 1);
+    await talk('host', 'I’m sorry, I can’t come on Friday.', 'Could we have dinner on Saturday?');
+    await land(4, 'cistern-lift');
+    await shift(4, 'cistern-lift', 1);
+    await finish(4);
+
+    await talk('watch', 'Two dollars.');
+    await land(5, 'night-ferry');
+    await shift(5, 'night-ferry', 1);
+    await land(5, 'roof-lift');
+    await shift(5, 'roof-lift', 1);
+    await talk('chart', 'We could show the route to the meeting room.');
+    await shift(5, 'star-bridge', 1);
+    await land(5, 'light');
+    await target(page, 'The isles are lit');
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_voyage_v1')).lit), [0, 1, 2, 3, 4, 5]);
+    await tap(page, 'Back to the isles', true);
+    await tap(page, 'Island 1', true);
+    await tap(page, 'Replay island', true);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_voyage_v1')).lit), [0, 1, 2, 3, 4, 5]);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
 
 async function pose(page) {
   return page.evaluate(() => {
@@ -375,6 +481,7 @@ test('C2 resumes on turn 15, retries a weak answer, then records the qualified c
     }, modules);
     await open(page);
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Stage library', true);
     await tap(page, 'Resume dialogue', true);
     await tap(page, 'Resume stage');
     await target(page, 'Turn 15 / 15');

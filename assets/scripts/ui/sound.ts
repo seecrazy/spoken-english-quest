@@ -31,7 +31,7 @@ export class Soundtrack {
     });
   }
 
-  play(name: 'passed' | 'retry' | 'tap'): void {
+  play(name: 'passed' | 'retry' | 'tap' | 'ferry' | 'lift' | 'bridge' | 'seal' | 'light'): void {
     resources.load(`sound/${name}`, AudioClip, (error, clip) => {
       if (!error && this.audio.isValid) this.audio.playOneShot(clip, 0.32);
     });

@@ -11,6 +11,8 @@ import type { Catalog, DialogueEmotion, Level, NpcNode, Scene, Variant, VoiceSam
 import { Progress } from '../domain/progress';
 import { sceneKey, Session } from '../domain/session';
 import type { Checkpoint } from '../domain/session';
+import { ISLANDS, newIsland, readVoyage, VOYAGE_KEY } from '../domain/voyage';
+import type { IslandState } from '../domain/voyage';
 import { heardReply, onSuspended, openVoiceSettings, Voice } from '../voice/voice';
 import { launchQuery, publishRank, rankingContext, reward, share, supportsReward, wechatOptions } from '../voice/wechat-platform';
 import type { FieldTarget } from '../domain/mission/field';
@@ -24,6 +26,8 @@ import { Soundtrack } from './sound';
 import { fetchCatalog, fetchScene, fetchVoice, fetchVoiceIndex, fetchVoiceMotion, loadBundle } from './content-assets';
 import { button, card, color, doorway, frame, palette, text, townIllustration } from './draw';
 import { dialogueRepair, dialogueVoiceFallback, missionVoice, pilotVoice } from './voice-lines';
+import { IslandArt } from './voyage-art';
+import { VoyageGame, voyageButton, voyagePaper } from './voyage-game';
 
 const { ccclass, property } = _decorator;
 type Mode = MissionMode;
@@ -44,6 +48,9 @@ export class Quest extends Component {
   private progress = new Progress(sys.localStorage);
   private missionStore = new MissionStore(sys.localStorage);
   private mission?: MissionGame;
+  private voyage?: VoyageGame;
+  private voyageSave = readVoyage(this.readVoyage());
+  private voyageCover?: { art: IslandArt; state: IslandState; lit: boolean; seconds: number; drawn: number };
   private voice!: Voice;
   private removeSuspend?: () => void;
   private catalog?: Catalog;
@@ -89,6 +96,7 @@ export class Quest extends Component {
   onDestroy(): void {
     this.removeSuspend?.();
     this.mission?.dispose();
+    this.voyage?.dispose();
     if (this.field instanceof FirstPersonField) this.field.dispose();
     view.off('canvas-resize', this.resize, this);
     this.stopAudio();
@@ -110,6 +118,15 @@ export class Quest extends Component {
 
   update(dt: number): void {
     this.soundtrack.duck(dt, this.voicePending || this.audio.playing);
+    if (this.voyage) { this.voyage.update(dt); return; }
+    if (this.voyageCover && !this.reducedMotion()) {
+      const cover = this.voyageCover;
+      cover.seconds += Math.min(0.06, dt);
+      if (cover.seconds - cover.drawn > 0.1) {
+        cover.art.draw(cover.state, cover.art.point(cover.state.at, cover.state), cover.seconds, undefined, cover.lit);
+        cover.drawn = cover.seconds;
+      }
+    }
     if (this.mission) { this.mission.update(dt); return; }
     if (this.field instanceof FirstPersonField) {
       const engaged = this.phase === 'npc' || this.phase === 'waiting' || this.phase === 'starting' ||
@@ -130,6 +147,9 @@ export class Quest extends Component {
   }
 
   private surface(fill = palette.paper, viewport?: [number, number]): Node {
+    this.voyage?.dispose();
+    this.voyage = undefined;
+    this.voyageCover = undefined;
     this.mission?.dispose();
     this.mission = undefined;
     if (this.field instanceof FirstPersonField) this.field.dispose();
@@ -174,18 +194,97 @@ export class Quest extends Component {
           this.indexPage = Math.floor((id - 1) / 5);
         }
       }
-      this.menu();
       const query = launchQuery();
       const level = query.level as Level, id = Number(query.scene);
       if (validStage(level, id)) {
         this.level = level;
         this.indexPage = Math.floor((id - 1) / 5);
+        this.menu();
         void this.loadScene(level, id);
-      }
+      } else this.voyageHome();
     }).catch(() => {
       if (!root.isValid) return;
       text(root, 'Could not load the stage list.', 45, 645, 660, 60, 27, palette.error, false, true);
       button(root, 'Retry', 250, 735, 250, 70, () => this.loadCatalog(), true);
+    });
+  }
+
+  private readVoyage(): string | null {
+    try { return sys.localStorage.getItem(VOYAGE_KEY); }
+    catch { return null; }
+  }
+
+  private saveVoyage(): void {
+    try { sys.localStorage.setItem(VOYAGE_KEY, JSON.stringify(this.voyageSave)); }
+    catch { /* The current voyage remains playable while storage is unavailable. */ }
+  }
+
+  private voyageHome(index = this.voyageSave.last): void {
+    this.screenGeneration++;
+    this.soundtrack.music(this.progress.settings.sound ? 'map' : undefined);
+    const island = ISLANDS[index];
+    const root = this.surface('#16263B');
+    const unlocked = index === 0 || this.voyageSave.lit.includes(index - 1);
+    const lit = this.voyageSave.lit.includes(index);
+    const art = new IslandArt(root, island, 0, 986);
+    const state = this.voyageSave.islands[index] ?? newIsland();
+    art.draw(state, art.point(state.at, state), 0, undefined, lit);
+    this.voyageCover = { state, art, lit, seconds: 0, drawn: 0 };
+    text(root, 'Speaking Quest', 45, 31, 665, 53, 28, '#D2DFE2', true);
+    text(root, 'Echo Isles', 41, 86, 665, 115, 87, voyagePaper, true);
+    text(root, 'Carry the light from island to island.', 47, 209, 649, 59, 29, '#F2DFC9');
+    const panel = card(root, 30, 832, 690, 468, '#182B41', 29, '#768A97');
+    text(panel, island.title, 22, 11, 650, 55, 34, voyagePaper, true);
+    const description = !unlocked ? 'Restore the previous island’s light to continue.'
+      : lit ? 'Light restored' : this.voyageSave.islands[index] ? 'Continue from your landing' : 'Find the keeper and light the harbor';
+    text(panel, description, 25, 70, 638, 44, 23, '#C8D5DD');
+    if (unlocked) {
+      const label = lit ? 'Replay island' : this.voyageSave.islands[index] ? 'Continue journey' : 'Begin journey';
+      voyageButton(panel, label, 23, 124, 644, 104, () => this.playVoyage(index, lit), true);
+    }
+    ISLANDS.forEach((_, n) => {
+      const button = voyageButton(panel, this.voyageSave.lit.includes(n) ? '✦' : String(n + 1), 22 + n * 109, 239, 101, 104,
+        () => this.voyageHome(n), n === index);
+      button.name = `Island ${n + 1}`;
+    });
+    voyageButton(panel, 'Stage library', 23, 350, 315, 104, () => this.menu());
+    voyageButton(panel, 'Settings', 352, 350, 315, 104, () => this.settings(true));
+  }
+
+  private playVoyage(index: number, restart = false): void {
+    const island = ISLANDS[index];
+    if (!island || (index > 0 && !this.voyageSave.lit.includes(index - 1))) return;
+    this.screenGeneration++;
+    this.stopAudio();
+    this.session = undefined;
+    this.voyageSave.last = index;
+    const root = this.surface('#16263B');
+    this.soundtrack.music(this.progress.settings.sound ? 'isles' : undefined);
+    const state = restart ? newIsland() : this.voyageSave.islands[index] ?? newIsland();
+    const wasLit = this.voyageSave.lit.includes(index);
+    // Completed islands stay unlocked when replayed.
+    const save = (position: IslandState, lit: boolean) => {
+      if (!wasLit || lit) this.voyageSave.islands[index] = position;
+      if (lit && !this.voyageSave.lit.includes(index)) {
+        this.voyageSave.lit.push(index);
+        this.voyageSave.last = Math.min(index + 1, ISLANDS.length - 1);
+      }
+      this.saveVoyage();
+    };
+    save(state, wasLit && !restart);
+    this.voyage = new VoyageGame(root, {
+      island, state, index, lit: wasLit && !restart,
+      reduced: this.reducedMotion(), settings: this.progress.settings, voice: this.voice,
+      save,
+      speak: ({ audio, line }) => {
+        this.stopAudio();
+        this.playVoice(async () => ({ clip: await fetchVoice(audio), key: audio, emotion: expressionFor(line) }), () => {}, () => {});
+      },
+      silence: () => this.stopAudio(),
+      effect: (effect) => { if (this.progress.settings.sound) this.soundtrack.play(effect); },
+      leave: () => this.voyageHome(index),
+      advance: () => index + 1 < ISLANDS.length ? this.playVoyage(index + 1) : this.voyageHome(index),
+      last: index === ISLANDS.length - 1,
     });
   }
 
@@ -253,6 +352,7 @@ export class Quest extends Component {
       });
     });
     button(root, 'Previous', 40, 1128, 156, 104, this.indexPage > 0 ? () => { this.indexPage--; this.menu(); } : undefined);
+    button(root, 'Echo Isles', 218, 1128, 314, 104, () => this.voyageHome());
     button(root, 'Next', 554, 1128, 156, 104, this.indexPage + 1 < pages ? () => { this.indexPage++; this.menu(); } : undefined);
     const score = this.progress.totals();
     const note = this.progress.storageFailed ? 'Progress could not be saved.' : `${score.cleared}/${STAGE_COUNT} cleared · ${score.variants}/${VARIANT_COUNT} variants`;
@@ -327,26 +427,26 @@ export class Quest extends Component {
     context.postMessage({ type: 'eqg-ranking', variants });
   }
 
-  private settings(): void {
+  private settings(fromVoyage = false): void {
     this.screenGeneration++;
     const root = this.surface();
-    button(root, '‹ Stages', 40, 67, 128, 60, () => this.menu());
+    button(root, fromVoyage ? '‹ Isles' : '‹ Stages', 40, 67, 128, 60, () => fromVoyage ? this.voyageHome() : this.menu());
     text(root, 'Settings', 42, 173, 660, 80, 53, palette.ink, true);
     const settings = this.progress.settings;
     text(root, 'Microphone controls', 45, 275, 640, 53, 32, palette.ink, true);
     button(root, 'Hold to speak', 45, 338, 314, 65, () => {
       this.progress.setSettings({ ...settings, recordMode: 'hold' });
-      this.settings();
+      this.settings(fromVoyage);
     }, settings.recordMode === 'hold');
     button(root, 'Tap to start / stop', 390, 338, 314, 65, () => {
       this.progress.setSettings({ ...settings, recordMode: 'toggle' });
-      this.settings();
+      this.settings(fromVoyage);
     }, settings.recordMode === 'toggle');
     text(root, 'Music and effects', 45, 438, 298, 48, 28, palette.ink, true);
     button(root, settings.sound ? 'On' : 'Off', 45, 491, 314, 65, () => {
       this.progress.setSettings({ ...settings, sound: !settings.sound });
       this.soundtrack.music(!settings.sound ? 'map' : undefined);
-      this.settings();
+      this.settings(fromVoyage);
     }, settings.sound);
     const voiceInfo = this.voice.provider === 'browser' ? 'Your browser may send speech to its recognition service.'
       : this.voice.provider === 'plugin' ? 'Speech recognition is provided by WeChat.' : 'Speech recognition is unavailable on this device.';
@@ -354,28 +454,28 @@ export class Quest extends Component {
     const fewerEffects = this.reducedMotion();
     button(root, fewerEffects ? 'Reduced motion' : 'Full motion', 390, 491, 314, 65, () => {
       this.progress.setSettings({ ...settings, reducedMotion: !fewerEffects });
-      this.settings();
+      this.settings(fromVoyage);
     }, !fewerEffects);
-    text(root, 'Play view', 45, 589, 640, 48, 29, palette.ink, true);
+    text(root, 'Stage library view', 45, 589, 640, 48, 29, palette.ink, true);
     const viewMode = settings.presentation ?? 'first-person';
     for (const [index, value] of (['first-person', 'overview'] as const).entries()) {
       button(root, value === 'overview' ? 'Overview' : 'First person', 45 + index * 345, 646, 314, 65, () => {
         this.progress.setSettings({ ...settings, presentation: value });
-        this.settings();
+        this.settings(fromVoyage);
       }, viewMode === value);
     }
     text(root, 'Look sensitivity', 45, 747, 640, 48, 29, palette.ink, true);
     for (const [index, value] of (['slow', 'normal', 'fast'] as const).entries()) {
       button(root, ['Slow', 'Normal', 'Fast'][index], 45 + index * 224, 805, 210, 64, () => {
         this.progress.setSettings({ ...settings, lookSensitivity: value });
-        this.settings();
+        this.settings(fromVoyage);
       }, (settings.lookSensitivity ?? 'normal') === value);
     }
     text(root, 'Move with the left stick. Drag to look. Use Guide for one-handed play.', 45, 890, 660, 70, 23, palette.muted);
     text(root, voiceInfo, 45, 981, 660, 60, 23, palette.muted);
     button(root, 'Microphone settings', 45, 1049, 249, 70, () => {
       if (!openVoiceSettings()) this.message = 'Manage your microphone in the site settings.';
-      this.settings();
+      this.settings(fromVoyage);
     });
     text(root, this.message, 45, 1146, 660, 85, 25, palette.muted);
   }
@@ -1028,6 +1128,7 @@ export class Quest extends Component {
   }
 
   private suspend(): void {
+    if (this.voyage) { this.voyage.suspend(); this.soundtrack.music(); return; }
     if (this.mission) { this.mission.suspend(); this.soundtrack.music(); return; }
     if (this.field instanceof FirstPersonField) this.field.suspend();
     if (!this.session?.node) return;
@@ -1038,7 +1139,8 @@ export class Quest extends Component {
   }
 
   private resumeAudio(): void {
-    if (this.mission) this.mission.resumeAudio();
+    if (this.voyage) this.soundtrack.music(this.progress.settings.sound ? 'isles' : undefined);
+    else if (this.mission) this.mission.resumeAudio();
     else if (this.session?.node?.speaker === 'npc' && this.phase === 'npc') this.step();
     else if (this.phase === 'waiting') this.updateMic();
   }
