@@ -28,6 +28,7 @@ import { button, card, color, doorway, frame, palette, text, townIllustration } 
 import { dialogueRepair, dialogueVoiceFallback, missionVoice, pilotVoice } from './voice-lines';
 import { IslandArt } from './voyage-art';
 import { VoyageGame, voyageButton, voyagePaper } from './voyage-game';
+import { VoyageBackdrop, voyageRule, voyageTitle } from './voyage-presentation';
 
 const { ccclass, property } = _decorator;
 type Mode = MissionMode;
@@ -49,6 +50,7 @@ export class Quest extends Component {
   private missionStore = new MissionStore(sys.localStorage);
   private mission?: MissionGame;
   private voyage?: VoyageGame;
+  private voyageBackdrop?: VoyageBackdrop;
   private voyageSave = readVoyage(this.readVoyage());
   private voyageCover?: { art: IslandArt; state: IslandState; lit: boolean; seconds: number; drawn: number };
   private voice!: Voice;
@@ -114,6 +116,7 @@ export class Quest extends Component {
     this.page.setScale(scale, scale, 1);
     this.page.setPosition(safe.width > 0 ? safe.center.x - canvas.width / 2 : 0,
       safe.height > 0 ? safe.center.y - canvas.height / 2 : 0);
+    this.voyageBackdrop?.resize();
   }
 
   update(dt: number): void {
@@ -146,10 +149,15 @@ export class Quest extends Component {
       (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  private surface(fill = palette.paper, viewport?: [number, number]): Node {
+  private surface(fill = palette.paper, viewport?: [number, number], paintedIsland?: number): Node {
     this.voyage?.dispose();
     this.voyage = undefined;
     this.voyageCover = undefined;
+    if (this.voyageBackdrop) {
+      this.voyageBackdrop.node.removeFromParent();
+      this.voyageBackdrop.node.destroy();
+      this.voyageBackdrop = undefined;
+    }
     this.mission?.dispose();
     this.mission = undefined;
     if (this.field instanceof FirstPersonField) this.field.dispose();
@@ -170,7 +178,8 @@ export class Quest extends Component {
     if (viewport) {
       card(this.page, 0, 0, 750, viewport[0], fill, 0);
       card(this.page, 0, viewport[1], 750, 1334 - viewport[1], fill, 0);
-    } else card(this.page, 0, 0, 750, 1334, fill, 0);
+    } else if (paintedIsland === undefined) card(this.page, 0, 0, 750, 1334, fill, 0);
+    else this.voyageBackdrop = new VoyageBackdrop(this.node, paintedIsland);
     this.status = undefined;
     this.microphoneText = undefined;
     this.microphone = undefined;
@@ -223,32 +232,32 @@ export class Quest extends Component {
     this.screenGeneration++;
     this.soundtrack.music(this.progress.settings.sound ? 'map' : undefined);
     const island = ISLANDS[index];
-    const root = this.surface('#16263B');
+    const root = this.surface(island.palette[0], undefined, index);
     const unlocked = index === 0 || this.voyageSave.lit.includes(index - 1);
     const lit = this.voyageSave.lit.includes(index);
-    const art = new IslandArt(root, island, 0, 986);
+    const art = new IslandArt(root, island, 0, 1054);
     const state = this.voyageSave.islands[index] ?? newIsland();
     art.draw(state, art.point(state.at, state), 0, undefined, lit);
     this.voyageCover = { state, art, lit, seconds: 0, drawn: 0 };
-    text(root, 'Speaking Quest', 45, 31, 665, 53, 28, '#D2DFE2', true);
-    text(root, 'Echo Isles', 41, 86, 665, 115, 87, voyagePaper, true);
-    text(root, 'Carry the light from island to island.', 47, 209, 649, 59, 29, '#F2DFC9');
-    const panel = card(root, 30, 832, 690, 468, '#182B41', 29, '#768A97');
-    text(panel, island.title, 22, 11, 650, 55, 34, voyagePaper, true);
-    const description = !unlocked ? 'Restore the previous island’s light to continue.'
-      : lit ? 'Light restored' : this.voyageSave.islands[index] ? 'Continue from your landing' : 'Find the keeper and light the harbor';
-    text(panel, description, 25, 70, 638, 44, 23, '#C8D5DD');
+    text(root, 'S P E A K I N G   Q U E S T', 49, 48, 652, 34, 19, '#FFF0D9', true, true);
+    voyageTitle(root, 'Echo Isles', 45, 87, 660, 146, 119, voyagePaper, true);
+    voyageRule(root, 375, 256, 137);
+    const panel = frame(root, 'Navigate the isles', 32, 856, 686, 456);
+    voyageTitle(panel, island.title, 22, 6, 642, 66, 54, voyagePaper, true);
+    if (!unlocked) text(panel, 'Restore the previous island’s light to continue.', 24, 80, 638, 42, 23, '#F4E6DC', false, true);
+    else if (lit) text(panel, 'Light restored', 24, 75, 638, 38, 21, '#F8D6A5', true, true);
     if (unlocked) {
       const label = lit ? 'Replay island' : this.voyageSave.islands[index] ? 'Continue journey' : 'Begin journey';
-      voyageButton(panel, label, 23, 124, 644, 104, () => this.playVoyage(index, lit), true);
+      voyageButton(panel, label, 107, 110, 472, 104, () => this.playVoyage(index, lit), true);
     }
     ISLANDS.forEach((_, n) => {
-      const button = voyageButton(panel, this.voyageSave.lit.includes(n) ? '✦' : String(n + 1), 22 + n * 109, 239, 101, 104,
-        () => this.voyageHome(n), n === index);
+      const button = voyageButton(panel, this.voyageSave.lit.includes(n) ? '✦' : String(n + 1), 8 + n * 113, 234, 105, 104,
+        () => this.voyageHome(n), n === index, 'island');
       button.name = `Island ${n + 1}`;
     });
-    voyageButton(panel, 'Stage library', 23, 350, 315, 104, () => this.menu());
-    voyageButton(panel, 'Settings', 352, 350, 315, 104, () => this.settings(true));
+    voyageRule(panel, 343, 350, 550, '#FFE2B54D');
+    voyageButton(panel, 'Stage library', 48, 356, 275, 104, () => this.menu(), false, 'plain');
+    voyageButton(panel, 'Settings', 365, 356, 275, 104, () => this.settings(true), false, 'plain');
   }
 
   private playVoyage(index: number, restart = false): void {
@@ -258,7 +267,7 @@ export class Quest extends Component {
     this.stopAudio();
     this.session = undefined;
     this.voyageSave.last = index;
-    const root = this.surface('#16263B');
+    const root = this.surface(island.palette[0], undefined, index);
     this.soundtrack.music(this.progress.settings.sound ? 'isles' : undefined);
     const state = restart ? newIsland() : this.voyageSave.islands[index] ?? newIsland();
     const wasLit = this.voyageSave.lit.includes(index);

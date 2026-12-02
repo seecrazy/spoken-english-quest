@@ -245,6 +245,28 @@ test('the Echo Isles journey can be played end to end, with spoken progress and 
     await open(page);
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
   };
+  const painted = async (title) => {
+    const result = await page.waitForFunction((title) => {
+      const cc = window.questTest;
+      const canvas = cc.director.getScene()?.getChildByName('Canvas');
+      const backdrop = canvas?.getChildByName('Painted archipelago');
+      const image = backdrop?.getComponent(cc.Sprite)?.spriteFrame?.texture;
+      const heading = canvas?.getComponentsInChildren(cc.Label).find(({ string }) => string === title);
+      if (!image || !heading?.font) return;
+      const bounds = backdrop.getComponent(cc.UITransform);
+      const size = cc.screen.windowSize;
+      return {
+        texture: image.uuid,
+        fillsScreen: bounds.width * cc.view.getScaleX() >= size.width - 1 &&
+          bounds.height * cc.view.getScaleY() >= size.height - 1,
+        customFont: !heading.useSystemFont,
+      };
+    }, title);
+    const { texture, fillsScreen, customFont } = await result.jsonValue();
+    await result.dispose();
+    assert.ok(texture && fillsScreen && customFont, 'The painted coast and display type should render on the game screen.');
+    return texture;
+  };
   const checkpoint = (island, at, stop, value) => page.waitForFunction(({ island, at, stop, value }) => {
     const saved = JSON.parse(localStorage.getItem('eqg_voyage_v1'))?.islands[island];
     return saved && (at === null || saved.at === at) && (!stop || saved.stops[stop] === value);
@@ -281,6 +303,7 @@ test('the Echo Isles journey can be played end to end, with spoken progress and 
       localStorage.setItem(key, JSON.stringify({ ...saved, settings: { ...saved.settings, reducedMotion: true, recordMode: 'toggle' } }));
     });
     await openHome();
+    const dawn = await painted('Echo Isles');
     await tap(page, 'Island 2', true);
     await target(page, 'Restore the previous island');
     await tap(page, 'Island 1', true);
@@ -304,6 +327,7 @@ test('the Echo Isles journey can be played end to end, with spoken progress and 
     await land(1, 'compass');
     await shift(1, 'compass', 1, true);
     await finish(1);
+    const tide = await painted('The Upper Café');
 
     await land(2, 'lift');
     await shift(2, 'lift', 1);
@@ -316,6 +340,8 @@ test('the Echo Isles journey can be played end to end, with spoken progress and 
     await land(3, 'tide');
     await shift(3, 'tide', 2);
     await finish(3);
+    const night = await painted('The Rain Garden');
+    assert.equal(new Set([dawn, tide, night]).size, 3);
 
     await land(4, 'garden-bridge');
     await shift(4, 'garden-bridge', 1);

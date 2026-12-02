@@ -9,20 +9,29 @@ import { heardReply } from '../voice/voice';
 import { card, frame, text } from './draw';
 import { between, IslandArt } from './voyage-art';
 import type { Hit } from './voyage-art';
+import { voyageRule, voyageTitle } from './voyage-presentation';
 
-export const voyagePaper = '#FFF0D7';
-const secondary = '#C8D5DD';
-const ink = '#16263B';
-const gold = '#F5D3A0';
-const surface = '#1A2E45';
+export const voyagePaper = '#FFF3E4';
+const secondary = '#F2E8E2';
+const ink = '#312A49';
+const gold = '#FFE2AE';
+const surface = '#25253DF0';
+const sceneHeight = 1150;
 type Cue = 'ferry' | 'lift' | 'bridge' | 'seal' | 'light' | 'tap';
 
 export function voyageButton(parent: Node, label: string, x: number, y: number, w: number, h: number,
-  action?: () => void, prominent = false): Node {
-  const node = card(parent, x, y, w, h, prominent ? gold : '#263B52', Math.min(29, h / 2),
-    prominent ? undefined : '#778897');
+  action?: () => void, prominent = false, style: 'pill' | 'plain' | 'island' = 'pill'): Node {
+  const node = frame(parent, label, x, y, w, h);
+  if (style === 'island') {
+    card(node, (w - 62) / 2, (h - 62) / 2, 62, 62, prominent ? gold : '#2D294768', 31,
+      prominent ? undefined : '#FFF3DA78');
+  } else if (style === 'pill') {
+    card(node, 0, 4, w, h - 8, prominent ? gold : '#CAC0E21B', Math.min(42, (h - 8) / 2),
+      prominent ? '#FFF0D1' : '#ECE2F073');
+  }
   node.name = label;
-  text(node, label, 9, 4, w - 18, h - 8, h >= 89 ? 30 : 24, prominent ? ink : voyagePaper, true, true);
+  text(node, label, 15, 4, w - 30, h - 8,
+    style === 'island' ? 25 : prominent ? 30 : 25, prominent ? ink : voyagePaper, prominent || style === 'island', true);
   if (action) node.on(Node.EventType.TOUCH_END, action);
   return node;
 }
@@ -75,16 +84,16 @@ export class VoyageGame {
     this.island = options.island;
     this.state = options.state;
     this.lit = options.lit;
-    this.art = new IslandArt(root, options.island, 0, 1078);
-    const gestures = frame(this.art.root, 'Island controls', 0, 0, 750, 1078);
+    this.art = new IslandArt(root, options.island, 0, sceneHeight);
+    const gestures = frame(this.art.root, 'Island controls', 0, 0, 750, sceneHeight);
     gestures.on(Node.EventType.TOUCH_START, (event: EventTouch) => this.touchStart(event));
     gestures.on(Node.EventType.TOUCH_END, (event: EventTouch) => this.touchEnd(event));
     gestures.on(Node.EventType.TOUCH_CANCEL, () => { this.touch = undefined; });
-    const header = card(root, 0, 0, 750, 180, '#17263CE3', 0);
-    voyageButton(header, '‹ Isles', 36, 34, 143, 89, options.leave);
-    text(header, this.island.title, 198, 33, 510, 66, 46, voyagePaper, true);
-    text(header, `Island ${options.index + 1} · ${this.island.stations.length === 1 ? 'Find the keeper' : 'Find the keepers'}`,
-      201, 103, 510, 42, 23, secondary);
+    const header = frame(root, 'Island heading', 0, 0, 750, 255);
+    voyageButton(header, '‹ Isles', 35, 22, 152, 96, options.leave, false, 'plain');
+    text(header, `I S L A N D   ${options.index + 1}`, 528, 30, 178, 78, 19, voyagePaper, true, true);
+    voyageTitle(header, this.island.title, 38, 109, 674, 100, 75, voyagePaper, true);
+    voyageRule(header, 375, 228, 107);
     this.paint();
     this.renderHud();
   }
@@ -164,7 +173,7 @@ export class VoyageGame {
         anchor = frame(this.art.root, name, 0, 0, 1, 1);
         this.hitAnchors.set(name, anchor);
       }
-      anchor.setPosition(hit.point[0] - 375, 539 - hit.point[1]);
+      anchor.setPosition(hit.point[0] - 375, sceneHeight / 2 - hit.point[1]);
       anchor.active = true;
     }
     this.dirty = false;
@@ -184,7 +193,7 @@ export class VoyageGame {
   private touchPoint(event: EventTouch): [number, number] {
     const p = event.getUILocation();
     const local = this.art.root.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(p.x, p.y, 0));
-    return [local.x + 375, 539 - local.y];
+    return [local.x + 375, sceneHeight / 2 - local.y];
   }
 
   private touchStart(event: EventTouch): void {
@@ -358,34 +367,37 @@ export class VoyageGame {
     this.mic = undefined;
     this.hud = frame(this.root, 'Voyage overlay', 0, 0, 750, 1334);
     if (this.lit) {
-      const panel = card(this.hud, 31, 1013, 688, 285, surface, 28, '#B8A589');
-      text(panel, this.options.last ? 'The isles are lit' : 'Light restored', 22, 16, 644, 57, 43, gold, true);
-      text(panel, this.island.finish, 24, 87, 641, 61, 30, secondary);
-      voyageButton(panel, this.options.last ? 'Back to the isles' : 'Next island', 22, 169, 644, 93, this.options.advance, true);
+      const panel = frame(this.hud, 'Island complete', 30, 1014, 690, 300);
+      voyageRule(panel, 345, 3, 113);
+      voyageTitle(panel, this.options.last ? 'The isles are lit' : 'Light restored', 22, 21, 646, 76, 61, gold, true);
+      text(panel, this.island.finish, 23, 103, 644, 47, 26, secondary, false, true);
+      voyageButton(panel, this.options.last ? 'Back to the isles' : 'Next island', 124, 173, 442, 104, this.options.advance, true);
       return;
     }
     if (this.talking) { this.dialogue(this.hud, this.talking); return; }
-    const panel = card(this.hud, 31, 1094, 688, 188, surface, 28, '#607C90');
+    const panel = frame(this.hud, 'Island directions', 31, 1122, 688, 190);
+    voyageRule(panel, 344, 6, 102);
     const landing = this.island.terraces.find(({ id }) => id === this.state.at)?.name;
     const mechanism = this.island.mechanisms.find(({ id }) => id === this.state.at);
     const action = this.shift ? 'The landing is moving…' : this.motion ? 'On the way…' : landing ?? (mechanism?.kind === 'lift' ? 'On the lift' : mechanism?.kind === 'bridge' ? 'On the turnbridge' : 'On the ferry');
-    text(panel, action, 24, 15, 632, 45, 31, voyagePaper, true);
+    voyageTitle(panel, action, 24, 23, 640, 58, 43, voyagePaper, true);
     const first = this.options.index === 0;
     const note = this.notice || (this.motion || this.shift ? ''
       : mechanism ? 'Tap the brass control to move. Tap the stone to step off.'
       : first && this.state.at === 'start' ? 'Tap Lily’s house across the walkway.'
       : first && this.state.at === 'keeper' ? 'Tap the deck to board the ferry.'
       : 'Tap a terrace to walk. Tap or drag a brass control to shift the path.');
-    text(panel, note, 24, 66, 637, 83, 24, secondary);
+    if (note) text(panel, note, 31, 95, 626, 67, 23, secondary, false, true);
   }
 
   private dialogue(root: Node, talk: Conversation): void {
-    const panel = card(root, 27, 908, 696, 401, surface, 28, '#9D967F');
+    const panel = card(root, 26, 920, 698, 391, surface, 36, '#EDC9B66D');
     const turn = talk.station.turns[talk.turn];
-    text(panel, talk.station.speaker, 24, 17, 283, 51, 31, gold, true);
-    voyageButton(panel, 'Replay', 348, 10, 144, 86, () => { if (!this.recording) this.options.speak(turn); });
-    voyageButton(panel, 'Close', 510, 10, 160, 86, () => this.closeTalk());
-    text(panel, turn.line, 25, 102, 646, 91, 31, voyagePaper, true);
+    voyageTitle(panel, talk.station.speaker, 31, 18, 283, 59, 45, gold);
+    voyageButton(panel, 'Replay', 348, 7, 144, 86, () => { if (!this.recording) this.options.speak(turn); }, false, 'plain');
+    voyageButton(panel, 'Close', 510, 7, 160, 86, () => this.closeTalk(), false, 'plain');
+    voyageRule(panel, 349, 93, 630, '#F2CBA754');
+    text(panel, turn.line, 31, 113, 634, 84, 30, voyagePaper);
     const detail = talk.message || talk.station.clue;
     if (detail) text(panel, detail, 25, 198, 646, 49, 22, secondary);
     if (talk.choices) {

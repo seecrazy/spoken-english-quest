@@ -78,7 +78,7 @@ route.expect.structures = [{ label: 'Make a suggestion', any: ['we could', 'we s
 export const ISLANDS: readonly Island[] = [
   {
     title: 'The First Light', finish: 'One light answers another.',
-    palette: ['#152746', '#496480', '#244761', '#DDBB8B', '#768A72', '#FFD299'],
+    palette: ['#252D57', '#96A7C1', '#354F70', '#D8C2A9', '#7F9C8F', '#FFDAA2'],
     terraces: [
       place('start', 'Arrival steps', [0, 3.4, 0], [2.5, 2.1], 'quay'),
       place('keeper', 'Lily’s house', [0, 0, 0], [2.8, 2.7], 'house'),
@@ -92,7 +92,7 @@ export const ISLANDS: readonly Island[] = [
   },
   {
     title: 'The Compass Court', finish: 'The library can be found again.',
-    palette: ['#2E3C57', '#7D717B', '#42556D', '#E4B291', '#8C9380', '#FFD59A'],
+    palette: ['#40354F', '#A599BB', '#514F73', '#D3A29A', '#80988C', '#FFDCB0'],
     terraces: [
       place('start', 'West court', [-3.4, 0, 0], [2.5, 2.8], 'quay'),
       place('bakery', 'Bakery', [0, 3.65, 0], [2.7, 2.8], 'house'),
@@ -106,7 +106,7 @@ export const ISLANDS: readonly Island[] = [
   },
   {
     title: 'The Upper Café', finish: 'The night watch has a warm cup.',
-    palette: ['#43415D', '#87747D', '#4A5671', '#E1BE9E', '#8F8E72', '#FFE0A6'],
+    palette: ['#27575E', '#91AFAC', '#3D6D66', '#D4BA9A', '#8FA98A', '#FFE1A8'],
     terraces: [
       place('start', 'Lower landing', [0, 3.5, 0], [2.6, 2.5], 'quay'),
       place('cafe', 'Upper café', [0, 0, 2.4], [3.0, 2.8], 'house'),
@@ -120,7 +120,7 @@ export const ISLANDS: readonly Island[] = [
   },
   {
     title: 'The Tidal Market', finish: 'The ferries can follow the market light.',
-    palette: ['#173E49', '#557E7E', '#2B5F65', '#DEC49B', '#87A277', '#FFDB92'],
+    palette: ['#214950', '#8EAA9E', '#2F6464', '#D1B794', '#789E85', '#FFD297'],
     terraces: [
       place('start', 'South pier', [-1.8, 3.2, 0], [2.5, 2.6], 'quay'),
       place('market', 'Water market', [-3.25, -0.65, 0], [3.1, 2.8], 'market'),
@@ -134,7 +134,7 @@ export const ISLANDS: readonly Island[] = [
   },
   {
     title: 'The Rain Garden', finish: 'There will be a supper under the lanterns.',
-    palette: ['#243F56', '#608884', '#326264', '#D5BE9C', '#74967B', '#F9CE95'],
+    palette: ['#40375E', '#9AA6BC', '#536682', '#B7B9A7', '#789894', '#FFD9A4'],
     terraces: [
       place('start', 'Garden gate', [-3.35, 0, 0], [2.6, 2.5], 'quay'),
       place('host', 'Supper pavilion', [0, 3.7, 0], [2.8, 2.65], 'garden'),
@@ -153,7 +153,7 @@ export const ISLANDS: readonly Island[] = [
   },
   {
     title: 'The Last Light', finish: 'Across the islands, every light replies.',
-    palette: ['#191F3D', '#625D81', '#303C61', '#D4C2AE', '#8B8A89', '#FFDE9F'],
+    palette: ['#272449', '#9695BC', '#424672', '#C1AEC5', '#8A8FB0', '#FFE1AB'],
     terraces: [
       place('start', 'Night pier', [-4.9, 3.65, 0], [2.5, 2.55], 'quay'),
       place('watch', 'Harbor watch', [-4.9, 0, 0], [2.8, 2.65], 'market'),

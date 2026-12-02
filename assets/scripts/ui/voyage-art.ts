@@ -10,7 +10,7 @@ export interface RevealArt { seal: string; fraction: number }
 export interface Hit { id: string; point: Pixel; radius: number; kind: 'land' | 'control' | 'actor' }
 type DrawItem = { depth: number; draw(): void };
 
-const baseProjection: Projection = ([x, z, y]) => [(x - z) * 65, (x + z) * 34 - y * 78];
+const baseProjection: Projection = ([x, z, y]) => [(x - z) * 61, (x + z) * 38 - y * 93];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const between = (a: Point, b: Point, t: number): Point => [
   mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t),
@@ -59,12 +59,7 @@ class CanvasPen {
     g.ellipse(x - this.w / 2, this.h / 2 - y, rx, ry);
     g.fill();
   }
-  rect(x: number, y: number, w: number, h: number, tint: string): void {
-    const g = this.pen;
-    g.fillColor = color(tint);
-    g.rect(x - this.w / 2, this.h / 2 - y - h, w, h);
-    g.fill();
-  }
+
 }
 
 export class IslandArt {
@@ -72,7 +67,6 @@ export class IslandArt {
   readonly hit: Hit[] = [];
   readonly project: Projection;
   private readonly art: CanvasPen;
-  private readonly background: CanvasPen;
   private readonly scale: number;
   private readonly lookup = new Map<string, Terrace>();
   private readonly width: number;
@@ -84,23 +78,21 @@ export class IslandArt {
     this.height = height;
     this.accent = island.palette[5];
     this.root = frame(parent, 'Island canvas', 0, top, width, height);
-    this.background = new CanvasPen(this.root, 'Sky and tidal water', width, height);
     this.art = new CanvasPen(this.root, 'Terraces, paths and characters', width, height);
     const bounds = island.terraces.flatMap(({ id, at: [x, z, y], size: [w, d], style }, index) => {
       this.lookup.set(id, island.terraces[index]);
       return [baseProjection([x - w / 2, z + d / 2, y]), baseProjection([x + w / 2, z - d / 2, y]),
-        baseProjection([x, z, y + (style === 'tower' ? 2.65 : style === 'house' ? 1.48 : 0.8)]),
-        baseProjection([x, z, y - 1.35])];
+        baseProjection([x, z, y + (style === 'tower' ? 3.0 : style === 'house' ? 1.72 : 0.8)]),
+        baseProjection([x, z, y - 1.7])];
     });
     const xs = bounds.map(([x]) => x), ys = bounds.map(([, y]) => y);
     const xmin = Math.min(...xs), xmax = Math.max(...xs), ymin = Math.min(...ys), ymax = Math.max(...ys);
-    this.scale = Math.min((width - 82) / (xmax - xmin), (height - 147) / (ymax - ymin), 1.16);
+    this.scale = Math.min((width - 56) / (xmax - xmin), (height - 147) / (ymax - ymin), 1.16);
     this.project = (point) => {
       const [x, y] = baseProjection(point);
       return [width / 2 + (x - (xmin + xmax) / 2) * this.scale,
-        height * 0.51 + (y - (ymin + ymax) / 2) * this.scale];
+        height * 0.55 + (y - (ymin + ymax) / 2) * this.scale];
     };
-    this.paintOcean();
   }
 
   point(id: string, state: IslandState): Point {
@@ -114,38 +106,23 @@ export class IslandArt {
     this.art.pen.clear();
     this.hit.length = 0;
     const pieces: DrawItem[] = [];
-    const [, mist, water, stone] = this.island.palette;
+    const [, mist, , stone] = this.island.palette;
     const fixed = this.island.terraces;
-    for (let n = 0; n < 18; n++) {
-      const x = (52 + n * 159) % this.width;
-      const y = this.height * 0.53 + (n * 47) % (this.height * 0.42);
-      const wave = Math.sin(n + time * 0.64);
-      this.art.line(shade(water, 9 + (n % 3) * 5), 1.2, [x - 19 - wave * 7, y], [x + 15, y]);
-    }
-    for (const terrace of fixed) {
-      const [x, z, y] = terrace.at;
-      const [sx, sy] = this.project([x, z + 0.2, Math.min(-0.92, y - 1.1)]);
-      const [w, d] = terrace.size;
-      this.art.oval(sx + 10, sy + 18, (w + d) * 27 * this.scale, (w + d) * 7 * this.scale, shade(water, -10));
-      this.art.oval(sx - 7, sy + 12, (w + d) * 29 * this.scale, (w + d) * 8.5 * this.scale, shade(water, 5));
-      for (const strip of [1, 2, 3, 4]) {
-        const span = (38 - strip * 6) * this.scale;
-        const ripple = Math.sin(time + strip + x) * 5;
-        this.art.line(shade(water, 15 - strip), 1.3, [sx - span + ripple, sy + 16 + strip * 8],
-          [sx + span + ripple, sy + 16 + strip * 8]);
-      }
-    }
+    this.water(time);
     for (const { ends: [a, b], seal } of this.island.passages) {
       const from = this.lookup.get(a)!, to = this.lookup.get(b)!;
       const open = !seal || state.seals.includes(seal);
       if (open) {
         const fraction = reveal && seal === reveal.seal ? reveal.fraction : 1;
-        if (fraction > 0.07) this.pathBetween(from.at, between(from.at, to.at, fraction), from.size,
-          fraction < 1 ? [0.2, 0.2] : to.size, stone);
+        if (fraction > 0.07) {
+          const end = between(from.at, to.at, fraction);
+          const depth = (from.at[0] + from.at[1] + end[0] + end[1]) / 2;
+          pieces.push({ depth, draw: () => this.pathBetween(from.at, end, from.size, fraction < 1 ? [0.2, 0.2] : to.size, stone) });
+        }
       }
       else {
         const [sx, sy] = this.project(between(from.at, to.at, 0.51));
-        this.art.oval(sx, sy + 9, 24 * this.scale, 8 * this.scale, shade(water, -8));
+        this.art.oval(sx, sy + 9, 24 * this.scale, 8 * this.scale, '#2D223858');
         this.art.line(shade(mist, 14), 2, [sx - 9, sy - 2], [sx, sy - 9], [sx + 9, sy - 2], [sx, sy + 6], [sx - 9, sy - 2]);
       }
     }
@@ -160,7 +137,11 @@ export class IslandArt {
         for (const id of links) {
           const land = this.lookup.get(id)!;
           const extension = mix(Number(start.links.includes(id)), Number(end.links.includes(id)), t);
-          if (extension > 0.08) this.pathBetween(at, between(at, land.at, extension), [1.06, 1.06], land.size, shade(stone, -16));
+          if (extension > 0.08) {
+            const target = between(at, land.at, extension);
+            const depth = (at[0] + at[1] + target[0] + target[1]) / 2;
+            pieces.push({ depth, draw: () => this.pathBetween(at, target, [1.06, 1.06], land.size, shade(stone, -6)) });
+          }
         }
       }
       if (item.kind === 'lift') this.liftFrame(item, at);
@@ -207,51 +188,6 @@ export class IslandArt {
     this.hit.push({ id, point, radius, kind });
   }
 
-  private paintOcean(): void {
-    const [sky, mist, water, , , sun] = this.island.palette;
-    const art = this.background;
-    const height = this.height;
-    for (let i = 0; i < 88; i++) {
-      const t = i / 87;
-      const tint = t < 0.50 ? interpolateColor(sky, mist, t * 2)
-        : interpolateColor(shade(mist, -8), water, (t - 0.5) * 2);
-      art.rect(0, i * height / 88, this.width, height / 88 + 1, tint);
-    }
-    const moon: Pixel = [this.width * 0.76, height * 0.18];
-    const size = this.width * 0.075;
-    art.oval(moon[0], moon[1], size * 1.32, size * 1.32, interpolateColor(sky, mist, 0.52));
-    art.oval(moon[0], moon[1], size, size, shade(sun, -5));
-    art.line(shade(sun, -37), 1.25, [moon[0] - size * 0.75, moon[1] + size * 0.35], [moon[0] + size * 0.82, moon[1] + size * 0.35]);
-    for (let n = 0; n < 32; n++) {
-      const x = (18 + n * 127) % this.width, y = 13 + (n * 41) % (height * 0.34);
-      if (Math.hypot(x - moon[0], y - moon[1]) < size * 1.4) continue;
-      art.oval(x, y, n % 6 === 0 ? 2.5 : 1.15, n % 6 === 0 ? 2.5 : 1.15, interpolateColor(sky, sun, n % 6 === 0 ? 0.75 : 0.44));
-    }
-    for (let band = 0; band < 3; band++) {
-      const y = height * (0.31 + band * 0.075);
-      const points: Pixel[] = [[0, y + 22]];
-      for (let x = 0; x <= this.width + 13; x += 13) {
-        points.push([x, y - Math.pow(Math.sin(x / (54 + band * 22) + band), 2) * height * 0.081
-          - Math.sin(x / 113 + 1.4 * band) * height * 0.037]);
-      }
-      points.push([this.width, y + height * 0.10], [0, y + height * 0.10]);
-      art.poly(interpolateColor(mist, water, 0.1 + band * 0.23), ...points);
-    }
-    for (let i = 0; i < 7; i++) {
-      const x = 42 + (i * 137) % this.width;
-      const y = height * (0.28 + (i * 19 % 17) / 115);
-      art.line(interpolateColor(sky, mist, 0.7), 1.2, [x - 29, y], [x + 22, y]);
-      art.line(interpolateColor(sky, mist, 0.67), 1.1, [x - 14, y + 7], [x + 40, y + 7]);
-    }
-    for (let i = 0; i < 14; i++) {
-      const x = (109 + i * 149) % this.width;
-      const y = height * (0.44 + i * 0.037);
-      const span = 28 + (i * 17) % 59;
-      art.line(interpolateColor(mist, water, 0.68 + i * 0.009), 1.25, [x - span, y], [x + span, y]);
-      art.line(interpolateColor(mist, water, 0.76), 1, [x - span * 0.2, y + 7], [x + span * 0.58, y + 7]);
-    }
-  }
-
   private surface(x: number, z: number, y: number, w: number, d: number): [Point, Point, Point, Point] {
     return [[x - w / 2, z - d / 2, y], [x + w / 2, z - d / 2, y],
       [x + w / 2, z + d / 2, y], [x - w / 2, z + d / 2, y]];
@@ -260,8 +196,8 @@ export class IslandArt {
   private box([x, z, y]: Point, w: number, d: number, h: number, top: string, walls = top): void {
     const floor = this.surface(x, z, y, w, d).map(this.project);
     const roof = this.surface(x, z, y + h, w, d).map(this.project);
-    this.art.poly(shade(walls, -33), roof[1], floor[1], floor[2], roof[2]);
-    this.art.poly(shade(walls, -58), roof[2], floor[2], floor[3], roof[3]);
+    this.art.poly(interpolateColor(walls, '#AF7869', 0.32), roof[1], floor[1], floor[2], roof[2]);
+    this.art.poly(interpolateColor(walls, '#625575', 0.54), roof[2], floor[2], floor[3], roof[3]);
     this.art.poly(top, ...roof);
   }
 
@@ -300,77 +236,186 @@ export class IslandArt {
     }
   }
 
+  private water(time: number): void {
+    for (const { at: [x, z, y], size: [w, d], style } of this.island.terraces) {
+      const base = y - (style === 'tower' ? 1.6 : y > 1 ? 1.04 : 1.32);
+      const [sx, sy] = this.project([x + 0.18, z + 0.33, base]);
+      const broad = (w + d) * this.scale;
+      for (let layer = 0; layer < 4; layer++) {
+        this.art.oval(sx + 14, sy + 15, broad * (19 + layer * 1.7), broad * (4.2 + layer * 0.68), '#13182F10');
+      }
+      for (let strand = 0; strand < 5; strand++) {
+        const span = broad * (9 + (strand % 3) * 2.2);
+        const drift = Math.sin(time * 0.51 + strand * 0.8 + x) * 11;
+        this.art.line(strand === 2 ? '#F9D5B128' : '#B9D3E326', 1.25,
+          [sx - span * 0.70 + drift, sy + 17 + strand * 9], [sx + span + drift, sy + 17 + strand * 9]);
+      }
+    }
+    for (let n = 0; n < 12; n++) {
+      const x = (25 + n * 167) % this.width;
+      const y = this.height * 0.39 + (n * 71) % (this.height * 0.51);
+      const wave = Math.sin(n + time * 0.68);
+      this.art.line(n % 3 ? '#B7D0DA1B' : '#F3CEB429', 1.35, [x - 19 - wave * 7, y], [x + 14, y]);
+    }
+  }
+
+  private trimmed([x, z, y]: Point, w: number, d: number, cut: number): Point[] {
+    const l = x - w / 2, r = x + w / 2, b = z - d / 2, f = z + d / 2;
+    return [[l + cut, b, y], [r - cut, b, y], [r, b + cut, y], [r, f - cut, y],
+      [r - cut, f, y], [l + cut, f, y], [l, f - cut, y], [l, b + cut, y]];
+  }
+
+  private layered(top: readonly Point[], bottom: readonly Point[], color: string, shadows: readonly number[]): void {
+    for (let i = 2; i < 6; i++) {
+      this.art.poly(shade(color, shadows[i - 2]), this.project(top[i]), this.project(bottom[i]),
+        this.project(bottom[i + 1]), this.project(top[i + 1]));
+    }
+  }
+
   private terrace(terrace: Terrace, lit: boolean, open: boolean, time: number): void {
     const { at: [x, z, y], size: [w, d], style, id } = terrace;
     const [, , water, stone, leaf] = this.island.palette;
-    const dark = shade(stone, -51);
-    const floor = this.surface(x, z, y - 0.18, w, d);
-    const shore = this.surface(x, z, y - (y > 0.8 ? 0.97 : 1.08), w * 0.69, d * 0.71);
-    const points = floor.map(this.project), lower = shore.map(this.project);
-    this.art.poly(shade(stone, -68), points[1], lower[1], lower[2], points[2]);
-    this.art.poly(shade(stone, -92), points[2], lower[2], lower[3], points[3]);
-    this.art.poly(shade(stone, -76), points[2], lower[2], lower[3], this.project(between(floor[3], shore[3], 0.67)));
-    this.art.poly(shade(stone, -45), points[1], this.project(between(floor[1], shore[1], 0.45)),
-      this.project(between(floor[2], shore[2], 0.33)), points[2]);
-    this.box([x, z, y - 0.23], w + 0.10, d + 0.10, 0.23, stone);
-    this.box([x, z, y - 0.042], w, d, 0.042, shade(stone, 12));
-    const skirting = this.surface(x, z, y + 0.001, w - 0.21, d - 0.21).map(this.project);
-    this.art.line(shade(stone, -20), 1.5, ...skirting, skirting[0]);
-    for (const offset of [-0.78, -0.23, 0.32, 0.87]) {
-      this.art.line(shade(stone, -12), 1, this.project([x - w / 2 + 0.14, z + offset, y + 0.002]),
-        this.project([x + w / 2 - 0.14, z + offset, y + 0.002]));
+    const cut = style === 'quay' ? 0.37 : 0.30;
+    const deck = this.trimmed(terrace.at, w, d, cut);
+    const rim = this.trimmed([x, z, y - 0.09], w + 0.13, d + 0.13, cut);
+    const band = this.trimmed([x, z, y - 0.26], w + 0.03, d + 0.03, cut + 0.05);
+    const depth = style === 'tower' ? 1.6 : y > 1 ? 1.04 : id === 'start' ? 0.97 : 1.32;
+    const root = this.trimmed([x - 0.16, z + 0.04, y - depth], w * 0.68, d * 0.70, cut * 0.9)
+      .map(([px, pz, py], i): Point => [px + (i % 3 - 1) * 0.08, pz - (i % 2) * 0.08, py + (i % 3) * 0.11]);
+    const strata = band.map((p, i) => between(p, root[i], [0.53, 0.50, 0.42, 0.63, 0.44, 0.64, 0.40, 0.59][i]));
+    this.layered(strata, root, stone, [-76, -90, -104, -85]);
+    this.layered(band, strata, stone, [-55, -69, -83, -63]);
+    this.layered(rim, band, stone, [-18, -29, -43, -31]);
+    this.layered(deck, rim, stone, [7, 5, -13, -1]);
+    this.art.poly(shade(stone, 22), ...deck.map(this.project));
+    const inner = this.trimmed([x, z, y + 0.004], w - 0.21, d - 0.21, Math.max(0.16, cut - 0.06)).map(this.project);
+    this.art.line(shade(stone, 1), 1.55, ...inner, inner[0]);
+    const [a, b, c, d0] = this.surface(x, z, y + 0.008, w - 0.23, d - 0.23);
+    for (let row = 1; row < 5; row++) {
+      const t = row / 5;
+      const left = between(a, d0, t), right = between(b, c, t);
+      this.art.line(shade(stone, 11), 1.05, this.project(left), this.project(right));
+      for (const block of [0.23, 0.66]) {
+        const a0 = between(left, right, block + row % 2 * 0.12);
+        const b0: Point = [a0[0], a0[1] - (d - 0.23) / 5, a0[2]];
+        this.art.line(shade(stone, 11), 1, this.project(a0), this.project(b0));
+      }
     }
-    this.art.oval(...this.project([x + 0.38, z - d * 0.26, y]), 26 * this.scale, 10 * this.scale, shade(stone, -17));
-    if (style === 'tower') this.tower([x + 0.32, z - d * 0.30, y], lit, open, time);
-    if (style === 'house') this.house([x + 0.36, z - d * 0.28, y], id);
-    if (style === 'market') this.market([x + 0.28, z - d * 0.25, y]);
-    if (style === 'garden') {
-      this.box([x + 0.20, z - 0.51, y], 0.91, 0.62, 0.13, shade(water, 17), dark);
-      this.box([x + 0.20, z - 0.51, y + 0.12], 0.80, 0.51, 0.021, shade(water, 43));
-      const [px, py] = this.project([x + 0.27, z - 0.6, y + 0.14]);
-      this.art.oval(px, py, 7 * this.scale, 2.7 * this.scale, shade(water, 70));
-      this.tree([x + w * 0.29, z - d * 0.27, y], 1.15, leaf);
-      this.tree([x + w * 0.40, z + d * 0.21, y], 0.58, shade(leaf, -8));
-    } else if (style !== 'tower') {
-      this.tree([x + w * 0.38, z - d * 0.33, y], style === 'quay' ? 0.65 : 0.9, leaf);
+    this.art.line(shade(stone, 31), 1.7, this.project(deck[7]), this.project(deck[0]), this.project(deck[1]), this.project(deck[2]));
+    if (style === 'tower') {
+      this.tower([x + 0.40, z - d * 0.25, y], terrace.name, lit, open, time);
+      this.tree([x - w * 0.29, z - d * 0.22, y], 0.95, leaf);
+    } else if (style === 'house') {
+      this.house([x + 0.39, z - d * 0.24, y], id);
+      this.tree([x + w * 0.34, z - d * 0.33, y], 0.83, leaf);
+    } else if (style === 'market') {
+      this.market([x + 0.36, z - d * 0.27, y]);
+      this.tree([x + w * 0.36, z + d * 0.22, y], 0.64, leaf);
+    } else if (style === 'garden') {
+      this.box([x + 0.28, z - 0.59, y], 1.09, 0.73, 0.14, shade(stone, 11), stone);
+      this.box([x + 0.28, z - 0.59, y + 0.13], 0.95, 0.59, 0.021, shade(water, 34));
+      const [px, py] = this.project([x + 0.35, z - 0.6, y + 0.15]);
+      this.art.oval(px, py, 12 * this.scale, 3.5 * this.scale, '#B2DAD7B2');
+      this.tree([x + w * 0.32, z - d * 0.31, y], 1.19, leaf);
+      this.tree([x + w * 0.41, z + d * 0.18, y], 0.70, shade(leaf, -8));
+    } else {
+      this.tree([x + w * 0.35, z - d * 0.31, y], id === 'start' ? 0.82 : 0.62, leaf);
+      this.lantern([x - w * 0.30, z - d * 0.33, y], 0.50);
     }
     for (const side of [-1, 1]) {
-      const bx = x + side * (w / 2 - 0.18);
-      this.box([bx, z + d / 2 - 0.18, y], 0.11, 0.11, 0.21, shade(stone, 13), shade(stone, -19));
+      const bx = x + side * (w / 2 - cut + 0.02);
+      this.box([bx, z + d / 2 - 0.13, y], 0.13, 0.13, 0.23, shade(stone, 31), shade(stone, 8));
     }
-    if (id === 'start') {
-      const [px, py] = this.project([x, z + 0.68, y]);
-      this.art.line(shade(water, 20), 3, [px - 9, py + 3], [px, py - 3], [px + 9, py + 3]);
-    }
+  }
+
+  private lantern([x, z, y]: Point, height: number): void {
+    const [, , , masonry, , gold] = this.island.palette;
+    this.box([x, z, y], 0.12, 0.12, height * 0.83, shade(masonry, 16));
+    this.box([x, z, y + height * 0.82], 0.153, 0.153, 0.13, '#FFE8AA', gold);
+    this.box([x, z, y + height * 0.82 + 0.13], 0.18, 0.18, 0.05, shade(masonry, 18));
+    const [px, py] = this.project([x, z, y + height * 0.82 + 0.068]);
+    this.art.oval(px, py, 15 * this.scale, 15 * this.scale, '#FFDCA431');
+    this.art.oval(px, py, 8 * this.scale, 8 * this.scale, '#FFE3A047');
   }
 
   private house([x, z, y]: Point, id: string): void {
     const [, , , stone, leaf, glow] = this.island.palette;
-    const bricks = id === 'bakery' ? '#C48B70' : shade(stone, -1);
-    this.box([x, z, y], 1.41, 1.14, 0.13, shade(stone, 18));
-    this.box([x, z, y + 0.13], 1.22, 1.03, 0.91, shade(bricks, 10), bricks);
-    this.box([x, z, y + 0.96], 1.39, 1.16, 0.14, shade(leaf, 28), shade(leaf, -5));
-    this.box([x - 0.27, z - 0.17, y + 1.10], 0.50, 0.46, 0.15, shade(stone, 11), bricks);
-    this.box([x - 0.37, z - 0.28, y + 1.25], 0.12, 0.12, 0.23, '#DFAC8C', '#AE7861');
-    const [a, b] = this.project([x - 0.17, z + 0.53, y + 0.43]);
-    this.arch(a, b, 13, 43, '#533B3C');
-    const [c, d] = this.project([x + 0.35, z + 0.53, y + 0.61]);
-    this.arch(c, d, 10, 22, glow);
-    this.art.line(shade(bricks, -27), 2, [c - 6 * this.scale, d + 3 * this.scale], [c + 7 * this.scale, d + 10 * this.scale]);
-    const [ex, ey] = this.project([x + 0.62, z - 0.13, y + 0.66]);
-    this.art.poly(shade(glow, -4), [ex, ey], [ex + 11 * this.scale, ey - 6 * this.scale],
-      [ex + 11 * this.scale, ey + 11 * this.scale], [ex, ey + 16 * this.scale]);
+    const building = id === 'bakery' ? '#E7A88A' : id === 'chart' ? '#CAD4D7' : shade(stone, 15);
+    const roof = id === 'bakery' || id === 'cafe' ? '#BC6B5B' : id === 'chart' ? '#5E7388' : '#76A29A';
+    const hall = id === 'library' || id === 'chart';
+    const width = hall ? 1.55 : 1.31;
+    const depth = hall ? 1.16 : 1.07;
+    this.box([x, z, y], width + 0.23, depth + 0.21, 0.12, shade(stone, 29));
+    this.box([x, z, y + 0.12], width, depth, 1.02, building, building);
+    this.box([x, z, y + 1.10], width + 0.11, depth + 0.12, 0.066, shade(building, 24), building);
+    const front = z + depth / 2;
+    if (hall) {
+      const pillars = [-0.60, -0.25, 0.25, 0.60];
+      for (const offset of pillars) {
+        this.box([x + offset, front + 0.11, y + 0.12], 0.094, 0.10, 0.87, shade(stone, 31), shade(stone, 16));
+        this.box([x + offset, front + 0.11, y + 0.98], 0.159, 0.139, 0.07, shade(stone, 27), stone);
+      }
+      this.box([x, front + 0.096, y + 1.04], width + 0.09, 0.28, 0.082, shade(stone, 30), stone);
+    }
+    this.arch([x - 0.16, front + 0.003, y + 0.14], 0.27, 0.71, '#514155', '#F3D9B9');
+    this.arch([x + 0.35, front + 0.006, y + 0.58], 0.172, 0.29, glow, shade(building, 25));
+    this.arch([x + width / 2 + 0.006, z - 0.11, y + 0.55], 0.20, 0.35, shade(glow, -8), shade(building, 12), true);
+    const eaves = depth * 0.5 + 0.09;
+    const ridge = y + (hall ? 1.46 : 1.63), lintel = y + 1.17;
+    if (id === 'cafe') {
+      for (const offset of [-0.48, -0.32, -0.16, 0, 0.16, 0.32, 0.48]) {
+        this.box([x + offset, front + 0.16, y + 0.83], 0.156, 0.44, 0.067,
+          Math.round(offset * 100) % 32 ? '#F4D5AC' : '#B9625B');
+      }
+    }
+    const point = (localX: number, localZ: number, height: number) => this.project([x + localX, z + localZ, height]);
+    const edge = width / 2 + 0.13;
+    this.art.poly(shade(roof, -25), point(-edge, eaves, lintel), point(edge, eaves, lintel),
+      point(edge, 0, ridge), point(-edge, 0, ridge));
+    this.art.poly(shade(roof, 14), point(-edge, -eaves, lintel), point(edge, -eaves, lintel),
+      point(edge, 0, ridge), point(-edge, 0, ridge));
+    this.art.poly(shade(building, -15), point(edge, -eaves, lintel), point(edge, 0, ridge), point(edge, eaves, lintel));
+    for (let seam = -3; seam <= 3; seam++) {
+      const dx = seam * edge / 3.8;
+      this.art.line(shade(roof, 5), 1.2, point(dx, eaves, lintel), point(dx, 0, ridge), point(dx, -eaves, lintel));
+    }
+    this.art.line(shade(roof, 33), 2, point(-edge, 0, ridge), point(edge, 0, ridge));
+    if (!hall) this.box([x - 0.36, z - 0.19, y + 1.42], 0.14, 0.14, 0.30, shade(building, 18), building);
+    if (id === 'keeper' || id === 'bakery') this.lantern([x - 0.56, front + 0.20, y], 0.42);
+    if (id === 'chart') this.tree([x - 0.66, z - 0.64, y], 1.0, leaf);
   }
 
-  private arch(x: number, y: number, w: number, h: number, tint: string): void {
-    w *= this.scale;
-    h *= this.scale;
-    const points: Pixel[] = [[x - w / 2, y + h / 2], [x - w / 2, y - h * 0.26]];
-    for (let i = 0; i <= 10; i++) {
-      const angle = Math.PI + i * Math.PI / 10;
-      points.push([x + Math.cos(angle) * w / 2, y + Math.sin(angle) * h * 0.32 - h * 0.26]);
+  private arch([x, z, y]: Point, w: number, h: number, window: string, rim: string, side = false): void {
+    const outline = (wid: number, height: number, base: number) => {
+      const pt = (along: number, up: number) => this.project(side ? [x, z + along, y + base + up] : [x + along, z, y + base + up]);
+      const curve = Math.min(height * 0.51, wid * 0.64), spring = height - curve;
+      const points: Pixel[] = [pt(-wid / 2, 0)];
+      for (let i = 0; i <= 12; i++) {
+        const angle = Math.PI - i * Math.PI / 12;
+        points.push(pt(Math.cos(angle) * wid / 2, spring + Math.sin(angle) * curve));
+      }
+      points.push(pt(wid / 2, 0));
+      return points;
+    };
+    this.art.poly(rim, ...outline(w + 0.085, h + 0.055, 0));
+    this.art.poly(window, ...outline(w, h, 0));
+  }
+
+  private drum([x, z, y]: Point, rings: readonly (readonly [level: number, radius: number])[], tone: string, cap = tone, sides = 12): void {
+    const rim = ([height, radius]: readonly [number, number], i: number): Pixel => {
+      const angle = i * Math.PI * 2 / sides + Math.PI / 12;
+      return this.project([x + Math.cos(angle) * radius, z + Math.sin(angle) * radius, y + height]);
+    };
+    for (let layer = 1; layer < rings.length; layer++) {
+      for (let slice = 0; slice < sides; slice++) {
+        const angle = ((slice + 0.5) * Math.PI * 2 / sides) + Math.PI / 12;
+        if (Math.cos(angle - Math.PI / 4) < 0) continue;
+        const light = 9 - Math.sin(angle) * 47;
+        this.art.poly(shade(tone, Math.round(light)), rim(rings[layer - 1], slice), rim(rings[layer - 1], slice + 1),
+          rim(rings[layer], slice + 1), rim(rings[layer], slice));
+      }
     }
-    this.art.poly(tint, ...points, [x + w / 2, y + h / 2 + w * 0.42]);
+    this.art.poly(cap, ...Array.from({ length: sides }, (_, index) => rim(rings[rings.length - 1], index)));
   }
 
   private market([x, z, y]: Point): void {
@@ -390,37 +435,48 @@ export class IslandArt {
     }
   }
 
-  private tower([x, z, y]: Point, lit: boolean, open: boolean, time: number): void {
+  private tower([x, z, y]: Point, name: string, lit: boolean, open: boolean, time: number): void {
     const [, , , stone, leaf, glow] = this.island.palette;
-    this.box([x, z, y], 1.45, 1.24, 0.18, shade(stone, 19));
-    this.box([x, z, y + 0.18], 1.02, 0.91, 1.53, shade(stone, 6));
-    this.box([x, z, y + 1.64], 1.28, 1.145, 0.18, shade(stone, 20));
-    this.box([x, z, y + 1.82], 0.93, 0.83, 0.58, lit ? glow : shade(leaf, 21), lit ? shade(glow, 21) : shade(leaf, -4));
-    this.box([x, z, y + 2.40], 1.11, 1.0, 0.11, shade(leaf, 19));
-    this.box([x, z, y + 2.51], 0.54, 0.50, 0.16, shade(stone, 20));
-    const [dx, dy] = this.project([x, z + 0.47, y + 0.47]);
-    this.arch(dx, dy, 20, 45, open ? shade(glow, -24) : '#514A54');
-    const [cx, cy] = this.project([x, z + 0.43, y + 2.13]);
-    if (lit) {
-      const width = 63 + Math.sin(time * 1.3) * 12;
-      this.art.poly('#FBE0A64D', [cx - width, cy - 27], [cx + width, cy - 31],
-        [cx + width * 0.70, cy + 27], [cx - width * 0.73, cy + 28]);
-      this.art.oval(cx, cy, 15 * this.scale, 15 * this.scale, '#FFF3C8');
-    } else {
-      this.art.oval(cx, cy, 6 * this.scale, 8 * this.scale, open ? glow : shade(leaf, -20));
+    const observatory = name === 'Observatory';
+    const library = name === 'Reading lantern';
+    const top = observatory ? '#526A91' : library ? '#A36965' : shade(leaf, 12);
+    const marble = shade(stone, 23);
+    this.box([x, z, y], 1.48, 1.29, 0.13, shade(stone, 31), marble);
+    this.box([x, z, y + 0.13], 1.22, 1.08, 0.11, shade(stone, 31), marble);
+    this.drum([x, z, y + 0.24], [[0, 0.62], [0.15, 0.56], [1.42, 0.47]], marble, shade(marble, 8));
+    this.drum([x, z, y + 1.65], [[0, 0.46], [0.10, 0.64], [0.18, 0.65]], marble, shade(stone, 20));
+    this.drum([x, z, y + 1.84], [[0, 0.53], [0.48, 0.52]], lit ? glow : shade(top, -13), shade(top, 8));
+    this.drum([x, z, y + 2.30], [[0, 0.63], [0.11, 0.63], [0.20, 0.51],
+      [0.43, observatory ? 0.45 : 0.26], [0.58, observatory ? 0.29 : 0.09], [0.68, 0.075]], top, shade(top, 28));
+    this.drum([x, z, y + 2.97], [[0, 0.066], [0.16, 0.025]], '#B89B6C', '#F4CF91');
+    this.arch([x, z + 0.59, y + 0.24], 0.30, 0.69, open ? shade(glow, -25) : '#534458', shade(marble, 9));
+    this.arch([x + 0.49, z + 0.19, y + 1.03], 0.12, 0.28, '#6B6571', shade(marble, 5), true);
+    for (const [dx, dz, side] of [[0.17, 0.49, false], [0.48, 0.16, true]] as const) {
+      this.arch([x + dx, z + dz, y + 1.87], 0.20, 0.37, lit ? '#FFF0B9' : '#B9C7C9', shade(top, 22), side);
     }
+    const [cx, cy] = this.project([x, z + 0.48, y + 2.05]);
+    if (lit) {
+      const beam = 91 + Math.sin(time * 1.2) * 12;
+      this.art.poly('#FFE4AE21', [cx, cy - 8], [cx - beam, cy - 42], [cx - beam - 9, cy + 8], [cx, cy + 11]);
+      this.art.poly('#FFEAC93D', [cx, cy - 9], [cx + beam, cy - 28], [cx + beam + 15, cy + 14], [cx, cy + 10]);
+      this.art.oval(cx, cy, 29 * this.scale, 26 * this.scale, '#FFE9A627');
+      this.art.oval(cx, cy, 14 * this.scale, 14 * this.scale, '#FFDF8858');
+      this.art.oval(cx, cy, 6 * this.scale, 6 * this.scale, '#FFF5CB');
+    }
+    if (open && !lit) this.lantern([x - 0.38, z + 0.67, y], 0.34);
   }
 
   private tree([x, z, y]: Point, h: number, leaf: string): void {
     const [bx, by] = this.project([x, z, y]);
-    const [tx, ty] = this.project([x + 0.05, z, y + h * 0.70]);
-    this.art.oval(bx + 6, by + 3, h * 17 * this.scale, h * 7 * this.scale, '#392D551E');
-    this.art.line('#786354', 3 * this.scale, [bx, by], [tx, ty]);
-    const radius = 21 * h * this.scale;
-    this.art.poly(shade(leaf, -22), [tx - radius * 0.71, ty + radius * 0.51], [tx - radius, ty - radius * 0.25],
-      [tx, ty - radius * 1.15], [tx + radius * 0.80, ty - radius * 0.46], [tx + radius, ty + radius * 0.1], [tx, ty + radius]);
-    this.art.poly(shade(leaf, 22), [tx - radius, ty - radius * 0.25], [tx, ty - radius * 1.15],
-      [tx + radius * 0.80, ty - radius * 0.46], [tx - radius * 0.11, ty + radius * 0.14]);
+    const [tx, ty] = this.project([x - 0.01, z, y + h * 0.55]);
+    this.art.oval(bx + 11, by + 3, h * 21 * this.scale, h * 5.8 * this.scale, '#3729402F');
+    this.art.line('#8C6A57', 2.8 * this.scale, [bx, by], [tx, ty]);
+    const k = h * this.scale;
+    const points: Pixel[] = [[tx, ty - 35 * k], [tx + 8 * k, ty - 25 * k], [tx + 13 * k, ty - 7 * k],
+      [tx + 11 * k, ty + 9 * k], [tx, ty + 14 * k], [tx - 11 * k, ty + 10 * k], [tx - 12 * k, ty - 3 * k], [tx - 7 * k, ty - 23 * k]];
+    this.art.poly(shade(leaf, -20), ...points);
+    this.art.poly(shade(leaf, 17), points[0], points[1], points[2], [tx + 2 * k, ty + 10 * k], points[6], points[7]);
+    this.art.poly(shade(leaf, 29), points[0], [tx + 2 * k, ty + 10 * k], points[6], points[7]);
   }
 
   private liftFrame(item: Mechanism, at: Point): void {
@@ -435,17 +491,31 @@ export class IslandArt {
   }
 
   private carrier(item: Mechanism, [x, z, y]: Point, angle: number): void {
-    const [, , water, stone, , glow] = this.island.palette;
+    const [, , , stone, , glow] = this.island.palette;
     if (item.kind === 'ferry') {
       const [px, py] = this.project([x, z, y - 0.45]);
-      this.art.oval(px, py + 7, 48 * this.scale, 13 * this.scale, shade(water, -11));
-      this.art.oval(px, py + 7, 44 * this.scale, 8 * this.scale, shade(water, 8));
-      this.box([x, z, y - 0.36], 1.03, 0.70, 0.31, '#B28162', '#88544C');
-      this.box([x, z, y - 0.09], 1.23, 0.84, 0.10, shade(stone, 16), '#AC755A');
+      this.art.oval(px, py + 7, 47 * this.scale, 11 * this.scale, '#161C393B');
+      this.art.oval(px, py + 10, 38 * this.scale, 8 * this.scale, '#E1EDF21D');
+      const rail = this.trimmed([x, z, y], 1.34, 0.84, 0.25);
+      const hull = this.trimmed([x, z, y - 0.25], 1.13, 0.65, 0.23);
+      this.layered(rail, hull, '#5C827E', [8, -14, -30, -15]);
+      this.art.poly('#C89572', ...rail.map(this.project));
+      const inner = this.trimmed([x, z, y + 0.008], 1.21, 0.73, 0.22).map(this.project);
+      this.art.line('#F4D7AE', 2.4, ...inner, inner[0]);
+      for (const offset of [-0.32, 0.34]) {
+        this.art.line('#70545B', 1.5, this.project([x + offset, z - 0.33, y]), this.project([x + offset, z + 0.33, y]));
+      }
+      this.lantern([x + 0.39, z - 0.16, y], 0.28);
       return;
     }
-    this.box([x, z, y - 0.29], item.kind === 'lift' ? 1.25 : 1.12, 1.12, 0.29,
-      shade(stone, 13), shade(stone, -13));
+    if (item.kind === 'bridge') {
+      this.drum([x, z, y - 0.42], [[0, 0.40], [0.19, 0.53], [0.39, 0.62]],
+        shade(stone, -16), shade(stone, 24), 8);
+      this.drum([x, z, y - 0.029], [[0, 0.51], [0.033, 0.51]], '#AF8C68', shade(stone, 20), 8);
+    } else {
+      this.box([x, z, y - 0.26], 1.28, 1.16, 0.25, shade(stone, 16), shade(stone, 3));
+      this.lantern([x + 0.39, z - 0.28, y], 0.24);
+    }
     const a: Point = [x - Math.cos(angle) * 0.41, z - Math.sin(angle) * 0.41, y + 0.02];
     const b: Point = [x + Math.cos(angle) * 0.41, z + Math.sin(angle) * 0.41, y + 0.02];
     this.art.line(shade(stone, -47), 5 * this.scale, this.project(a), this.project(b));
@@ -457,8 +527,11 @@ export class IslandArt {
     const r = this.scale * (ready ? 23 : 21);
     const point = (dx: number, dy: number): Pixel => [x + dx * r, y + dy * r];
     this.art.line('#3A414E', 1.6, point(0, 0.7), [x, y + 37 * this.scale]);
-    this.art.oval(x, y, r + 3, r + 3, ready ? '#F7D097' : '#8B9895');
-    this.art.oval(x, y, r, r, '#344855');
+    this.art.oval(x, y + 3, r + 5, r + 5, '#1B17333D');
+    if (ready) this.art.oval(x, y, r + 8, r + 8, '#FFD7A53C');
+    this.art.oval(x, y, r + 3, r + 3, ready ? '#FFE2AC' : '#D7C7AF');
+    this.art.oval(x, y, r, r, '#42334D');
+    this.art.oval(x, y - r * 0.10, r * 0.80, r * 0.81, '#594661');
     if (item.kind === 'bridge') this.art.line(glow, 2.5, point(-0.57, 0.08), point(-0.33, -0.38),
       point(0.23, -0.49), point(0.60, -0.06), point(0.41, 0.30), point(0.14, 0.43));
     else if (item.kind === 'lift') this.art.line(glow, 2.5, point(-0.32, -0.23), point(0, -0.59), point(0.32, -0.23),

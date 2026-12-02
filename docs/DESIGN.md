@@ -29,6 +29,20 @@ CEFR 用于组织口语互动任务，从简短的日常问答逐步引入追问
 
 头像用暖橙对话气泡与深蓝钥匙孔，孔内可见黄色 ABC，气泡左下嵌白色麦克风。母图 1024×1024，居中安全区 800×800，并检查 144×144 的辨识度。启动图配「开口才能过关」。分享图展示情景名、星和变体进度，详情首图展示六级地图。首页使用同色系开门插画，发布头像使用同一品牌图形。
 
+### Echo Isles 美术素材
+
+主线将关卡建筑作为画面主体。远景采用海湾光色，石台、拱廊、渡船和升降台由 Cocos 按各章当前状态绘制。前两章使用暖曦，中间两章使用雨后青潮，后两章使用靛紫月夜。标题使用 Instrument Serif，遵循随字体分发的 [SIL OFL](../assets/world_art/voyage/OFL-InstrumentSerif.txt)。
+
+三张 JPEG 由内置 ImageGen 生成并压缩后随 `world_art` 分包发布。参考方向为《纪念碑谷》的建筑构图和《阿尔托的冒险》的远景层次与光色。[ustwo 美术分享](https://www.gdcvault.com/play/1022299/The-Art-of-Monument) · [Team Alto 制作资料](https://altosadventure.com/press/spiritofthemountain/)
+
+三张远景使用同一组构图约束。
+
+> Use case: stylized-concept. Create an original full-bleed scenic backdrop plate for a portrait mobile puzzle game called Echo Isles (the picture contains absolutely no text or UI). 9:16 vertical composition. Environmental background only: in gameplay a miniature, solid limestone architectural diorama will be overlaid at screen y=32–68%, so the area below the far horizon is still open water, subdued and consistent with no dominant foreground subjects. Landscape horizon and lowest distant silhouettes near 28% from the TOP, NOT in the middle. Upper 18% mostly clean softly graded atmosphere for small pale UI text. All significant shapes are distant. Sophisticated editorial travel-poster sense of depth and unusually restrained shape language. Overlapping luminous low-poly coastal landforms on the edges, gentle layered silhouette rhythm, tiny drawn ripples with subtle relevant highlights. Restrained illustrated surface grain; controlled, deliberate palette; painterly atmospheric aerial perspective, no realistic photos. No actual game screenshots, no architecture that looks playable, no platforms, no islands floating, no paths, no characters, no text, no border, no overlays or UI.
+
+- [暖曦](../assets/world_art/voyage/dawn.jpg) — Indigo to dusty periwinkle twilight over a large Mediterranean bay, with apricot and soft blush catching a seam in the distant haze. The lower two-thirds soft desaturated slate blue open water with widely spaced small horizontal peach wisps and an elongated faint pool of reflected light. A small pale apricot crescent high in the upper right, a few stars. Left edge far cliffs with soft sienna tips. Dreamlike but dramatically assured, dark blue around the upper left corner to let type sit there.
+- [青潮](../assets/world_art/voyage/tide.jpg) — Jade sea under warm mist after rain. Blue-green high atmosphere and deep cool petrol teal in bottom corners, with a narrow muted honey light beyond a succession of low coastal headlands. From the top left upper edge, distant low wind-driven cloud ribbons. The lower two-thirds matte blue-teal open water with fine pale green horizontal lines, a little haze near the edges. No moon. Calm, airy, subtle palette of mist, moss, teal and dusty sunlight.
+- [月夜](../assets/world_art/voyage/night.jpg) — Vast midnight inlet beneath a violet-blue celestial sky, indigo-to-aubergine islands fading under lunar haze. In the upper right a modest pale moon with a fine aureole, a few restrained individual pinprick stars, faint pearl-pink fog at the extremely distant horizon. The lower two-thirds are deep violet, slate and indigo open sea with a gentle streak of reflected silver, very subtle ripples. Quiet and contemplative. Avoid science-fiction, neon and dense stars.
+
 ## 3. 玩法与难度曲线
 
 6 级从 A1 到 C2 分别有 20、20、40、80、80、160 关。通关本级全部关卡后解锁下一级首关。原有已解锁级别从旧存档迁移。首次进入随机抽取。重玩优先抽正式未通关的变体，有其他候选时避开上一套。续玩保留变体、当前轮、分支和重试次数。失败可不限次重试。
