@@ -230,6 +230,36 @@ test('guidance measures the walk around furniture and turns before stepping', ()
   assert.equal(path.length, 3);
 });
 
+test('guidance looks into bends while following the same collision-safe segments', () => {
+  const target = { x: 4, y: 3 };
+  const start = { x: 2, y: 3 };
+  const map = { cols: 7, rows: 7, spots: [target], blocks: [{ x: 3, y: 3, w: 1, h: 1 }] };
+  for (const reduced of [false, true]) {
+    const travel = new FirstPersonTravel(map, start, { x: 2, y: 4 });
+    assert.ok(travel.guide(target));
+    const passed = [];
+    let arrival;
+    let cornerLook = 0;
+    let exitSpeed = 0;
+    for (let frame = 0; frame < 300 && !arrival; frame++) {
+      const approaching = travel.nextWaypoint?.x === 2 && travel.position.y > 3.75;
+      const step = travel.step(1 / 60, idle, (tile) => passed.push(tile), (spot) => { arrival = spot; }, reduced);
+      if (approaching && travel.position.y < 4) {
+        assert.equal(travel.position.x, 2);
+        cornerLook = Math.max(cornerLook, Math.abs(angleDelta(180, travel.yaw)));
+      }
+      if (travel.position.x > 2 && travel.position.x < 2.1) exitSpeed = Math.max(exitSpeed, step.moved * 60);
+    }
+    assert.deepEqual(passed, [{ x: 2, y: 4 }, { x: 3, y: 4 }, { x: 4, y: 4 }]);
+    assert.equal(arrival, target);
+    if (reduced) assert.equal(cornerLook, 0);
+    else {
+      assert.ok(cornerLook > 19 && cornerLook <= 32, `Look-ahead: ${cornerLook}°`);
+      assert.ok(exitSpeed > 1.1, `Corner exit speed: ${exitSpeed} tiles/s`);
+    }
+  }
+});
+
 test('focus follows the rendered aim and wraps after repeated full turns', () => {
   const target = { x: 3, y: 2 };
   const start = { x: 2, y: 2 };

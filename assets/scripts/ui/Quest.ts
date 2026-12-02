@@ -22,7 +22,7 @@ import { prepareFirstPersonMaterial } from './first-person/meshes';
 import { touchFeedback } from './first-person/spatial-audio';
 import { Soundtrack } from './sound';
 import { fetchCatalog, fetchScene, fetchVoice, fetchVoiceIndex, fetchVoiceMotion, loadBundle } from './content-assets';
-import { button, card, color, doorway, frame, palette, text } from './draw';
+import { button, card, color, doorway, frame, palette, text, townIllustration } from './draw';
 import { dialogueRepair, dialogueVoiceFallback, missionVoice, pilotVoice } from './voice-lines';
 
 const { ccclass, property } = _decorator;
@@ -165,6 +165,15 @@ export class Quest extends Component {
       if (!this.isValid) return;
       this.catalog = asset;
       this.progress.visit();
+      const saved = this.progress.resume?.scene;
+      const match = typeof saved === 'string' ? /^([A-C][12])_([1-9]\d{0,2})$/.exec(saved) : null;
+      if (match) {
+        const level = match[1] as Level, id = Number(match[2]);
+        if (this.progress.unlocked(level, id)) {
+          this.level = level;
+          this.indexPage = Math.floor((id - 1) / 5);
+        }
+      }
       this.menu();
       const query = launchQuery();
       const level = query.level as Level, id = Number(query.scene);
@@ -187,11 +196,24 @@ export class Quest extends Component {
     text(root, 'Speaking Quest', 40, 35, 670, 69, 49, palette.ink, true);
     button(root, 'Challenges & ranks', 40, 112, 325, 105, () => this.activities());
     button(root, 'Settings', 385, 112, 325, 105, () => this.settings());
-    const hero = card(root, 40, 233, 670, 228, palette.ink, 34);
-    doorway(hero, 440, 0);
-    text(hero, 'Find your voice', 31, 46, 460, 63, 44, palette.white, true);
-    text(hero, `${STAGE_COUNT} stages · A1–C2`, 32, 118, 385, 50, 26, '#CEDCE9');
-    text(hero, 'Listen, then answer out loud.', 32, 164, 410, 43, 25, '#CEDCE9');
+    const level = this.level;
+    const entries = this.catalog![level];
+    const saved = this.voice.canRecognize ? this.progress.resume?.scene : undefined;
+    const savedIndex = saved ? entries.findIndex((entry, index) => entry.playable && sceneKey(level, index + 1) === saved) : -1;
+    const resume = savedIndex >= 0 && this.progress.unlocked(level, savedIndex + 1);
+    let suggested = 1;
+    while (entries[suggested]?.playable && this.progress.unlocked(level, suggested + 1)) suggested++;
+    const featured = resume ? savedIndex + 1 : suggested;
+    const hero = card(root, 40, 233, 670, 228, '#294743', 34);
+    hero.name = 'Featured stage';
+    townIllustration(hero);
+    text(hero, `${level} · Stage ${featured}`, 28, 18, 325, 32, 23, '#D7DECA', true);
+    text(hero, entries[featured - 1].title, 28, 52, 325, 51, 34, '#FFF0D5', true);
+    const action = resume ? 'Resume dialogue' : 'Open stage';
+    const shortcut = card(hero, 28, 111, 271, 104, '#F5DFC0', 22);
+    shortcut.name = action;
+    text(shortcut, action, 8, 0, 255, 104, 28, '#294743', true, true);
+    shortcut.on(Node.EventType.TOUCH_END, () => void this.loadScene(level, featured, { dialogue: resume }));
 
     LEVELS.forEach((level, i) => {
       const x = 40 + i * 113;
@@ -208,7 +230,6 @@ export class Quest extends Component {
     button(root, `${this.indexPage * 5 + 1}–${Math.min(total, (this.indexPage + 1) * 5)} / ${total}`,
       523, 589, 187, 78, () => this.selectPage());
 
-    const entries = this.catalog![this.level];
     entries.slice(this.indexPage * 5, this.indexPage * 5 + 5).forEach((entry, offset) => {
       const id = this.indexPage * 5 + offset + 1;
       const stars = this.progress.stars(this.level, id);
@@ -275,7 +296,7 @@ export class Quest extends Component {
       this.level = level;
       this.indexPage = Math.floor((challenge - 1) / 5);
       this.menu();
-      void this.loadScene(level, challenge, week, visit.streak >= 7 ? 'last' : undefined);
+      void this.loadScene(level, challenge, { week, preference: visit.streak >= 7 ? 'last' : undefined });
     }, true);
     const rank = rankingContext();
     if (rank) {
@@ -290,7 +311,7 @@ export class Quest extends Component {
         this.level = level;
         this.indexPage = 0;
         this.menu();
-        void this.loadScene(level, 1, -1);
+        void this.loadScene(level, 1, { week: -1 });
       });
     });
   }
@@ -359,20 +380,21 @@ export class Quest extends Component {
     text(root, this.message, 45, 1146, 660, 85, 25, palette.muted);
   }
 
-  private async loadScene(level: Level, id: number, week?: number, preference?: 'last'): Promise<void> {
+  private async loadScene(level: Level, id: number, { week, preference, dialogue }:
+    { week?: number; preference?: 'last'; dialogue?: boolean } = {}): Promise<void> {
     this.weeklyWeek = week;
     this.challengeVariant = preference;
     const generation = ++this.screenGeneration;
     void fetchVoiceIndex().catch(() => undefined);
     const key = sceneKey(level, id);
     const cached = this.scenes.get(key);
-    if (cached) { this.chooseMode(cached); return; }
+    if (cached) { this.chooseMode(cached, dialogue); return; }
     this.menuNote('Loading dialogue…');
     try {
       const scene = await fetchScene(level, id);
       if (generation !== this.screenGeneration || !this.isValid) return;
       this.scenes.set(key, scene);
-      this.chooseMode(scene);
+      this.chooseMode(scene, dialogue);
     } catch {
       if (generation === this.screenGeneration) this.menuNote('Could not load the dialogue. Try again.');
     }

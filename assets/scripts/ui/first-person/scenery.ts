@@ -25,6 +25,56 @@ export const venues: Record<string, Venue> = {
   music: { wall: '#C7A5A9', trim: '#473951', floor: '#AA858E', furnishing: '#674659', haze: '#AA95AF', footing: 'wood' },
 };
 
+const morning = { sky: '#9CBFC2', glow: '#F9D9AA', ridge: '#8FACA4', foothill: '#718F83', sun: '#FFEAC1', roofs: ['#A78168', '#C09E7F', '#8D9C87'] };
+const dusk = { sky: '#A6A6B9', glow: '#F1C0A1', ridge: '#9996A7', foothill: '#767F91', sun: '#FFE3BF', roofs: ['#937E83', '#B79B8D', '#818D9A'] };
+const clear = { sky: '#A0BCCA', glow: '#D7DDC8', ridge: '#91AEB7', foothill: '#718F99', sun: '#FFF0CB', roofs: ['#8C9D9C', '#ADB2A0', '#7899A7'] };
+
+export function buildHorizon(grid: WalkingGrid, theme: string, venue: Venue): SolidMesh {
+  const light = ['hotel', 'restaurant', 'music', 'meeting'].includes(theme) ? dusk
+    : ['airport', 'clinic', 'office', 'campus', 'mall'].includes(theme) ? clear : morning;
+  const mesh = new SolidMesh();
+  const middle = (grid.cols - 1) * M / 2;
+  // Subdivide the sky so vertex fog follows the viewing distance across the panorama.
+  for (let strip = -10; strip < 10; strip++) {
+    const left = middle + strip * 6, right = left + 6;
+    mesh.panel(left, right, -10, 2.6, -15.2, light.glow);
+    mesh.panel(left, right, 2.6, 9.2, -15.2, light.glow, light.sky);
+    mesh.panel(left, right, 9.2, 15.8, -15.2, light.sky, venue.haze);
+    mesh.panel(left, right, 15.8, 24, -15.2, venue.haze);
+  }
+  mesh.ball([middle - 5.2, 6.95, -14.6], [2.65, 2.65, 0.23], light.sun);
+  const ridges = [
+    { z: -12, color: light.ridge, heights: [4.9, 5.8, 6.3, 3.7, 5.4, 6.8, 3.75, 4.7, 4.9] },
+    { z: -8.6, color: light.foothill, heights: [2.3, 3.4, 2.5, 3.8, 2.9, 1.8, 2.55, 3.85, 2.3] },
+  ];
+  for (const { z, color, heights } of ridges) {
+    const height = (index: number) => {
+      const fraction = ((index + 48) % 48) / 6;
+      const start = Math.floor(fraction);
+      const t = fraction - start;
+      return heights[start] + (heights[start + 1] - heights[start]) * t * t * (3 - 2 * t);
+    };
+    for (let sample = -48; sample < 48; sample++) {
+      mesh.panel(middle + sample * 1.3, middle + (sample + 1) * 1.3, -10, height(sample), z, color, color, -10, height(sample + 1));
+    }
+  }
+  mesh.box([middle, -0.34, -3.55], [grid.cols * M + 12, 0.34, 8], light.foothill);
+  for (let n = -8; n <= 8; n++) {
+    const x = middle + n * 2.05, z = -4.7 - Math.abs(n % 3) * 0.86;
+    const height = 1.65 + (Math.abs(n * 13 + 3) % 5) * 0.47;
+    const width = 1.43 + Math.abs(n % 3) * 0.12;
+    const walls = light.roofs[Math.abs(n + 8) % light.roofs.length];
+    const roof = light.roofs[Math.abs(n + 9) % light.roofs.length];
+    mesh.bevel([x, height / 2, z], [width, height, 1.37], walls);
+    mesh.bevel([x - 0.2, height + 0.32, z - 0.09], [width * 0.65, 0.66, 1.05], walls);
+    mesh.box([x - 0.2, height + 0.65, z - 0.09], [width * 0.70, 0.10, 1.12], roof);
+    mesh.box([x, height - 0.03, z], [width + 0.14, 0.11, 1.49], roof);
+    for (const offset of [-0.32, 0.30]) mesh.box([x + offset, height - 0.55, z + 0.69],
+      [0.21, 0.44, 0.025], light.glow);
+  }
+  return mesh;
+}
+
 const U = ART.unit;
 const paper = '#E5D1AB', wood = '#8D654D', brass = '#BD9868', metal = '#364744';
 const glass = '#8BA8A5', soil = '#574936', lamp = '#F7DEA4';
@@ -272,6 +322,27 @@ function windowFrame(mesh: SolidMesh, x: number, y: number, z: number, width: nu
   mesh.bevel([x, y - height / 2, z + U * 0.22], [width + U * 0.13, frame, U * 0.54], paper, ART.join);
 }
 
+function windowArcade(mesh: SolidMesh, x: number, z: number, width: number, count: number, venue: Venue): void {
+  const sill = 1.12, spring = 2.14, lintel = 2.88;
+  const bay = width / count, radius = bay * 0.40;
+  for (let index = 0; index <= count; index++) {
+    const edge = x - width / 2 + index * bay;
+    mesh.bevel([edge, (sill + lintel) / 2, z], [bay - 2 * radius, lintel - sill, ART.wall + 0.05], venue.trim, ART.join);
+    if (index === count) break;
+    const middle = edge + bay / 2;
+    const segments = 12;
+    for (let segment = 0; segment < segments; segment++) {
+      const start = Math.PI * (1 - segment / segments);
+      const end = Math.PI * (1 - (segment + 1) / segments);
+      const left = middle + radius * Math.cos(start), right = middle + radius * Math.cos(end);
+      const a = spring + 0.57 * Math.sin(start), b = spring + 0.57 * Math.sin(end);
+      mesh.panel(left, right, a, lintel, z + ART.wall / 2, venue.wall, venue.wall, b);
+      mesh.panel(left, right, a - 0.012, a + 0.081, z + ART.wall / 2 + 0.016, venue.trim, venue.trim, b - 0.012, b + 0.081);
+    }
+  }
+  mesh.bevel([x, sill, z + 0.042], [width + 0.14, 0.105, ART.wall + 0.21], paper, ART.join);
+}
+
 function floorSlabs(mesh: SolidMesh, grid: WalkingGrid, venue: Venue): void {
   const woodFloor = venue.footing === 'wood';
   const width = (woodFloor ? 3 : 1) * M, band = M / (woodFloor ? 3 : 1);
@@ -298,20 +369,9 @@ function indoor(mesh: SolidMesh, grid: WalkingGrid, venue: Venue, x: number, z: 
     }
   }
   mesh.box([x, height / 2, south], [w, height, wall], venue.wall);
-  mesh.box([x, U * 2.15, north], [w, U * 4.3, wall], venue.wall);
-  mesh.box([x, height - U * 1.5, north], [w, U * 3, wall], venue.wall);
-  mesh.box([x, U * 4.3, north + U * 0.16], [w, U * 0.37, U * 0.69], venue.trim);
-  const bays = Math.floor(grid.cols / 2);
-  for (let bay = 0; bay < bays; bay++) {
-    const bx = x + (bay - (bays - 1) / 2) * M * 1.76;
-    windowFrame(mesh, bx, U * 6.08, north - 0.135, M * 1.64, U * 3.55, venue.trim);
-    if (bay) mesh.box([bx - M * 0.88, U * 6.08, north - 0.006], [M * 0.135, U * 3.55, wall], venue.trim);
-  }
-  const bayBoundary = (bays - 1) * M * 0.88 + M * 0.82;
-  for (const side of [-1, 1]) {
-    const end = w / 2 - bayBoundary;
-    mesh.box([x + side * (bayBoundary + end / 2), U * 6.08, north], [end + 0.012, U * 3.55, wall], venue.wall);
-  }
+  mesh.box([x, 0.57, north], [w, 1.14, wall], venue.wall);
+  mesh.box([x, (height + 2.88) / 2, north], [w, height - 2.88, wall], venue.wall);
+  windowArcade(mesh, x, north, w, Math.max(2, Math.floor(grid.cols / 2.5)), venue);
   mesh.box([x, height + 0.022, z], [w, wall, d], '#D3C8AA');
   for (let bay = 1; bay < grid.rows; bay += 3) {
     mesh.bevel([x, height - U * 0.23, bay * M], [w, U * 0.47, U * 0.46], venue.trim);
@@ -455,13 +515,7 @@ export function buildScenery(grid: WalkingGrid, theme: string, venue: Venue): So
   mesh.box([midX, -0.157, midZ], [w + U * 2, 0.195, d + U * 2], venue.trim);
   floorSlabs(mesh, grid, venue);
   if (venue.open) {
-    mesh.box([midX, -0.10, -5.65], [w + U * 2, 0.20, 9.98], '#819375');
     masonry(mesh, midX, U * 0.8, w, ART.wall * 1.5, 3, '#778576');
-    for (let n = 0; n < 8; n++) {
-      const x = n * M * 1.83 - M, z = -5 - (n % 3), h = U * (5 + (n * 7 % 5) * 3);
-      mesh.bevel([x, h / 2, z], [M * 1.45, h, M], n % 2 ? '#91A6A3' : '#809791');
-      mesh.box([x, h - U * 0.17, z], [M * 1.52, U * 0.37, M * 1.08], '#A2ACA0');
-    }
     for (const x of [U, (grid.cols - 1.23) * M]) {
       for (let z = 1; z < grid.rows - 1; z += 4) planter(mesh, x, 0, z * M, 1.35);
     }

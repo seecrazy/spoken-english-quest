@@ -126,8 +126,10 @@ test('home controls retain full-size touch targets on a short phone screen', asy
       const canvas = cc.director.getScene().getChildByName('Canvas');
       const camera = canvas.getComponent(cc.Canvas).cameraComponent;
       const screen = canvas.getChildByName('Quest screen');
-      return ['Challenges & ranks', 'Settings', 'A1', 'Next'].map((name) => {
-        const button = screen.getChildByName(name).getComponent(cc.UITransform);
+      const buttons = ['Challenges & ranks', 'Settings', 'A1', 'Next', 'Featured stage/Open stage']
+        .map((path) => screen.getChildByPath(path));
+      return buttons.map((node) => {
+        const button = node.getComponent(cc.UITransform);
         const top = camera.worldToScreen(button.convertToWorldSpaceAR(new cc.Vec3(0, button.height, 0)));
         const bottom = camera.worldToScreen(button.node.worldPosition);
         return (top.y - bottom.y) * innerHeight / cc.screen.windowSize.height;
@@ -144,7 +146,7 @@ test('the 3D environment mesh fits a 16-bit vertex budget in every floor plan', 
   try {
     await open(page);
     const result = await page.evaluate(async (prefix) => {
-      const [{ buildScenery, venues }, { MAPS }, field, otherField] = await Promise.all(
+      const [{ buildHorizon, buildScenery, venues }, { MAPS }, field, otherField] = await Promise.all(
         ['scenery', 'maps', 'field', 'field2'].map((module) => window.System.import(prefix + module + '.ts')));
       const fieldPlan = field.fieldPlan ?? otherField.fieldPlan;
       const plans = Object.keys(venues).flatMap((theme) => ['A', 'B', 'C'].map((variant) => [theme, fieldPlan(theme, 'scene_' + variant)]));
@@ -153,11 +155,17 @@ test('the 3D environment mesh fits a 16-bit vertex budget in every floor plan', 
         const mesh = buildScenery(plan, theme, venues[theme]).build();
         const count = mesh.struct.vertexBundles[0].view.count;
         mesh.destroy();
-        return { theme, count };
+        const horizon = buildHorizon(plan, theme, venues[theme]).build();
+        const horizonCount = horizon.struct.vertexBundles[0].view.count;
+        horizon.destroy();
+        return { theme, count, horizonCount };
       });
     }, modules);
     assert.ok(result.length >= 49);
-    for (const { theme, count } of result) assert.ok(count > 1000 && count < 65536, `${theme}: ${count} vertices`);
+    for (const { theme, count, horizonCount } of result) {
+      assert.ok(count > 1000 && count < 65536, `${theme}: ${count} vertices`);
+      assert.ok(horizonCount > 0 && horizonCount < 8192, `${theme}: ${horizonCount} horizon vertices`);
+    }
   } finally { await page.close(); }
 });
 
@@ -365,8 +373,9 @@ test('C2 resumes on turn 15, retries a weak answer, then records the qualified c
       }
       throw new Error('Cannot prepare the last C2 turn.');
     }, modules);
-    await open(page, '?level=C2&scene=1');
+    await open(page);
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Resume dialogue', true);
     await tap(page, 'Resume stage');
     await target(page, 'Turn 15 / 15');
     assert.equal((await pose(page)).fov, 70);

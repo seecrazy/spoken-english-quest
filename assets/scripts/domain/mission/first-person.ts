@@ -140,25 +140,30 @@ export class FirstPersonTravel<S extends Tile> {
     } else if (this.destination) {
       const next = this.nextWaypoint;
       if (next) {
-        const angle = this.turnToward(next, elapsed, reduced);
         const dx = next.x - from.x, dy = next.y - from.y;
         const span = Math.hypot(dx, dy);
-        const alignment = ease((72 - angle) / 44);
         const following = this.anchor ? this.trail[0] : this.trail[1];
-        const corner = !following || (Math.abs(dx) > Math.abs(dy) ? following.y !== next.y : following.x !== next.x);
-        drive = (corner ? Math.min(2.85, 0.28 + Math.sqrt(22 * span)) : 2.85) * alignment;
+        const heading = span > 0 ? bearing(from, next) : this.yaw;
+        const bend = following ? angleDelta(heading, bearing(next, following)) : 0;
+        const approach = ease(1 - span / 0.66);
+        const glance = reduced || this.anchor ? 0 : clamp(bend, -32, 32) * approach;
+        this.turnToward(heading + glance, elapsed, reduced);
+        // Looking into the turn leaves the footpath and its collision checks on the current segment.
+        const alignment = ease((82 - Math.abs(angleDelta(this.yaw, heading))) / 47);
+        const speed = !following ? Math.min(2.85, 0.27 + Math.sqrt(12 * span))
+          : 2.85 - Math.min(1, Math.abs(bend) / 90) * approach * 1.42;
+        drive = speed * alignment;
         this.guideSpeed = damp(this.guideSpeed, drive, elapsed, 13);
         const stride = elapsed * Math.min(this.guideSpeed, 2.85 * alignment);
         if (span <= stride) {
           this.translate(dx, dy, moved);
-          if (corner) this.guideSpeed = 0;
           if (this.anchor) this.anchor = undefined;
           else this.trail.shift();
         } else {
           this.translate(dx / span * stride, dy / span * stride, moved);
         }
       } else {
-        if (this.turnToward(this.destination, elapsed, reduced) <= 5) {
+        if (this.turnToward(bearing(this.position, this.destination), elapsed, reduced) <= 5) {
           const target = this.destination;
           this.stop();
           arrived(target);
@@ -179,8 +184,8 @@ export class FirstPersonTravel<S extends Tile> {
     this.translate(this.velocity.x * dt, this.velocity.y * dt, moved);
   }
 
-  private turnToward(tile: Tile, dt: number, reduced: boolean): number {
-    const delta = angleDelta(this.yaw, bearing(this.position, tile));
+  private turnToward(heading: number, dt: number, reduced: boolean): number {
+    const delta = angleDelta(this.yaw, heading);
     const step = dt * (reduced ? 118 : 205);
     this.yaw = (this.yaw + clamp(delta, -step, step) + 360) % 360;
     this.pitch += (-2 - this.pitch) * Math.min(1, dt * 5);

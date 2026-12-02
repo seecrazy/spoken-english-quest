@@ -45,6 +45,20 @@ export class SolidMesh {
   box(at: XYZ, size: XYZ, color: string, yaw = 0): void { this.add(cube, at, size, color, yaw); }
   ball(at: XYZ, size: XYZ, color: string): void { this.add(round, at, size, color, 0); }
   cylinder(at: XYZ, size: XYZ, color: string, yaw = 0): void { this.add(column, at, size, color, yaw); }
+  // A plane facing into the room, with independently colored lower and upper edges.
+  panel(left: number, right: number, bottom: number, top: number, z: number,
+    low: string, high = low, rightBottom = bottom, rightTop = top): void {
+    const offset = this.vertices.length / 3;
+    for (const [x, y, hex] of [[left, bottom, low], [right, rightBottom, low],
+      [right, rightTop, high], [left, top, high]] as const) {
+      const color = tint(hex);
+      this.vertices.push(x, y, z);
+      this.normals.push(0, 0, 1);
+      this.colors.push(color.r / 255, color.g / 255, color.b / 255, 1);
+      if (this.lightBounds) this.uv.push((x / M + 0.5) / this.lightBounds.x, (z / M + 0.5) / this.lightBounds.y);
+    }
+    this.triangles.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3);
+  }
   bevel(at: XYZ, size: XYZ, color: string, edge = ART.edge, yaw = 0): void {
     this.add(bevelBox(size, edge), at, [1, 1, 1], color, yaw);
   }

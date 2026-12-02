@@ -61,6 +61,55 @@ export function button(parent: Node, label: string, x: number, y: number, w: num
   return node;
 }
 
+export function townIllustration(parent: Node): void {
+  const pen = frame(parent, 'Town at first light', 342, 11, 308, 206).addComponent(Graphics);
+  pen.fillColor = color('#EDCDA0');
+  pen.circle(74, 45, 42);
+  pen.fill();
+
+  pen.fillColor = color('#77938C');
+  pen.moveTo(-145, -77);
+  pen.bezierCurveTo(-60, -69, -36, 62, 23, 12);
+  pen.bezierCurveTo(75, -32, 103, 22, 150, -10);
+  pen.lineTo(150, -77);
+  pen.close();
+  pen.fill();
+
+  pen.fillColor = color('#577871');
+  pen.moveTo(-145, -77);
+  pen.bezierCurveTo(-76, 3, -58, -47, 3, -44);
+  pen.bezierCurveTo(58, -41, 99, 6, 150, -15);
+  pen.lineTo(150, -89);
+  pen.bezierCurveTo(38, -106, -44, -81, -145, -77);
+  pen.close();
+  pen.fill();
+
+  for (const [x, y, w, h, tint] of [
+    [-15, -52, 53, 54, '#C29371'],
+    [36, -66, 58, 77, '#A97860'],
+    [92, -69, 47, 47, '#DAAC80'],
+  ] as const) {
+    pen.fillColor = color(tint);
+    pen.rect(x, y, w, h);
+    pen.fill();
+    pen.fillColor = color('#755A51');
+    pen.rect(x - 3, y + h - 2, w + 6, 6);
+    pen.fill();
+    pen.fillColor = color('#F4D6A8');
+    pen.roundRect(x + w * 0.34, y + h - 31, 12, 20, 6);
+    pen.fill();
+  }
+
+  pen.fillColor = color('#385553');
+  pen.moveTo(-145, -77);
+  pen.bezierCurveTo(-48, -83, -6, -57, 37, -68);
+  pen.bezierCurveTo(84, -79, 115, -60, 150, -65);
+  pen.lineTo(150, -88);
+  pen.bezierCurveTo(38, -106, -44, -81, -145, -77);
+  pen.close();
+  pen.fill();
+}
+
 export function doorway(parent: Node, x: number, y: number): void {
   const shape = frame(parent, 'Door illustration', x, y, 210, 228);
   const pen = shape.addComponent(Graphics);

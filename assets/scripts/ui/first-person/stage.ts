@@ -15,7 +15,7 @@ import { boardMarker, decisionBoardMesh, propHitHeight, propIndicator, propMesh 
 import type { meetingDecision } from '../../domain/mission/meeting';
 import { RoomMaterials, SolidMesh } from './meshes';
 import { buildActor, buildHand, cupModel, shopOrder } from './people';
-import { buildScenery, venues } from './scenery';
+import { buildHorizon, buildScenery, venues } from './scenery';
 import { SpatialAudio, touchFeedback } from './spatial-audio';
 
 export interface StageSpot<T extends string> extends Tile { id: T; label: string; actor?: string; counterOffset?: number; door?: boolean; prop?: WorldProp }
@@ -166,8 +166,8 @@ export class FirstPersonStage<T extends string> {
     this.oldFog = { color: new Color(fog.fogColor), start: fog.fogStart, end: fog.fogEnd, type: fog.type };
     fog.type = FogInfo.FogType.LINEAR;
     fog.fogColor = color(this.venue.haze);
-    fog.fogStart = this.venue.open ? 6 : 9;
-    fog.fogEnd = this.venue.open ? 22 : 24;
+    fog.fogStart = this.venue.open ? 8 : 9;
+    fog.fogEnd = this.venue.open ? 38 : 33;
     fog.enabled = true;
     const fill = this.scene.globals.ambient;
     this.oldAmbient = { sky: new Color(fill.skyLightingColor), ground: new Color(fill.groundLightingColor), lux: fill.skyIllum };
@@ -182,11 +182,12 @@ export class FirstPersonStage<T extends string> {
     this.camera.fovAxis = Camera.FOVAxis.VERTICAL;
     this.camera.fov = BASE_FOV;
     this.camera.near = 0.035;
-    this.camera.far = 30;
+    this.camera.far = 44;
     this.camera.visibility = Layers.Enum.DEFAULT;
     this.camera.clearColor = color(this.venue.haze);
     this.camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
     this.materials = new RoomMaterials(grid, Boolean(this.venue.open));
+    this.materials.model(this.world, 'Town horizon', buildHorizon(grid, theme, this.venue));
     this.materials.model(this.world, 'Baked architecture and furniture', buildScenery(options.sceneryGrid ?? grid, theme, this.venue), this.materials.scenery);
 
     const ambient = this.node(this.world, 'Window key light');
@@ -223,8 +224,8 @@ export class FirstPersonStage<T extends string> {
     this.dust = this.particles(this.world, 'Air mote', '#F1D2A0', 0.014, 9);
     this.sparks = this.particles(this.world, 'Contact particle', '#FCE0A0', 0.033, 6);
     const step = new SolidMesh();
-    step.cylinder([0, 0.016, 0], [0.22, 0.026, 0.22], '#3C6250');
-    step.cylinder([0, 0.036, 0], [0.13, 0.019, 0.13], '#C7E2A6');
+    step.bevel([0, 0.019, 0], [0.23, 0.023, 0.37], '#3D625B', 0.011);
+    step.bevel([0, 0.033, 0], [0.12, 0.011, 0.27], '#F5D899', 0.005);
     const sharedStep = this.materials.shareMesh(step);
     this.routeMarks = Array.from({ length: 6 }, (_, index) => this.materials.model(this.world, `Guide step ${index + 1}`, sharedStep));
     const sign = new SolidMesh();
@@ -254,9 +255,11 @@ export class FirstPersonStage<T extends string> {
       this.sprintTouch = false;
     });
 
-    this.assist = button(this.root, 'Guide', 195, height - 108, 360, 88, () => this.assistAction(), true);
+    this.assist = card(this.root, 195, height - 108, 360, 88, '#233D40EB', 28, '#D9C8A892');
+    this.assist.name = 'Guide';
+    this.assist.on(Node.EventType.TOUCH_END, () => this.assistAction());
     this.controlY = [this.stickControl, this.sprintButton, this.assist].map(({ position }) => position.y);
-    this.guide = this.assist.getComponentInChildren(Label)!;
+    this.guide = text(this.assist, 'Guide', 12, 4, 336, 80, 25, '#FFF2D2', true, true);
     if (options.guideList) button(this.root, 'Places', 25, 15, 124, 67, () => this.toggleList());
     if (options.exploration) {
       try {
@@ -841,10 +844,17 @@ export class FirstPersonStage<T extends string> {
       else this.waypoint.setPosition(goal.x * M, vertical, goal.y * M - (goal.counterOffset ?? 0));
       this.waypoint.setRotationFromEuler(0, -this.yaw, 0);
     }
-    this.routeMarks.forEach((dot, index) => {
+    this.routeMarks.forEach((inlay, index) => {
       const tile = guidedTarget && walking && index < (this.thin ? 3 : 6) ? waypoints[index] : undefined;
-      dot.active = Boolean(tile);
-      if (tile) dot.setPosition(tile.x * M, 0, tile.y * M);
+      inlay.active = Boolean(tile);
+      if (tile) {
+        const next = waypoints[index + 1];
+        const from = next ? tile : waypoints[index - 1] ?? position;
+        inlay.setPosition(tile.x * M, 0, tile.y * M);
+        inlay.setRotationFromEuler(0, -bearing(from, next ?? tile), 0);
+        const scale = 1 - index * 0.065;
+        inlay.setScale(scale, 1, scale);
+      }
     });
   }
 
