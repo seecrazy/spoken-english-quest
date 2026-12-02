@@ -32,8 +32,11 @@
                   "latte",
                   "cappuccino",
                   "americano",
-                  "espresso"
-                ]
+                  "espresso",
+                  "flat white",
+                  "mocha"
+                ],
+                "affirmative": true
               },
               {
                 "label": "Include the key detail in your reply",
@@ -42,6 +45,9 @@
                   "i would like",
                   "can i have",
                   "could i have",
+                  "can i get",
+                  "could i get",
+                  "i'll have",
                   "please"
                 ]
               }
@@ -68,7 +74,8 @@
                   "large",
                   "regular",
                   "tall"
-                ]
+                ],
+                "affirmative": true
               }
             ]
           },
@@ -134,8 +141,11 @@
                   "latte",
                   "cappuccino",
                   "americano",
-                  "espresso"
-                ]
+                  "espresso",
+                  "flat white",
+                  "mocha"
+                ],
+                "affirmative": true
               },
               {
                 "label": "Include the key detail in your reply",
@@ -144,6 +154,9 @@
                   "i would like",
                   "can i have",
                   "could i have",
+                  "can i get",
+                  "could i get",
+                  "i'll have",
                   "please"
                 ]
               }
@@ -168,7 +181,8 @@
                   "hot",
                   "iced",
                   "cold"
-                ]
+                ],
+                "affirmative": true
               }
             ]
           },

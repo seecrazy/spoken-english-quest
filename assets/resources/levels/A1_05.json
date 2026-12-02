@@ -54,9 +54,13 @@
                 "any": [
                   "two dollars",
                   "2 dollars",
+                  "2.00 dollars",
+                  "two bucks",
+                  "2 bucks",
                   "$2",
                   "$2.00"
-                ]
+                ],
+                "affirmative": true
               }
             ]
           },
@@ -147,7 +151,8 @@
                   "2 bags",
                   "just one",
                   "just two"
-                ]
+                ],
+                "affirmative": true
               }
             ]
           },

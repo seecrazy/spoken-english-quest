@@ -11,7 +11,8 @@ import type { ObjectId, PropReading, WorldProp } from '../../domain/mission/worl
 import { button, card, color, frame, text } from '../draw';
 import { doorway, interactionFixture, pickupTray } from './fixtures';
 import { ART } from './forms';
-import { propHitHeight, propIndicator, propMesh } from './props-art';
+import { boardMarker, decisionBoardMesh, propHitHeight, propIndicator, propMesh } from './props-art';
+import type { meetingDecision } from '../../domain/mission/meeting';
 import { RoomMaterials, SolidMesh } from './meshes';
 import { buildActor, buildHand, cupModel, shopOrder } from './people';
 import { buildScenery, venues } from './scenery';
@@ -22,6 +23,8 @@ export interface StageOptions<T extends string> {
   uiCamera: Camera;
   grid: WalkingGrid;
   start: Tile;
+  face?: Tile;
+  sceneryGrid?: WalkingGrid;
   spots: StageSpot<T>[];
   theme: string;
   top: number;
@@ -30,6 +33,7 @@ export interface StageOptions<T extends string> {
   sensitivity: LookSensitivity;
   sound: boolean;
   guideList?: boolean;
+  decisionBoard?: boolean;
   exploration?: {
     scope: string;
     read(prop: WorldProp): PropReading;
@@ -38,6 +42,7 @@ export interface StageOptions<T extends string> {
   canWalk(): boolean;
   canInteract?(spot: StageSpot<T>): boolean;
   action?(spot: StageSpot<T>): Interaction | undefined;
+  guiding?(spot: StageSpot<T>): void;
   moved(tile: Tile): void;
   interact(spot: StageSpot<T>): void | boolean;
 }
@@ -93,12 +98,14 @@ export class FirstPersonStage<T extends string> {
   private readonly stickKnob: Node;
   private readonly stickControl: Node;
   private readonly sprintButton: Node;
+  private readonly controlY: number[];
   private readonly hot: Node;
   private readonly cold: Node;
   private readonly goods?: Node;
   private readonly delivered?: [Node, Node];
   private readonly steam: Node[];
   private readonly order: Node;
+  private board?: { anchor: Node; marker: Node; lights: Node[]; label: Label; panel: Node };
   private hotSteam = false;
   private readonly previousClear: Camera['clearFlags'];
   private readonly previousFog: boolean;
@@ -112,7 +119,7 @@ export class FirstPersonStage<T extends string> {
   private flashing?: T;
   private list?: Node;
   private sheet?: Node;
-  private queuedPlace?: StageSpot<T>;
+  private afterAction?: () => void;
   private readonly watched = new Set<ObjectId>();
   private readonly hitScreen = new Vec3();
   private seated = false;
@@ -146,7 +153,8 @@ export class FirstPersonStage<T extends string> {
     this.controls = this.root.getComponent(UITransform)!;
     this.scene = parent.scene!;
     this.venue = venues[theme] ?? venues.office;
-    this.travel = new FirstPersonTravel(grid, options.start);
+    this.travel = new FirstPersonTravel(grid, options.start, options.face);
+    this.yaw = this.travel.yaw;
     this.sound = new SpatialAudio(options.sound, Boolean(this.venue.open));
     this.world = new Node('3D room · ' + theme);
     this.world.layer = Layers.Enum.DEFAULT;
@@ -179,7 +187,7 @@ export class FirstPersonStage<T extends string> {
     this.camera.clearColor = color(this.venue.haze);
     this.camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
     this.materials = new RoomMaterials(grid, Boolean(this.venue.open));
-    this.materials.model(this.world, 'Baked architecture and furniture', buildScenery(grid, theme, this.venue), this.materials.scenery);
+    this.materials.model(this.world, 'Baked architecture and furniture', buildScenery(options.sceneryGrid ?? grid, theme, this.venue), this.materials.scenery);
 
     const ambient = this.node(this.world, 'Window key light');
     ambient.setRotationFromEuler(-38, -35, 0);
@@ -246,15 +254,16 @@ export class FirstPersonStage<T extends string> {
       this.sprintTouch = false;
     });
 
-    this.assist = button(this.root, 'Guide', 195, height - 76, 360, 56, () => this.assistAction(), true);
+    this.assist = button(this.root, 'Guide', 195, height - 108, 360, 88, () => this.assistAction(), true);
+    this.controlY = [this.stickControl, this.sprintButton, this.assist].map(({ position }) => position.y);
     this.guide = this.assist.getComponentInChildren(Label)!;
-    if (options.guideList) button(this.root, 'Places', 25, 15, 124, 42, () => this.toggleList());
+    if (options.guideList) button(this.root, 'Places', 25, 15, 124, 67, () => this.toggleList());
     if (options.exploration) {
       try {
         const values: unknown = JSON.parse(sys.localStorage.getItem(this.notesKey()) ?? '[]');
         if (Array.isArray(values)) for (const spot of options.spots) if (spot.prop && values.includes(spot.prop.id)) this.watched.add(spot.prop.id);
       } catch { /* Explore with in-memory notes if storage is unavailable. */ }
-      button(this.root, 'Notebook', 164, 15, 152, 42, () => this.openNotes());
+      button(this.root, 'Notebook', 164, 15, 152, 67, () => this.openNotes());
     }
     gestures.on(Node.EventType.TOUCH_START, this.touchStart, this);
     gestures.on(Node.EventType.TOUCH_MOVE, this.touchMove, this);
@@ -339,6 +348,8 @@ export class FirstPersonStage<T extends string> {
       this.materials.model(model, 'Door casing', fixture.frame);
       door = this.materials.model(model, 'Door leaf', fixture.door);
       door.setPosition(fixture.hingeX, 0, 0);
+    } else if (this.options.decisionBoard && spot.id === 'board') {
+      this.makeDecisionBoard(model);
     } else {
       const builtIn = this.options.grid.blocks.some(({ x, y, h, w }) => spot.x >= x && spot.x < x + w && spot.y >= y && spot.y < y + h);
       const prop = interactionFixture(spot.id, this.options.theme, builtIn, this.venue.trim, this.venue.furnishing);
@@ -373,6 +384,55 @@ export class FirstPersonStage<T extends string> {
 
   setGuidance(target?: T): void { this.guidance = target; }
 
+  setControlInset(inset: number): void {
+    [this.stickControl, this.sprintButton, this.assist].forEach((node, index) => {
+      node.setPosition(node.position.x, this.controlY[index] + inset, node.position.z);
+    });
+  }
+
+  private makeDecisionBoard(model: Node): void {
+    this.materials.model(model, 'Meeting whiteboard', decisionBoardMesh());
+    const marker = this.materials.model(model, 'Current proposal marker', boardMarker('#D9A958', 0.27));
+    const lamp = this.materials.shareMesh(boardMarker('#76AE75', 0.20));
+    const lights = ['Staffing agreed', 'Client update agreed', 'Review scheduled', 'Approved'].map((name, index) => {
+      const node = this.materials.model(model, name, lamp);
+      node.setPosition(-0.62 + index * 0.413, 1.16, 0.15);
+      node.active = false;
+      return node;
+    });
+    const anchor = this.node(model, 'Whiteboard annotation');
+    anchor.setPosition(0, 1.55, 0.13);
+    const panel = card(this.root, 195, 0, 360, 103, '#1D3735EC', 12, '#8CA68C');
+    panel.name = 'World decision board';
+    const label = text(panel, '', 12, 6, 336, 91, 20, '#F8ECD9', true, true);
+    panel.active = false;
+    this.board = { anchor, marker, lights, label, panel };
+  }
+
+  setDecisionBoard(state: ReturnType<typeof meetingDecision>): void {
+    const board = this.board;
+    if (!board) return;
+    const slot = state.plan === 'full-friday' ? -0.53 : state.plan === 'pilot-friday' ? 0 : 0.53;
+    board.marker.setPosition(slot, 1.89, 0.15);
+    [state.supports, state.announces, Boolean(state.review), state.signed]
+      .forEach((active, index) => { board.lights[index].active = active; });
+    board.label.string = `${state.title}${state.signed ? ' · Approved' : ''}\n${state.demand} tickets / ${state.capacity} capacity\n` +
+      `${state.supports ? 'Staffing ✓' : 'Staffing pending'} · ${state.announces ? 'Update ✓' : 'Update pending'}` +
+      (state.review ? `\nReview ${state.review}` : '');
+  }
+
+  private projectBoard(): void {
+    const board = this.board;
+    if (!board) return;
+    const point = this.camera.worldToScreen(board.anchor.worldPosition, this.hitScreen);
+    const viewport = this.camera.rect;
+    const x = (point.x / screen.windowSize.width - viewport.x) / viewport.width;
+    const y = (point.y / screen.windowSize.height - viewport.y) / viewport.height;
+    const separation = Vec3.distance(this.camera.node.worldPosition, board.anchor.worldPosition);
+    board.panel.active = point.z > 0 && point.z < 1 && x > 0.25 && x < 0.75 && y > 0.22 && y < 0.88 && separation < 6;
+    if (board.panel.active) board.panel.setPosition((x - 0.5) * this.controls.width, (y - 0.5) * this.controls.height);
+  }
+
   setOrder(at: T | undefined, phase: 'brewing' | 'ready' | 'carried' | 'collected' | 'delivered' | undefined, iced = false, receiver?: T): void {
     const point = this.places.find(({ spot }) => spot.id === at)?.spot;
     if (point) this.order.setPosition(point.x * M, ART.counter + 0.035, point.y * M - 0.075);
@@ -401,7 +461,11 @@ export class FirstPersonStage<T extends string> {
     this.doorOpen = open;
   }
 
-  perform(target: T, kind: Interaction, commit: () => boolean): boolean {
+  perform(target: T, kind: Interaction, commit: () => boolean, queueAfterContact = false): boolean {
+    if (queueAfterContact && this.action?.touched && this.action.target === target) {
+      this.afterAction = () => this.perform(target, kind, commit);
+      return true;
+    }
     if (!this.canWalk()) return false;
     this.travel.stop();
     this.sound.unlock();
@@ -433,9 +497,9 @@ export class FirstPersonStage<T extends string> {
     }
     if (action.age >= end) {
       this.action = undefined;
-      const next = this.queuedPlace;
-      this.queuedPlace = undefined;
-      if (next) this.go(next);
+      const next = this.afterAction;
+      this.afterAction = undefined;
+      next?.();
     }
   }
 
@@ -447,7 +511,7 @@ export class FirstPersonStage<T extends string> {
     this.sprintTouch = false;
     this.travel.stop();
     this.action = undefined;
-    this.queuedPlace = undefined;
+    this.afterAction = undefined;
     this.closeSheet();
     if (this.list) this.toggleList();
     this.sound.dispose();
@@ -666,9 +730,9 @@ export class FirstPersonStage<T extends string> {
   private go(spot: StageSpot<T>): void {
     if (this.sheet || !this.options.canWalk() || this.options.canInteract?.(spot) === false) return;
     if (this.list) this.toggleList();
-    if (this.action) { this.queuedPlace = spot; return; }
+    if (this.action) { this.afterAction = () => this.go(spot); return; }
     this.sound.unlock();
-    this.travel.guide(spot);
+    if (this.travel.guide(spot)) this.options.guiding?.(spot);
   }
 
   private toggleList(): void {
@@ -749,6 +813,7 @@ export class FirstPersonStage<T extends string> {
     this.updateGuidance(walkingEnabled);
     this.updateModels(elapsed, conversation, impact, reach, gait.arm);
     this.resize();
+    this.projectBoard();
   }
 
   private updateGuidance(walking: boolean): void {

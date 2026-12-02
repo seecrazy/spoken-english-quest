@@ -1,12 +1,13 @@
 import { FOLLOW_UP_ENTRY, loadDialog } from './dialog';
 import { judge } from './judge';
-import type { DialogNode, Graph, Level, Quality, Scene, Variant, VoiceSample } from './model';
+import type { DialogNode, Graph, Level, PlayerNode, Quality, Scene, Variant, VoiceSample } from './model';
 
 export type Stars = 1 | 2 | 3;
 export interface Response {
   node: string;
   quality: Quality;
   matches: string[];
+  alternate?: true;
 }
 export interface Checkpoint {
   scene: string;
@@ -20,6 +21,11 @@ export interface Checkpoint {
 
 export function sceneKey(level: Level, id: number): string {
   return `${level}_${id}`;
+}
+
+function nextAfter(node: PlayerNode, { quality, alternate }: Response): string {
+  if (alternate && node.alternate) return node.alternate.next;
+  return typeof node.onPass === 'string' ? node.onPass : node.onPass[quality];
 }
 
 export class Session {
@@ -79,8 +85,10 @@ export class Session {
   private advancePlayer(quality: Quality, matches: string[]): void {
     const node = this.node;
     if (node?.speaker !== 'player' || this.state.node === null) return;
-    this.state.responses.push({ node: this.state.node, quality, matches });
-    this.advance(typeof node.onPass === 'string' ? node.onPass : node.onPass[quality]);
+    const response: Response = { node: this.state.node, quality, matches };
+    if (node.alternate?.whenMatched.some((phrase) => matches.includes(phrase))) response.alternate = true;
+    this.state.responses.push(response);
+    this.advance(nextAfter(node, response));
   }
 
   private advance(next: string | null): void {
@@ -122,8 +130,10 @@ export class Session {
         if (!response || response.node !== id || !Array.isArray(response.matches) ||
           !response.matches.every((match) => typeof match === 'string' ||
             (match && typeof match === 'object' && Object.keys(match).length === 0)) ||
-          (response.quality !== 'good' && response.quality !== 'ok')) return false;
-        expected = typeof node.onPass === 'string' ? node.onPass : node.onPass[response.quality];
+          (response.quality !== 'good' && response.quality !== 'ok') ||
+          (response.alternate !== undefined && (response.alternate !== true ||
+            !node.alternate?.whenMatched.some((phrase) => response.matches.includes(phrase))))) return false;
+        expected = nextAfter(node, response);
       }
       if (expected !== saved.path[i + 1]) return false;
     }

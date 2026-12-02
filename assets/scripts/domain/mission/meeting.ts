@@ -24,6 +24,12 @@ export interface MeetingState {
   signed: boolean;
 }
 
+export function meetingDecision(state: MeetingState) {
+  const plan = PLANS[state.plan];
+  return { plan: state.plan, title: plan.label, demand: plan.demand, capacity: plan.capacity,
+    supports: state.supports, announces: state.announces, review: state.review, signed: state.signed };
+}
+
 export const startMeeting = (): MeetingState => ({
   kind: 'meeting', plan: 'full-friday', staffing: false, customer: false, calendar: false,
   supports: false, announces: false, compared: false, usedHint: false, signed: false,
@@ -40,6 +46,9 @@ export function meetingAction(state: MeetingState, target: Target): Reply {
       return say('Our customers expect an update on Friday, even if the launch is later.', 'The client commitment is in your notes.');
     case 'lead':
       state.calendar = true;
+      if (state.supports && state.announces) return state.review
+        ? say('Can you confirm?', `Both teams agree. Review: ${state.review}. Ask Jordan to sign off.`)
+        : say('What condition would make you comfortable moving forward?', 'Both teams agree. Say when you will review the decision.');
       return say('Extra staff are booked for Tuesday. We can handle thirty-six tickets then.', 'Tuesday staffing is in your notes. Jordan approves the final plan.');
     case 'board':
       return say(`The current proposal is ${PLANS[state.plan].english}.`, 'State a proposal to the team.');
@@ -48,12 +57,12 @@ export function meetingAction(state: MeetingState, target: Target): Reply {
 }
 
 function proposal(text: string): Plan | undefined {
-  const parts = text.split(/\b(?:however|instead|actually|i propose|i suggest|we could|i recommend|we should)\b/).reverse();
+  const parts = text.split(/\b(?:however|instead|actually|i propose|i suggest|we could|i recommend|we should|let's|let us)\b/).reverse();
   for (const part of parts) {
     const recommend = /(\bno\b|\bnot\b|\bcannot\b|\bcan't\b).{0,16}\b(?:pilot|launch|release)\b/.test(part);
     if (recommend) continue;
-    const pilot = /\b(?:pilot|trial)\b/.test(part);
-    const launch = /\b(?:launch|release|postpone|move|delay|roll out)\b/.test(part);
+    const pilot = /\b(?:pilot|trial|limited rollout|limited release|small rollout|small test)\b/.test(part);
+    const launch = /\b(?:launch|release|postpone|move|delay|roll out|hold off|push back)\b/.test(part);
     if (pilot && /\bfriday\b/.test(part)) return 'pilot-friday';
     if (launch && /\btuesday\b/.test(part)) return 'full-tuesday';
     if (launch && /\bfriday\b/.test(part) && !/\b(?:update|review|report|email|tell)\b/.test(part)) return 'full-friday';
@@ -81,16 +90,16 @@ export function meetingSpeech(state: MeetingState, target: Target, speech: strin
     (/\b(?:12|twelve)\b/.test(text) && /\b(?:capacity|handle|limit|staff)\b/.test(text));
   const contradictsStaffing = /\b(?:pilot|trial)\b.{0,22}\b(?:30|thirty)\b|\b(?:handle|capacity of) (?:30|thirty)\b/.test(text);
   const tuesdayCoverage = /\b(?:36|thirty six)\b|\b(?:extra|additional|more) (?:staff|people|capacity)\b/.test(text);
-  const compares = /\b(?:however|instead|while|rather than|versus|compared)\b/.test(text) &&
-    /\b(?:full|all users|30|thirty(?! six))\b/.test(text) && /\b(?:pilot|trial|tuesday)\b/.test(text);
+  const compares = /\b(?:but|however|instead|while|rather than|versus|compared)\b/.test(text) &&
+    /\b(?:full|all users|30|thirty(?! six))\b/.test(text) && /\b(?:pilot|trial|tuesday|limited rollout|limited release|small test)\b/.test(text);
   const supported = state.plan === 'pilot-friday' ? state.staffing && fridayStaffing && !contradictsStaffing
     : state.plan === 'full-tuesday' && state.calendar && tuesdayCoverage;
   if (supported) {
     state.supports = true;
     state.compared ||= compares;
   }
-  if (state.customer && /\bfriday\b/.test(text) && /\b(?:progress|status|customer|customers)\b/.test(text) &&
-    /\b(?:send|share|give|email|provide|update)\b/.test(text) && /\b(?:update|status|report|progress)\b/.test(text) &&
+  if (state.customer && /\bfriday\b/.test(text) && /\b(?:progress|status|customers?|clients?)\b/.test(text) &&
+    /\b(?:send|share|give|email|provide|update|notify)\b/.test(text) && /\b(?:update|status|report|progress)\b/.test(text) &&
     !/\b(?:no update|not send|not update|don't send|won't send)\b/.test(text)) {
     state.announces = true;
   }
@@ -98,7 +107,8 @@ export function meetingSpeech(state: MeetingState, target: Target, speech: strin
     const day = text.match(/\b(?:review|check in|check back|follow up)\b.{0,30}\b(monday|tuesday|wednesday|thursday|friday)\b/)?.[1];
     if (day && state.supports && state.announces) state.review = day[0].toUpperCase() + day.slice(1);
   }
-  if (target === 'lead' && /^(?:confirm|let's confirm|please confirm|sign off|please sign off|approve|finalize)\b/.test(text)) {
+  if (target === 'lead' && /^(?:(?:please|let's|could you|can you|would you|can we|could we) )?(?:confirm|sign off|approve|finalize)\b/.test(text) &&
+    !/\b(?:not|don't|later|hold off)\b/.test(text)) {
     if (state.supports && state.announces && plan.demand <= plan.capacity) {
       state.signed = true;
       return say('Agreed. I have signed the plan.', 'The project lead approved the plan and updated the board.');

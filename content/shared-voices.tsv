@@ -1,0 +1,22 @@
+confirm|A2|Maya|Can you confirm?
+take|A1|Lily|Here you are.
+thanks-avery|A1|Avery|Thanks.
+okay-avery|A1|Avery|Is that okay?
+okay-sam|A1|Sam|Okay.
+bag-count|A1|Sam|Do you want one bag or two?
+what-do-you-think|B2|Jordan|What do you think?
+okay-jordan|B2|Jordan|Okay.
+see-priya|B2|Priya|I see.
+wait-lily|A1|Lily|Your coffee will be ready in a minute.
+ask-lily|A1|Lily|What would you like to drink?
+c2-intro-a|C2|Tom|The decision depends on how we frame this.
+c2-intro-b|C2|Maya|Let us pin down what is at stake.
+c2-intro-c|C2|Morgan|We have time for one precise account.
+c2-next-a|C2|Tom|How would you handle the situation?
+c2-next-b|C2|Maya|What would be a practical next step?
+c2-next-c|C2|Morgan|Let us move to action.
+repair-lily|A1|Lily|Sorry, I didn’t quite follow. Could you say that another way?
+repair-tom|A1|Tom|Sorry, I didn’t quite follow. Could you say that another way?
+repair-maya|B2|Maya|Sorry, I didn’t quite follow. Could you say that another way?
+repair-morgan|B2|Morgan|Sorry, I didn’t quite follow. Could you say that another way?
+repair-avery|A1|Avery|Sorry, I didn’t quite follow. Could you say that another way?

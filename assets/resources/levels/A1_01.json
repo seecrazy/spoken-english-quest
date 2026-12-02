@@ -109,77 +109,116 @@
       "theme": "airport",
       "difficulty": "normal",
       "rounds": 6,
-      "dialog": [
-        {
-          "speaker": "npc",
-          "line": "Hello! I’m Tom. And you are?",
-          "audio": "A1_01_B_1"
-        },
-        {
-          "speaker": "player",
-          "hint": "Introduce yourself.",
-          "expect": {
-            "minSeconds": 0.65,
-            "groups": [
-              "name"
-            ]
+      "dialog": {
+        "entry": "n0",
+        "nodes": {
+          "n0": {
+            "speaker": "npc",
+            "line": "Hello! I’m Tom. And you are?",
+            "audio": "A1_01_B_1",
+            "next": "n1"
           },
-          "example": "I'm Jamie."
-        },
-        {
-          "speaker": "npc",
-          "line": "Nice to meet you. Are you flying to London too?",
-          "audio": "A1_01_B_2"
-        },
-        {
-          "speaker": "player",
-          "hint": "Say whether you are flying to London.",
-          "expect": {
-            "minSeconds": 0.65,
-            "phrases": [
-              {
-                "label": "Include the key detail in your reply",
-                "any": [
-                  "yes",
-                  "no",
-                  "i'm flying to",
-                  "i am flying to"
-                ]
-              }
-            ]
+          "n1": {
+            "speaker": "player",
+            "hint": "Introduce yourself.",
+            "expect": {
+              "minSeconds": 0.65,
+              "groups": [
+                "name"
+              ]
+            },
+            "example": "I'm Jamie.",
+            "onPass": "n2"
           },
-          "example": "Yes, I'm flying to London."
-        },
-        {
-          "speaker": "npc",
-          "line": "Have a good flight! What would you say to wish me the same?",
-          "audio": "A1_01_B_3"
-        },
-        {
-          "speaker": "player",
-          "hint": "Wish the traveler a good trip.",
-          "expect": {
-            "minSeconds": 0.65,
-            "phrases": [
-              {
-                "label": "Include the key detail in your reply",
-                "any": [
-                  "you too",
-                  "same to you",
-                  "have a good flight",
-                  "have a nice flight"
-                ]
-              }
-            ]
+          "n2": {
+            "speaker": "npc",
+            "line": "Nice to meet you. Are you flying to London too?",
+            "audio": "A1_01_B_2",
+            "next": "n3"
           },
-          "example": "You too. Have a good flight!"
-        },
-        {
-          "speaker": "npc",
-          "line": "Thanks! See you at the gate.",
-          "audio": "A1_01_B_4"
+          "n3": {
+            "speaker": "player",
+            "hint": "Say whether you are flying to London.",
+            "expect": {
+              "minSeconds": 0.65,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "no",
+                    "i'm not",
+                    "i am not",
+                    "not to london",
+                    "a different flight",
+                    "somewhere else",
+                    "yes",
+                    "i'm flying to london",
+                    "i am flying to london",
+                    "i'm on the london flight"
+                  ]
+                }
+              ]
+            },
+            "example": "Yes, I'm flying to London.",
+            "onPass": "n4",
+            "alternate": {
+              "whenMatched": [
+                "no",
+                "i'm not",
+                "i am not",
+                "not to london",
+                "a different flight",
+                "somewhere else"
+              ],
+              "example": "No, I'm on a different flight.",
+              "next": "n4_other"
+            }
+          },
+          "n4": {
+            "speaker": "npc",
+            "line": "Same flight! I'm heading to the gate soon. Enjoy your flight.",
+            "audio": "A1_01_B_3",
+            "next": "n5"
+          },
+          "n5": {
+            "speaker": "player",
+            "hint": "Wish Tom a good trip or say goodbye.",
+            "expect": {
+              "minSeconds": 0.65,
+              "phrases": [
+                {
+                  "label": "Include the key detail in your reply",
+                  "any": [
+                    "you too",
+                    "same to you",
+                    "have a good flight",
+                    "have a nice flight",
+                    "safe travels",
+                    "see you",
+                    "take care",
+                    "goodbye",
+                    "bye"
+                  ]
+                }
+              ]
+            },
+            "example": "You too. Have a good flight!",
+            "onPass": "n6"
+          },
+          "n6": {
+            "speaker": "npc",
+            "line": "Thanks! Take care.",
+            "audio": "A1_01_B_4",
+            "next": null
+          },
+          "n4_other": {
+            "speaker": "npc",
+            "line": "Ah, a different flight! Wherever you're headed, have a good trip.",
+            "audio": "A1_01_B_5",
+            "next": "n5"
+          }
         }
-      ],
+      },
       "followUp": true
     }
   ]

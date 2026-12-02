@@ -25,7 +25,10 @@ try:
     from tencentcloud.common.profile.http_profile import HttpProfile
     from tencentcloud.tts.v20190823 import models, tts_client
 except ModuleNotFoundError:
-    sys.exit("Install Tencent Cloud's TTS SDK: python3 -m pip install tencentcloud-sdk-python-tts")
+    credential = None
+
+    class TencentCloudSDKException(Exception):
+        pass
 
 ROOT = Path(__file__).resolve().parents[1]
 LEVELS = ROOT / "assets/resources/levels"
@@ -84,10 +87,13 @@ def clips():
                         raise ValueError(f"Invalid audio ID: {name}")
                     yield name, voice_parameters(node["line"], variant["character"]), SPEEDS[scene["level"]]
     yield from follow_up_clips()
+    for row in (ROOT / "content/pilot-voices.tsv").read_text().splitlines():
+        _, level, character, name, line = row.split("|", 4)
+        yield f"pilot-{name}", voice_parameters(line, character), SPEEDS[level]
 
 
 def destination(name):
-    if name.startswith("followup-"):
+    if name.startswith(("followup-", "pilot-")):
         return ROOT / "assets/cast/voice" / f"{name}.mp3", "16k"
     level, scene, _, _ = name.split("_")
     existing = (level == "A1" and int(scene) <= 10) or (level == "B2" and int(scene) == 1)
@@ -115,6 +121,8 @@ def inspect_clip(path):
 
 
 def build_client():
+    if credential is None:
+        raise RuntimeError("Install Tencent Cloud's TTS SDK: python3 -m pip install tencentcloud-sdk-python-tts")
     secret_id = os.getenv("TENCENT_CLOUD_SECRET_ID")
     secret_key = os.getenv("TENCENT_CLOUD_SECRET_KEY")
     if not secret_id or not secret_key:

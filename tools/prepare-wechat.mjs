@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { voiceAliasesScript } from './compact-voice-assets.mjs';
 const root = resolve(process.argv[2] ?? 'build/wechatgame');
 const read = (...parts) => JSON.parse(readFileSync(join(root, ...parts), 'utf8'));
 const write = (file, value) => writeFileSync(join(root, file), JSON.stringify(value, null, 2) + '\n');
@@ -12,7 +13,8 @@ const levels = settings.assets.projectBundles.filter((name) => /^voice_[a-c][12]
 assert.equal(levels.length, 15, 'Expected all 15 level and audio bundles');
 const shared = ['cast', 'catalog', 'world_art', 'voice_core'];
 for (const name of shared) assert(settings.assets.projectBundles.includes(name), `Expected the ${name} bundle`);
-const bundles = [...levels, ...shared];
+const voices = settings.assets.projectBundles.filter((name) => /^voice_npc_\d+$/.test(name));
+const bundles = [...levels, ...shared, ...voices];
 for (const name of bundles) {
   const original = join(root, 'assets', name);
   const target = join(root, 'subpackages', name);
@@ -47,7 +49,10 @@ writeFileSync(join(root, 'eqg-platform.js'), `GameGlobal.eqgPlatform = ${JSON.st
 const startup = join(root, 'game.js');
 const entry = readFileSync(startup, 'utf8');
 const prefix = "require('./eqg-platform.js');\n";
-if (!entry.startsWith(prefix)) writeFileSync(startup, prefix + entry);
+const voicePrefix = `require('./${voiceAliasesScript}');\n`;
+const boot = entry.startsWith(prefix) ? entry.slice(prefix.length) : entry;
+const injectVoice = existsSync(join(root, voiceAliasesScript)) && !boot.startsWith(voicePrefix);
+writeFileSync(startup, prefix + (injectVoice ? voicePrefix : '') + boot);
 write('src/settings.json', settings);
 write('game.json', game);
 write('project.config.json', project);

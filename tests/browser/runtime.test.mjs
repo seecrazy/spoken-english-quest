@@ -29,23 +29,49 @@ test('the built Cocos game loads and plays all 400 stages with every NPC voice r
         ...['content-assets', 'asset-layout', 'model', 'session', 'voice-lines']
           .map((path) => window.System.import(prefix + path + '.ts')),
       ]);
-      const { fetchCatalog, fetchScene, fetchVoice, fetchVoiceMotion, loadBundle } = content;
+      const { fetchCatalog, fetchScene, fetchVoice, fetchVoiceIndex, fetchVoiceMotion, loadBundle } = content;
       const { LEVELS, ROUND_LIMIT, STAGES_PER_LEVEL } = models;
-      const [catalog, motion] = await Promise.all([fetchCatalog(), fetchVoiceMotion()]);
+      const [catalog, motion, voiceIndex] = await Promise.all([fetchCatalog(), fetchVoiceMotion(), fetchVoiceIndex()]);
       const jobs = LEVELS.flatMap((level) => catalog[level].map((entry, index) => ({ level, entry, id: index + 1 })));
       const bundles = new Map();
       const assetNames = new Set(['cast', 'voice_core']);
       for (const { level, id } of jobs) assetNames.add(layout.contentBundle(level, id));
+      for (const path of Object.values(voiceIndex)) assetNames.add(path.split('/')[0]);
       await Promise.all([...assetNames].map(async (name) => bundles.set(name, await loadBundle(name))));
       function hasVoice(audio) {
         if (!audio) return false;
+        if (voiceIndex[audio]) {
+          const [bundle, clip] = voiceIndex[audio].split('/');
+          return Boolean(bundles.get(bundle)?.getInfoWithPath(clip, cc.AudioClip));
+        }
         if (audio.startsWith('cue:')) return Boolean(bundles.get('cast').getInfoWithPath('voice/' + audio.slice(4), cc.AudioClip));
         const [level, id] = audio.split('_');
         const name = layout.contentBundle(level, Number(id)) ?? 'voice_core';
         return Boolean(bundles.get(name)?.getInfoWithPath(audio, cc.AudioClip));
       }
-      const totals = { stages: 0, variants: 0, rounds: 0, responseNodes: 0, bundles: bundles.size };
+      const totals = { stages: 0, variants: 0, rounds: 0, responseNodes: 0 };
       const sampleClips = new Set();
+      const aliasSamples = new Map();
+      const recordings = new Map();
+      for (const [id, path] of Object.entries(voiceIndex)) {
+        if (!hasVoice(id) || !motion?.[id]?.[1]?.length) throw new Error(`Missing shared voice or motion for ${id}`);
+        const prior = recordings.get(path);
+        if (prior) aliasSamples.set(path.split('/')[0], [id, prior]);
+        else recordings.set(path, id);
+        if (id.startsWith('cue:pilot-')) sampleClips.add(id);
+      }
+      for (const [alias, original] of Object.entries(window.eqgVoiceAliases ?? {})) {
+        if (alias === original || window.eqgVoiceAliases[original] || !hasVoice(alias) || !hasVoice(original)) {
+          throw new Error(`Invalid audio alias ${alias} → ${original}`);
+        }
+        const [level, id] = alias.split('_');
+        const bundle = alias.startsWith('cue:') ? 'cast' : layout.contentBundle(level, Number(id)) ?? 'voice_core';
+        aliasSamples.set(bundle, [alias, original]);
+      }
+      if (!aliasSamples.size) throw new Error('The package did not reuse any duplicate NPC recordings.');
+      for (const [alias, original] of aliasSamples.values()) {
+        if (await fetchVoice(alias) !== await fetchVoice(original)) throw new Error(`Audio alias did not reuse ${original}`);
+      }
       for (let from = 0; from < jobs.length; from += 10) {
         await Promise.all(jobs.slice(from, from + 10).map(async ({ level, id, entry }) => {
           const scene = await fetchScene(level, id);
@@ -84,8 +110,32 @@ test('the built Cocos game loads and plays all 400 stages with every NPC voice r
       }));
       return totals;
     }, modules);
-    assert.deepEqual(totals, { stages: 400, variants: 1160, rounds: 13840, responseNodes: 14801, bundles: 18 });
+    assert.deepEqual(totals, { stages: 400, variants: 1160, rounds: 13840, responseNodes: 14801 });
     assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('home controls retain full-size touch targets on a short phone screen', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+  try {
+    await open(page);
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await target(page, 'Challenges & ranks', true);
+    const heights = await page.evaluate(() => {
+      const cc = window.questTest;
+      const canvas = cc.director.getScene().getChildByName('Canvas');
+      const camera = canvas.getComponent(cc.Canvas).cameraComponent;
+      const screen = canvas.getChildByName('Quest screen');
+      return ['Challenges & ranks', 'Settings', 'A1', 'Next'].map((name) => {
+        const button = screen.getChildByName(name).getComponent(cc.UITransform);
+        const top = camera.worldToScreen(button.convertToWorldSpaceAR(new cc.Vec3(0, button.height, 0)));
+        const bottom = camera.worldToScreen(button.node.worldPosition);
+        return (top.y - bottom.y) * innerHeight / cc.screen.windowSize.height;
+      });
+    });
+    assert.ok(heights.every((height) => height >= 44), `Touch target heights: ${heights.join(', ')}`);
+    await tap(page, 'Challenges & ranks', true);
+    await target(page, 'Play weekly challenge', true);
   } finally { await page.close(); }
 });
 
@@ -206,7 +256,7 @@ async function drag(page, x, y, dx, dy) {
   } finally { await client.detach(); }
 }
 
-test('A1 first-person mobile play supports look, movement, six microphone replies and in-world delivery', { timeout: 95000 }, async () => {
+test('A1 starts directly at the host and wraps up after six spoken replies', { timeout: 95000 }, async () => {
   const page = await mobilePage({ sound: true });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -235,6 +285,8 @@ test('A1 first-person mobile play supports look, movement, six microphone replie
       return visible;
     }, modules);
     await tap(page, 'Play stage');
+    await target(page, 'Talk to Lily');
+    await target(page, 'Menu · Optional context');
     const [, centerY] = await target(page, 'World reticle', true);
     const before = await pose(page);
     assert.equal(before.projection, before.perspective);
@@ -248,8 +300,6 @@ test('A1 first-person mobile play supports look, movement, six microphone replie
     const moved = await pose(page);
     assert.ok(Math.hypot(moved.x - turned.x, moved.z - turned.z) > 0.1);
     assert.ok(await page.evaluate(() => window.roomPanners >= 1));
-    await tap(page, 'Guide', true);
-    await target(page, 'Find Lily');
     await tap(page, 'Guide', true);
     await target(page, 'Stop guide');
     await page.waitForFunction(() => {
@@ -270,21 +320,20 @@ test('A1 first-person mobile play supports look, movement, six microphone replie
       await target(page, `Turn ${index + 1} / 6`);
       await target(page, 'Tap to speak');
       if (index === 3) {
-        await target(page, 'What else would you like to know?');
+        await target(page, 'Is there anything else you’d like to know?');
         await tap(page, 'Example');
         await target(page, 'Spoken example', true);
         await tap(page, example);
         assert.equal(await page.evaluate(() => window.micStarts), 3);
         await tap(page, 'Hide example');
-        await target(page, 'What to say');
+        await tap(page, 'Hint', true);
+        await target(page, 'Ask one more question about this conversation.');
       }
       await speak(page, example, 400);
     }
     assert.equal(await page.evaluate(() => window.micStarts), 6);
-    await target(page, 'Go to the station with the green light.');
-    await tap(page, 'Guide', true);
     await target(page, 'Stage cleared');
-    assert.ok(await page.evaluate(() => window.hapticCount >= 1));
+    assert.equal(await page.evaluate(() => window.hapticCount), 1);
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
@@ -324,19 +373,49 @@ test('C2 resumes on turn 15, retries a weak answer, then records the qualified c
     await tap(page, 'Guide', true);
     await speak(page, 'The plan is ready.', 3150);
     await target(page, 'Heard: “The plan is ready.”');
+    await target(page, 'Could you say that another way?');
     await target(page, 'Turn 15 / 15');
     await tap(page, 'Example');
     await target(page, 'Spoken example', true);
     await target(page, example);
     assert.equal(await page.evaluate(() => window.micStarts), 1);
     await speak(page, example, 3150);
-    await target(page, 'Go to the station with the green light.');
-    await tap(page, 'Guide', true);
     await target(page, 'Stage cleared');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_progress_v1')));
     assert.equal(saved.histories.C2_1.cleared.C2_01_A, 2);
     assert.equal(saved.resume, undefined);
     assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('Tom reacts to a different flight as a choice rather than a wrong answer', { timeout: 45000 }, async () => {
+  const page = await mobilePage();
+  try {
+    await open(page);
+    await page.evaluate(async (prefix) => {
+      const { fetchScene } = await window.System.import(prefix + 'content-assets.ts');
+      const { Session } = await window.System.import(prefix + 'session.ts');
+      const scene = await fetchScene('A1', 1);
+      const game = new Session(scene, scene.variants[1]);
+      game.advanceNpc();
+      game.respond({ text: "I'm Jamie.", duration: 2 });
+      game.advanceNpc();
+      const key = 'eqg_progress_v1';
+      localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)), resume: game.snapshot() }));
+    }, modules);
+    await open(page, '?level=A1&scene=1');
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Resume stage');
+    await target(page, 'Talk to Tom');
+    await tap(page, 'Guide', true);
+    await tap(page, 'Example', true);
+    await target(page, "No, I'm on a different flight.");
+    await speak(page, "No, I'm on a different flight.", 600);
+    await target(page, 'Ah, a different flight!');
+    await target(page, 'Turn 3 / 6');
+    const { resume } = await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_progress_v1')));
+    assert.equal(resume.responses.at(-1).alternate, true);
+    assert.equal(resume.retries, 0);
   } finally { await page.close(); }
 });
 
@@ -396,6 +475,7 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     await open(page, '?level=A1&scene=4');
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
     await tap(page, 'Speaking practice');
+    await target(page, 'Exploration objective', true);
     await target(page, 'Guide · Counter');
     await tap(page, 'Guide', true);
     await page.waitForFunction(() => {
@@ -454,7 +534,9 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
     await tap(page, 'Toggle example', true);
     await target(page, '“Could I get a small iced latte?”');
     await tap(page, 'Toggle example', true);
-    await speak(page, 'Could I get a small iced latte?', 425);
+    await speak(page, 'Could I get a latte over ice?', 425);
+    await target(page, 'Noted iced · latte. Tell me the cup size.');
+    await speak(page, 'The smallest cup, please.', 425);
     await speak(page, 'Yes, a small iced latte.', 425);
     await target(page, 'The pickup light is on');
     await tap(page, 'Guide', true);
@@ -551,8 +633,8 @@ test('café object labels show the wrong cup and a spoken correction restores it
     await target(page, 'Cup label · small hot latte');
     await tap(page, 'Take this cup', true);
     await target(page, 'Cup in hand · small hot latte');
-    await tap(page, 'Places', true);
-    await tap(page, 'Counter', true);
+    await target(page, 'Guide · Counter');
+    await tap(page, 'Guide', true);
     await speak(page, 'Sorry, I ordered it iced.', 470);
     await target(page, 'The barista has replaced the cup.');
     await tap(page, 'Guide', true);
@@ -572,6 +654,84 @@ test('overview mode opens the existing map controls', { timeout: 25000 }, async 
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
     await tap(page, 'Play stage');
     await target(page, 'Field brief', true);
+  } finally { await page.close(); }
+});
+
+test('street players read a physical roadworks notice and talk their way onto the open route', { timeout: 115000 }, async () => {
+  const page = await mobilePage();
+  try {
+    await open(page, '?level=A1&scene=3');
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Speaking practice');
+    await target(page, 'Exploration objective', true);
+    await target(page, 'Roadworks notice');
+    await tap(page, 'Guide', true);
+    await target(page, 'Lane closed · Bakery');
+    assert.equal(await page.evaluate(() => window.micStarts), 0);
+    await tap(page, 'Close', true);
+    await target(page, 'Guide · Ask Maya');
+    await tap(page, 'Guide', true);
+    await speak(page, 'Can you give me directions to the library?', 460);
+    await target(page, 'Turn right and go past the flower shop.');
+    await speak(page, 'I take a right.', 460);
+    await target(page, 'Which shop will you pass?');
+    await speak(page, 'I go past the florist.', 460);
+    await speak(page, 'Got it, thanks.', 460);
+    await target(page, 'Guide · Flower Shop');
+    await tap(page, 'Guide', true);
+    await tap(page, 'Check landmark');
+    await target(page, 'Guide · Library');
+    await tap(page, 'Guide', true);
+    await tap(page, 'Go through door');
+    await target(page, 'Reached Library');
+  } finally { await page.close(); }
+});
+
+test('spoken proposals move the in-world meeting decision and approval markers', { timeout: 115000 }, async () => {
+  const page = await mobilePage();
+  try {
+    await page.addInitScript(() => localStorage.setItem('eqg_tasks_v1', JSON.stringify({
+      'meeting/practice': { speaking: true, state: {
+        version: 1, id: 'meeting', mode: 'practice', position: { x: 6, y: 2 }, brewMs: 0,
+        world: { kind: 'meeting', plan: 'full-friday', staffing: true, calendar: true, customer: true,
+          supports: false, announces: false, compared: false, usedHint: false, signed: false },
+      } },
+    })));
+    await open(page, '?level=B2&scene=1');
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'Resume practice');
+    await page.waitForFunction(() => window.questTest.director.getScene()?.getChildByName('3D room · meeting')
+      ?.getChildByName('Interact · Whiteboard'));
+    const snapshot = () => page.evaluate(() => {
+      const { director } = window.questTest;
+      const board = director.getScene().getChildByName('3D room · meeting').getChildByName('Interact · Whiteboard');
+      return { slot: board.getChildByName('Current proposal marker').position.x,
+        staffing: board.getChildByName('Staffing agreed').active,
+        update: board.getChildByName('Client update agreed').active,
+        review: board.getChildByName('Review scheduled').active,
+        signed: board.getChildByName('Approved').active };
+    });
+    assert.ok((await snapshot()).slot < -0.5);
+    await tap(page, 'Guide', true);
+    await speak(page, 'A full launch needs thirty tickets. Instead, let’s do a limited rollout on Friday with eight.', 500);
+    await target(page, 'How will we keep clients informed on Friday?');
+    assert.deepEqual(await snapshot(), { slot: 0, staffing: true, update: false, review: false, signed: false });
+    await speak(page, 'We can email a progress report to clients on Friday.', 500);
+    assert.equal((await snapshot()).update, true);
+    await target(page, 'Guide · Project Lead');
+    await tap(page, 'Guide', true);
+    await target(page, 'Stop guide');
+    assert.equal(await page.evaluate(() => {
+      const { director, Label } = window.questTest;
+      return director.getScene().getComponentsInChildren(Label)
+        .some(({ node, string }) => node.activeInHierarchy && string === 'Tap to speak');
+    }), false);
+    await target(page, 'Say when you will review the decision.');
+    await speak(page, 'Let’s check back on Wednesday.', 500);
+    assert.equal((await snapshot()).review, true);
+    await speak(page, 'Could you sign off on the plan?', 500);
+    await target(page, 'Pilot · Fri · Approved');
+    assert.equal((await snapshot()).signed, true);
   } finally { await page.close(); }
 });
 

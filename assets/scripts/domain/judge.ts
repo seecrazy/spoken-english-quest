@@ -5,16 +5,25 @@ export type Verdict =
   | { pass: false; message: string };
 
 function tokenize(text: string): string[] {
-  return text.toLowerCase().replace(/[‘’]/g, "'").match(/[a-z]+(?:'[a-z]+)?|\$\d+(?:\.\d+)?|\d+/g) ?? [];
+  return text.toLowerCase().replace(/[‘’]/g, "'").match(/[a-z]+(?:'[a-z]+)?|\$?\d+(?:\.\d+)?/g) ?? [];
 }
 
-function matchAny(words: string[], set: PhraseSet): string | undefined {
+function matchAny(words: string[], set: PhraseSet, affirmative = false): string | undefined {
   return set.any.find((phrase) => {
     const tokens = tokenize(phrase);
     return tokens.length > 0 && words.some((_, start) =>
       start + tokens.length + (set.followingWords ?? 0) <= words.length &&
-      tokens.every((token, offset) => words[start + offset] === token));
+      tokens.every((token, offset) => words[start + offset] === token) &&
+      (!affirmative || !words.slice(0, start + tokens.length).some((word, index) =>
+        word === 'no' || word === 'never' || word.endsWith("n't") ||
+        (word === 'not' && words[index + 1] !== 'only') || (word === 'instead' && words[index + 1] === 'of'))));
   });
+}
+
+function affirmativeClauses(text: string): string[][] {
+  const corrected = text.split(/\b(?:actually|i mean|make that|correction)\b/i).pop() ?? text;
+  const clauses = corrected.match(/(?:\d+\.\d+|[^.!?,;\n])+/g) ?? [];
+  return clauses.flatMap((clause) => clause.split(/\b(?:but|instead(?!\s+of))\b/i)).map(tokenize);
 }
 
 const SPOKEN_DIGITS = new Set(['zero', 'oh', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']);
@@ -54,9 +63,10 @@ export function judge(
     ...(expect.connectors ?? []),
     ...(expect.complexForms ?? []),
   ];
+  const clauses = required.some((set) => set.affirmative) ? affirmativeClauses(sample.text) : [];
   const matches: string[] = [];
   for (const set of required) {
-    const hit = matchAny(words, set);
+    const hit = set.affirmative ? clauses.map((clause) => matchAny(clause, set, true)).find(Boolean) : matchAny(words, set);
     if (!hit) return { pass: false, message: `${set.label}. Try “${set.any[0]}”.` };
     matches.push(hit);
   }

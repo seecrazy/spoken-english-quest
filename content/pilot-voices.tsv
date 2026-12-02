@@ -1,0 +1,18 @@
+cafe|A1|Lily|cafe-size|Sure. What size would you like?
+cafe|A1|Lily|cafe-ice|Would you like it hot or iced?
+cafe|A1|Lily|cafe-number|What is your order number?
+cafe|A1|Lily|cafe-replace|Here is the right drink.
+cafe|A1|Lily|cafe-recall|What did you order?
+cafe|A1|Lily|cafe-milk|Regular milk is available. We are out of oat milk.
+cafe|A1|Lily|cafe-payment|You can pay by card or in cash.
+street|A1|Maya|street-bypass|The lane by the bakery is closed. Turn right and go past the flower shop. Which way will you turn, and which shop will you pass?
+street|A1|Maya|street-repeat|The lane by the bakery is closed. Turn right and go past the flower shop.
+street|A1|Maya|street-shop|Right is correct. Which shop will you pass?
+street|A1|Maya|street-turn|Yes, you pass the flower shop. Which way will you turn?
+meeting|B2|Priya|meeting-staffing|Friday can handle twelve tickets. Full launch brings thirty. A small pilot brings eight.
+meeting|B2|Avery|meeting-clients|Our customers expect an update on Friday, even if the launch is later.
+meeting|B2|Jordan|meeting-tuesday|Extra staff are booked for Tuesday. We can handle thirty-six tickets then.
+meeting|B2|Priya|meeting-workload|What makes the workload manageable?
+meeting|B2|Avery|meeting-update|How will we keep clients informed on Friday?
+meeting|B2|Jordan|meeting-agreed|Both teams agree with that plan.
+meeting|B2|Jordan|meeting-signed|Agreed. I have signed the plan.

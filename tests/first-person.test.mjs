@@ -133,7 +133,11 @@ test('reach poses anticipate, hold at the contact frame and settle without overs
 
 test('the shipped NPC stress timings have spaced mouth beats and one dominant gesture', () => {
   const timings = JSON.parse(readFileSync(new URL('../assets/resources/first-person/voice-motion.json', import.meta.url), 'utf8'));
-  assert.ok(Object.keys(timings).length > 1700);
+  let index;
+  try { index = JSON.parse(readFileSync(new URL('../assets/resources/npc-voices.json', import.meta.url), 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  if (index) assert.deepEqual(new Set(Object.keys(timings)), new Set(Object.values(index).map((path) => path.split('/')[1])));
+  else assert.ok(Object.keys(timings).length > 1700);
   for (const [id, [dominant, beats, pauses]] of Object.entries(timings)) {
     assert.ok(beats.includes(dominant), id);
     assert.ok(beats.every((beat, i) => Number.isInteger(beat) && beat >= 0 && (!i || beat - beats[i - 1] >= 8)), id);

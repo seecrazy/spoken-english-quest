@@ -2,7 +2,7 @@ import type { FieldPlan } from './field';
 import type { MissionId, Tile } from './maps';
 
 export type ObjectId = `object:${string}`;
-export type Fixture = 'sign' | 'paper' | 'terminal' | 'bell' | 'lamp' | 'seat' | 'door' | 'shelf' | 'clock' | 'cup';
+export type Fixture = 'sign' | 'paper' | 'terminal' | 'bell' | 'lamp' | 'seat' | 'door' | 'shelf' | 'clock' | 'cup' | 'roadworks';
 export interface WorldProp extends Tile {
   id: ObjectId;
   title: string;
@@ -21,6 +21,10 @@ export interface PropReading {
   lines: string[];
   phrase?: string;
   action?: string;
+}
+
+export function roadworksNotice(at: Tile): WorldProp {
+  return { ...at, id: 'object:roadworks', title: 'Roadworks notice', fixture: 'roadworks', height: 0 };
 }
 
 export function objectVerb(prop: WorldProp): string {

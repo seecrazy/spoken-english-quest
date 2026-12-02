@@ -242,7 +242,6 @@ def update_authored():
                 dialog = variant["dialog"]
                 if isinstance(dialog, list):
                     rounds = sum(node["speaker"] == "player" for node in dialog)
-                    variant.update(follow_up_config(level, rounds))
                 else:
                     at, rounds = dialog["entry"], 0
                     while at is not None:
@@ -253,7 +252,8 @@ def update_authored():
                             rounds += 1
                             target = node["onPass"]
                             at = target if isinstance(target, str) else target["ok"]
-                    variant.update(follow_up_config(level, rounds, *AUTHORED_FOLLOW_UPS[letter]))
+                context = AUTHORED_FOLLOW_UPS[letter] if not isinstance(dialog, list) and not level.startswith("A") else ()
+                variant.update(follow_up_config(level, rounds, *context))
             write_json(path, scene)
 
 
@@ -276,6 +276,12 @@ def compile_follow_up_prompts():
     content += "export const FOLLOW_UP_PROMPTS = " + json.dumps(prompts, ensure_ascii=False, indent=2) + " as const;\n"
     content += "export const FOLLOW_UP_RECORDINGS = " + json.dumps(fallback, ensure_ascii=False, indent=2) + " as const;\n"
     content += "export const BASIC_FOLLOW_UPS: Readonly<Record<string, readonly [string, string]>> = " + json.dumps(basic, ensure_ascii=False, indent=2) + ";\n"
+    pilot = []
+    for row in (SOURCES / "pilot-voices.tsv").read_text().splitlines():
+        mission, _, _, name, line = row.split("|", 4)
+        pilot.append({"mission": mission, "line": line, "audio": f"cue:pilot-{name}"})
+    assert len({entry["audio"] for entry in pilot}) == len(pilot)
+    content += "export const PILOT_VOICES = " + json.dumps(pilot, ensure_ascii=False, indent=2) + " as const;\n"
     if not path.exists() or path.read_text() != content:
         path.write_text(content)
 

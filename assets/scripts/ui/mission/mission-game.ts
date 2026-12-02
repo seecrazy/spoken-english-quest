@@ -2,12 +2,13 @@ import { Node, UITransform, Vec3 } from 'cc';
 import type { Camera, EventTouch, Label } from 'cc';
 import { alternateCup, COFFEE, describe, exactOrder } from '../../domain/mission/coffee';
 import type { CoffeeId, Hotspot, Target, Tile } from '../../domain/mission/maps';
+import { isImmersiveMission, MAPS } from '../../domain/mission/maps';
 import { PLANS } from '../../domain/mission/meeting';
-import { NAVIGATION } from '../../domain/mission/navigation';
+import { NAVIGATION, navigationRoute } from '../../domain/mission/navigation';
 import { SHOPPING, shoppingTotal } from '../../domain/mission/shopping';
 import type { MissionSession, MissionStore } from '../../domain/mission/session';
 import { missionReading, takeMissionObject } from '../../domain/mission/object-readings';
-import { missionObjects } from '../../domain/mission/world-props';
+import { missionObjects, roadworksNotice } from '../../domain/mission/world-props';
 import type { ObjectId } from '../../domain/mission/world-props';
 import type { Settings } from '../../domain/progress';
 import type { Stars } from '../../domain/session';
@@ -68,12 +69,14 @@ export class MissionGame {
   private heard = '';
   private exampleOpen = false;
   private readonly cafe: boolean;
+  private readonly immersive: boolean;
 
   constructor(root: Node, session: MissionSession, options: Options) {
     this.root = root;
     this.session = session;
     this.options = options;
     this.cafe = session.id === 'cafe';
+    this.immersive = Boolean(options.camera && isImmersiveMission(session.id));
 
     button(root, '‹ Stages', 37, 49, 110, 52, options.leave);
     const task = { meeting: 'B2 · Meeting', coffee: 'A1 · Coffee order', navigation: 'A1 · Directions', shopping: 'A1 · Shopping' };
@@ -87,10 +90,13 @@ export class MissionGame {
     if (options.camera) {
       const props = missionObjects(session.id);
       this.firstPerson = new FirstPersonStage<Target | ObjectId>(root, {
-        uiCamera: options.camera, grid: session.map, start: session.position, top: 215, height: 728,
+        uiCamera: options.camera, grid: session.map, sceneryGrid: MAPS[session.id], start: session.position,
+        face: session.map.face, top: this.immersive ? 199 : 215, height: this.immersive ? 1030 : 728,
+        decisionBoard: session.id === 'meeting',
         theme: session.id === 'store' ? 'shop' : session.id,
         spots: [...session.map.spots.map((spot) => ({
           ...spot, counterOffset: spot.id === 'counter' ? 0.81 : undefined, door: spot.id === 'destination',
+          prop: spot.id === 'roadworks' ? roadworksNotice(spot) : undefined,
         })), ...props.map((prop) => ({ ...prop, label: prop.title, prop }))],
         reduced: options.reducedMotion, sensitivity: options.settings.lookSensitivity ?? 'normal',
         sound: options.settings.sound, guideList: true,
@@ -116,6 +122,7 @@ export class MissionGame {
           },
         },
         moved: (tile) => this.moveFirstPerson(tile),
+        guiding: () => this.clearConversation(),
         interact: (spot) => {
           if (spot.prop) return false;
           if (this.session.target === spot.id) return this.commit(this.session.target);
@@ -262,15 +269,18 @@ export class MissionGame {
 
   private moveFirstPerson(tile: Tile): void {
     this.session.move(tile);
-    if (this.session.target) {
-      this.session.clearInteraction();
-      this.options.silence();
-      this.spokenLine = undefined;
-      this.heard = '';
-      this.voiceError = this.exampleOpen = this.showingNotes = false;
-      this.note = 'Choose a place to interact.';
-      this.render();
-    }
+    this.clearConversation();
+  }
+
+  private clearConversation(): void {
+    if (!this.session.target) return;
+    this.session.clearInteraction();
+    this.options.silence();
+    this.spokenLine = undefined;
+    this.heard = '';
+    this.voiceError = this.exampleOpen = this.showingNotes = false;
+    this.note = 'Choose a place to interact.';
+    this.render();
   }
 
   private arrive(): boolean {
@@ -288,7 +298,8 @@ export class MissionGame {
   }
 
   private requestCommit(target: Target): void {
-    if (this.firstPerson) this.firstPerson.perform(target, this.actionMotion(target), () => this.commit(target));
+    if (this.firstPerson) this.firstPerson.perform(target, this.actionMotion(target), () =>
+      this.session.target === target && Boolean(this.actionLabel()) && this.commit(target), true);
     else this.commit(target);
   }
 
@@ -412,11 +423,24 @@ export class MissionGame {
     const guidance = this.route.length ? undefined : this.session.guidance()[0];
     const action = this.actionLabel();
     const example = !action && this.exampleOpen ? guidance : undefined;
+    const stars = this.session.stars;
+    const state = this.session.world;
+    const compact = this.immersive && !stars && !action && !this.session.acceptsSpeech() &&
+      (!this.session.target || this.session.target === 'roadworks' || this.session.target === 'board');
+    if (this.immersive) this.firstPerson?.setControlInset(compact ? 0 : 286);
+    if (compact) {
+      const objective = this.hud = card(this.root, 39, 1241, 672, 64, '#233B37', 13, '#5F8272');
+      objective.name = 'Exploration objective';
+      const activeNote = this.note === 'The pickup light is on. Go claim your drink.' || this.note.startsWith('Route saved.');
+      const goal = state.kind === 'coffee' && state.otherCup ? `${this.sceneStatus()} · Return to the counter`
+        : activeNote ? this.note : this.direction();
+      text(objective, goal, 20, 4, 632, 56, 24, '#F9E6BF', true);
+      return;
+    }
     const hud = this.hud = card(this.root, 39, 953, 672, example ? 378 : 329, this.cafe ? '#F8EFD9' : '#F5E8CC', 22,
       this.cafe ? '#C8A56E' : undefined);
+    hud.name = 'Mission conversation';
     if (this.cafe) card(hud, 25, 49, 622, 2, '#D6C8A8', 1);
-    const state = this.session.world;
-    const stars = this.session.stars;
     if (stars) {
       text(hud, 'Mission complete  ' + '★'.repeat(stars), 25, 19, 618, 62, 39, '#244650', true);
       text(hud, this.resultLabel(), 25, 88, 618, 51, 28, dark, true);
@@ -539,7 +563,7 @@ export class MissionGame {
       }
       case 'meeting': return `${PLANS[state.plan].label}   ${state.supports ? '✓ Support' : '○ Support'}  ${state.announces ? '✓ Update' : '○ Update'}`;
       case 'navigation': {
-        const { landmark, direction } = NAVIGATION[state.id];
+        const { landmark, direction } = navigationRoute(state);
         if (state.stage === 'landmark') return `Route saved · ${direction} · Find ${landmark}`;
         if (state.stage === 'destination') return `Checked ${landmark} · Head to the entrance`;
         return state.stage === 'ask' ? 'Route · Ask for directions' : state.stage === 'turn' ? 'Route · Confirm the turn' : 'Route · Ask them to repeat if needed';
@@ -561,7 +585,7 @@ export class MissionGame {
       if (target === 'friend' && world.ticket?.phase === 'carried') return 'Hand over cup';
     }
     if (world.kind === 'navigation') {
-      if (target === 'landmark' && world.stage === 'landmark') return 'Check landmark';
+      if (target === navigationRoute(world).target && world.stage === 'landmark') return 'Check landmark';
       if (target === 'destination' && world.stage === 'destination') return `Go through door`;
     }
     if (world.kind === 'shopping') {
@@ -573,12 +597,19 @@ export class MissionGame {
 
   private direction(): string {
     const world = this.session.world;
-    if (world.kind === 'meeting') return 'Read the whiteboard or speak with the team.';
+    if (world.kind === 'meeting') {
+      if (!world.staffing) return 'Find out how many tickets Friday Support can handle.';
+      if (world.plan === 'full-friday') return 'Go to the whiteboard and suggest a plan.';
+      if (!world.supports) return 'Explain how staffing will cover your proposal.';
+      if (!world.announces) return 'Tell Comms how you will update clients on Friday.';
+      return 'Agree a review date and ask Jordan to sign.';
+    }
     if (world.kind === 'navigation') {
       const map = NAVIGATION[world.id];
-      if (world.stage === 'landmark') return `Follow the signs to ${map.landmark} first.`;
+      if (world.works?.seen === false) return 'Read the roadworks notice at the crossing.';
+      if (world.stage === 'landmark') return `Follow the signs to ${navigationRoute(world).landmark} first.`;
       if (world.stage === 'destination') return `Walk to ${map.destination}.`;
-      return 'Walk over and ask for directions.';
+      return world.works ? 'Ask Maya how to get around the roadworks.' : 'Walk over and ask for directions.';
     }
     if (world.kind === 'shopping') {
       if (world.stage === 'bag') return 'The pickup sign is lit. Go collect your order.';

@@ -1,8 +1,8 @@
-import { _decorator, AudioSource, Canvas, Component, game, Label, Node, SubContextView, sys, tween, UITransform, Vec3, view } from 'cc';
+import { _decorator, assetManager, AudioSource, Canvas, Component, game, Label, Node, SubContextView, sys, tween, UITransform, Vec3, view } from 'cc';
 import type { AudioClip } from 'cc';
 import { MissionSession, MissionStore, missionIds } from '../domain/mission/session';
 import type { MissionMode } from '../domain/mission/session';
-import { MAPS } from '../domain/mission/maps';
+import { isImmersiveMission, MAPS } from '../domain/mission/maps';
 import type { MissionId } from '../domain/mission/maps';
 import { MissionGame } from './mission/mission-game';
 import { loadDialog, pickVariant } from '../domain/dialog';
@@ -19,14 +19,15 @@ import type { SpeechFrame } from '../domain/mission/performance';
 import { FieldMap } from './mission/field-map';
 import { FirstPersonField } from './first-person/field';
 import { prepareFirstPersonMaterial } from './first-person/meshes';
+import { touchFeedback } from './first-person/spatial-audio';
 import { Soundtrack } from './sound';
-import { fetchCatalog, fetchScene, fetchVoice, fetchVoiceMotion } from './content-assets';
+import { fetchCatalog, fetchScene, fetchVoice, fetchVoiceIndex, fetchVoiceMotion, loadBundle } from './content-assets';
 import { button, card, color, doorway, frame, palette, text } from './draw';
-import { dialogueVoiceFallback, missionVoice } from './voice-lines';
+import { dialogueRepair, dialogueVoiceFallback, missionVoice, pilotVoice } from './voice-lines';
 
 const { ccclass, property } = _decorator;
 type Mode = MissionMode;
-type Phase = 'explore' | 'npc' | 'waiting' | 'starting' | 'recording' | 'judging' | 'deliver' | 'submitted';
+type Phase = 'explore' | 'npc' | 'waiting' | 'starting' | 'recording' | 'judging';
 const LEVEL_NAMES = ['Survival English', 'Everyday life', 'Keep it going', 'Make your case', 'Think on your feet', 'Speak with precision'];
 @ccclass('Quest')
 export class Quest extends Component {
@@ -37,7 +38,6 @@ export class Quest extends Component {
   private audio!: AudioSource;
   private soundtrack!: Soundtrack;
   private field?: FieldMap | FirstPersonField;
-  private briefRead = false;
   private fieldMessage = '';
   private stagedSession?: Session;
   private encounterHud?: Node;
@@ -56,6 +56,8 @@ export class Quest extends Component {
   private lastNpc?: NpcNode;
   private voiceCaption?: string;
   private voiceBriefing?: string;
+  private repair?: ReturnType<typeof dialogueRepair>;
+  private repairPlaying = false;
   private voicePending = false;
   private voicePerformance?: Omit<SpeechFrame, 'seconds'>;
   private npcAudioUnavailable = false;
@@ -72,7 +74,7 @@ export class Quest extends Component {
   private held = false;
   private weeklyWeek?: number;
   private challengeVariant?: 'last';
-  private hintVisible = false;
+  private help?: 'hint' | 'example';
 
   onLoad(): void {
     game.frameRate = 60;
@@ -182,12 +184,11 @@ export class Quest extends Component {
     this.screenGeneration++;
     this.soundtrack.music(this.progress.settings.sound ? 'map' : undefined);
     const root = this.surface();
-    text(root, 'SPEAK & UNLOCK', 42, 54, 340, 35, 23, palette.muted, true);
-    button(root, 'Challenges & ranks', 510, 28, 200, 47, () => this.activities());
-    text(root, 'Speaking Quest', 40, 94, 540, 74, 49, palette.ink, true);
-    button(root, 'Settings', 586, 86, 124, 62, () => this.settings());
-    const hero = card(root, 40, 188, 670, 248, palette.ink, 34);
-    doorway(hero, 440, 10);
+    text(root, 'Speaking Quest', 40, 35, 670, 69, 49, palette.ink, true);
+    button(root, 'Challenges & ranks', 40, 112, 325, 105, () => this.activities());
+    button(root, 'Settings', 385, 112, 325, 105, () => this.settings());
+    const hero = card(root, 40, 233, 670, 228, palette.ink, 34);
+    doorway(hero, 440, 0);
     text(hero, 'Find your voice', 31, 46, 460, 63, 44, palette.white, true);
     text(hero, `${STAGE_COUNT} stages · A1–C2`, 32, 118, 385, 50, 26, '#CEDCE9');
     text(hero, 'Listen, then answer out loud.', 32, 164, 410, 43, 25, '#CEDCE9');
@@ -195,17 +196,17 @@ export class Quest extends Component {
     LEVELS.forEach((level, i) => {
       const x = 40 + i * 113;
       const selected = level === this.level;
-      button(root, level, x, 471, 104, 60, () => {
+      button(root, level, x, 476, 104, 104, () => {
         this.level = level;
         this.indexPage = 0;
         this.menu();
       }, selected);
     });
-    text(root, LEVEL_NAMES[LEVELS.indexOf(this.level)], 40, 551, 440, 59, 38, palette.ink, true);
+    text(root, LEVEL_NAMES[LEVELS.indexOf(this.level)], 40, 599, 440, 59, 38, palette.ink, true);
     const total = STAGES_PER_LEVEL[this.level];
     const pages = Math.ceil(total / 5);
     button(root, `${this.indexPage * 5 + 1}–${Math.min(total, (this.indexPage + 1) * 5)} / ${total}`,
-      523, 557, 187, 48, () => this.selectPage());
+      523, 589, 187, 78, () => this.selectPage());
 
     const entries = this.catalog![this.level];
     entries.slice(this.indexPage * 5, this.indexPage * 5 + 5).forEach((entry, offset) => {
@@ -213,7 +214,7 @@ export class Quest extends Component {
       const stars = this.progress.stars(this.level, id);
       const unlocked = this.progress.unlocked(this.level, id);
       const lab = entry.playable && !unlocked;
-      const y = 625 + offset * 99;
+      const y = 675 + offset * 89;
       const row = card(root, 40, y, 670, 86, palette.white, 22, palette.line);
       text(row, String(id).padStart(2, '0'), 17, 13, 65, 60, 26, palette.muted, true, true);
       text(row, entry.title, 91, 8, 420, 40, 29, palette.ink, true);
@@ -230,11 +231,11 @@ export class Quest extends Component {
         else this.menuNote(`Planned settings: ${entry.locations.join(' / ')}`);
       });
     });
-    button(root, 'Previous', 40, 1145, 156, 61, this.indexPage > 0 ? () => { this.indexPage--; this.menu(); } : undefined);
-    button(root, 'Next', 554, 1145, 156, 61, this.indexPage + 1 < pages ? () => { this.indexPage++; this.menu(); } : undefined);
+    button(root, 'Previous', 40, 1128, 156, 104, this.indexPage > 0 ? () => { this.indexPage--; this.menu(); } : undefined);
+    button(root, 'Next', 554, 1128, 156, 104, this.indexPage + 1 < pages ? () => { this.indexPage++; this.menu(); } : undefined);
     const score = this.progress.totals();
     const note = this.progress.storageFailed ? 'Progress could not be saved.' : `${score.cleared}/${STAGE_COUNT} cleared · ${score.variants}/${VARIANT_COUNT} variants`;
-    this.status = text(root, note, 45, 1230, 660, 58, 23, palette.muted, false, true);
+    this.status = text(root, note, 45, 1240, 660, 58, 23, palette.muted, false, true);
   }
 
   private selectPage(): void {
@@ -362,6 +363,7 @@ export class Quest extends Component {
     this.weeklyWeek = week;
     this.challengeVariant = preference;
     const generation = ++this.screenGeneration;
+    void fetchVoiceIndex().catch(() => undefined);
     const key = sceneKey(level, id);
     const cached = this.scenes.get(key);
     if (cached) { this.chooseMode(cached); return; }
@@ -453,7 +455,9 @@ export class Quest extends Component {
     try {
       await this.voice.requestAccess();
       if (this.progress.settings.presentation !== 'overview') await prepareFirstPersonMaterial();
-      if (this.isValid && generation === this.screenGeneration) this.enterMission(scene, id, mode);
+      if (isImmersiveMission(id)) await loadBundle('cast').catch(() => undefined);
+      const voices = await fetchVoiceIndex().catch(() => ({}));
+      if (this.isValid && generation === this.screenGeneration) this.enterMission(scene, id, mode, voices);
     } catch (error) {
       if (this.isValid && generation === this.screenGeneration) {
         this.message = error instanceof Error ? error.message : 'Microphone access is unavailable.';
@@ -464,14 +468,14 @@ export class Quest extends Component {
     }
   }
 
-  private enterMission(scene: Scene, id: MissionId, mode: MissionMode, restart = false): void {
+  private enterMission(scene: Scene, id: MissionId, mode: MissionMode, voices: Record<string, string>, restart = false): void {
     this.screenGeneration++;
     this.stopAudio();
     this.soundtrack.music();
     this.session = undefined;
     this.message = '';
     const camera = this.progress.settings.presentation === 'overview' ? undefined : this.node.getComponent(Canvas)?.cameraComponent;
-    const root = this.surface(id === 'cafe' ? '#15291F' : '#192F37', camera ? [215, 943] : undefined);
+    const root = this.surface(id === 'cafe' ? '#15291F' : '#192F37', camera ? isImmersiveMission(id) ? [199, 1229] : [215, 943] : undefined);
     const session = new MissionSession(id, mode, restart ? undefined : this.missionStore.resume(id, mode));
     const sourceVariant = scene.variants.find((item) => item.id === session.map.variant);
     const replies = new Map<string, string>();
@@ -487,16 +491,24 @@ export class Quest extends Component {
       settings: this.progress.settings,
       store: this.missionStore,
       leave: () => this.leave(),
-      replay: () => this.enterMission(scene, id, mode, true),
+      replay: () => this.enterMission(scene, id, mode, voices, true),
       speak: (line, target, replay) => {
-        const voice = missionVoice(id, target, line, replies);
+        const fallback = missionVoice(id, target, line, replies);
+        const preferred = pilotVoice(id, line);
+        const voice = preferred && (voices[preferred.audio] || assetManager.getBundle('cast')?.getInfoWithPath(`voice/${preferred.audio.slice(4)}`))
+          ? preferred : fallback;
         if (!voice) return;
         const key = `${target}/${voice.audio}`;
         if (!replay && lastVoice === key) return voice.line;
         lastVoice = key;
         this.stopAudio();
-        this.playVoice(async () => ({ clip: await fetchVoice(voice.audio), key: voice.audio, emotion: expressionFor(voice.line) }),
-          () => {}, () => this.mission?.voiceUnavailable());
+        this.playVoice(async () => {
+          try { return { clip: await fetchVoice(voice.audio), key: voice.audio, emotion: expressionFor(voice.line) }; }
+          catch (error) {
+            if (!fallback || fallback.audio === voice.audio) throw error;
+            return { clip: await fetchVoice(fallback.audio), key: fallback.audio, emotion: expressionFor(fallback.line) };
+          }
+        }, () => {}, () => this.mission?.voiceUnavailable());
         return voice.line;
       },
       silence: () => this.stopAudio(),
@@ -544,20 +556,22 @@ export class Quest extends Component {
       : undefined;
     const variant = scene.variants.find(({ id }) => id === (saved?.variant ?? preferred)) ?? featured ?? pickVariant(scene.variants, history);
     this.mode = mode;
-    this.hintVisible = false;
+    this.help = undefined;
     this.heard = '';
     this.session = new Session(scene, variant, saved);
     this.lastNpc = undefined;
     this.voiceCaption = undefined;
     this.voiceBriefing = undefined;
+    this.repair = undefined;
     this.npcAudioUnavailable = false;
     const snapshot = this.session.snapshot();
-    if (this.session.node?.speaker === 'player') {
-      const previous = snapshot.path.slice(0, -1).reverse().find((id) => this.session!.graph.nodes[id]?.speaker === 'npc');
+    if (this.session.node?.speaker !== 'npc') {
+      const previous = snapshot.path.slice().reverse().find((id) => this.session!.graph.nodes[id]?.speaker === 'npc');
       if (previous) this.lastNpc = this.session.graph.nodes[previous] as NpcNode;
     }
+    const opening = this.session.node?.speaker === 'npc' ? this.session.node : this.lastNpc;
+    if (opening) void fetchVoice(opening.audio).catch(() => undefined);
     this.message = '';
-    this.briefRead = snapshot.path.length > 1;
     this.fieldMessage = '';
     this.saveCheckpoint();
     if (!this.session.node) this.step();
@@ -572,9 +586,7 @@ export class Quest extends Component {
     if (!session) return;
     const node = session.node;
     if (!node) {
-      this.phase = 'deliver';
-      this.fieldMessage = '';
-      this.game();
+      this.settle();
       return;
     }
     if (node.speaker === 'npc') {
@@ -606,7 +618,7 @@ export class Quest extends Component {
       const camera = this.progress.settings.presentation === 'overview' ? undefined : this.node.getComponent(Canvas)?.cameraComponent;
       const root = this.surface('#0C1320', camera ? [199, 824] : undefined);
       const { character, theme, id } = session.variant;
-      const canWalk = () => this.phase === 'explore' || this.phase === 'deliver';
+      const canWalk = () => this.phase === 'explore';
       const interact = (target: FieldTarget) => this.reachFieldTarget(target);
       const describeTask = () => {
         const node = session.node;
@@ -633,38 +645,17 @@ export class Quest extends Component {
 
   private reachFieldTarget(target: FieldTarget): void {
     const session = this.session;
-    const field = this.field;
-    if (!session || !field) return;
-    if (this.phase === 'explore') {
-      if (target === 'brief') {
-        this.briefRead = true;
-        const first = session.graph.nodes[session.graph.entry];
-        this.fieldMessage = first?.speaker === 'npc' && first.briefing ? first.briefing : session.scene.objective;
-      } else if (target === 'speak' && this.briefRead) {
-        this.step();
-        if (session.node?.speaker === 'player' && this.lastNpc) {
-          this.playNpc(this.lastNpc, () => this.game());
-          this.updateMic();
-        }
-        return;
-      } else {
-        this.fieldMessage = this.briefRead ? `Talk to ${session.variant.character} first.` : `Check the ${field.plan.brief.toLowerCase()} first.`;
-      }
+    if (!session || this.phase !== 'explore') return;
+    if (target === 'brief') {
+      const first = session.graph.nodes[session.graph.entry];
+      this.fieldMessage = first?.speaker === 'npc' && first.briefing ? first.briefing : session.scene.objective;
       this.game();
-    } else if (this.phase === 'deliver') {
-      if (target !== 'deliver') {
-        this.fieldMessage = 'Walk to the marked station to finish.';
-        this.game();
-        return;
-      }
-      this.phase = 'submitted';
-      this.fieldMessage = field.plan.completed;
-      field.complete();
-      this.game();
-      const generation = this.screenGeneration;
-      setTimeout(() => {
-        if (this.isValid && generation === this.screenGeneration && this.session === session) this.settle();
-      }, this.reducedMotion() ? 0 : 400);
+      return;
+    }
+    this.step();
+    if (session.node?.speaker === 'player' && this.lastNpc) {
+      this.playNpc(this.lastNpc, () => this.updateMic());
+      this.updateMic();
     }
   }
 
@@ -687,21 +678,13 @@ export class Quest extends Component {
       card(root, 523 + i * (stepWidth + gap), 183, stepWidth, 6, tint, 3);
     }
 
-    if (this.phase === 'explore' || this.phase === 'deliver' || this.phase === 'submitted') {
-      const field = this.field!;
-      const goal = this.phase === 'explore' ? this.briefRead ? 'speak' : 'brief' : 'deliver';
-      field.setGoal(goal);
-      const headline = this.phase === 'submitted' ? field.plan.completed : this.phase === 'deliver' ? field.plan.deliver
-        : this.briefRead ? `Find ${variant.character}` : `Check the ${field.plan.brief.toLowerCase()}`;
-      const panel = card(root, 39, this.field instanceof FirstPersonField ? 844 : 740, 672, 322, '#1B2E38', 23, '#516B69');
-      text(panel, headline, 28, 29, 610, 60, 38, '#FFEABD', true);
-      text(panel, this.fieldMessage || (goal === 'deliver' ? 'Go to the station with the green light.' :
-        this.field instanceof FirstPersonField ? 'Aim at a nearby target, or tap Guide to walk there.' : 'Tap the marked spot to walk there.'),
-      28, 105, 610, 119, 30, '#E3ECD9', true);
-      if (goal === 'brief') text(panel, scene.objective, 28, 235, 610, 60, 24, '#BBCDC5');
+    if (this.phase === 'explore') {
+      const panel = card(root, 39, this.field instanceof FirstPersonField ? 844 : 740, 672, 252, '#1B2E38', 23, '#516B69');
+      text(panel, `Talk to ${variant.character}`, 28, 22, 610, 60, 38, '#FFEABD', true);
+      text(panel, this.fieldMessage || scene.objective, 28, 96, 610, 104, 30, '#E3ECD9', true);
+      if (!this.fieldMessage) text(panel, `${this.field!.plan.brief} · Optional context`, 28, 202, 610, 33, 22, '#BBCDC5');
       return;
     }
-    this.field?.setGoal('speak');
 
     const caption = card(root, 32, 722, 686, 186, '#131E2F', 27, '#435069');
     const speaker = card(root, 51, 698, 171, 52, '#FFDAA0', 18);
@@ -714,8 +697,9 @@ export class Quest extends Component {
       ? this.lastNpc.line.match(/[A-Za-z]{6,}/g)?.slice(-4).join(' · ') : undefined;
     const spoken = hideTranscript ? 'Listen and respond in your own words.'
       : onScreenPrompt ?? this.voiceCaption ?? keywords ?? this.lastNpc?.line ?? '…';
-    text(caption, spoken, 28, 22, 630, this.voiceBriefing ? 83 : 141, hideTranscript ? 32 : 36, '#FFF9EC', !hideTranscript);
-    if (this.voiceBriefing) text(caption, `Briefing: ${this.voiceBriefing}`, 28, 111, 630, 60, 23, '#C5D7C5');
+    const context = this.repair?.line ?? (this.voiceBriefing ? `Briefing: ${this.voiceBriefing}` : undefined);
+    text(caption, spoken, 28, 22, 630, context ? 83 : 141, hideTranscript ? 32 : 36, '#FFF9EC', !hideTranscript);
+    if (context) text(caption, context, 28, 111, 630, 60, 23, '#C5D7C5');
 
     const node = session.node;
     const canRetry = this.phase === 'waiting' && Boolean(this.lastNpc);
@@ -727,31 +711,34 @@ export class Quest extends Component {
       });
     }
     const upcoming = node?.speaker === 'npc' && node.next ? session.graph.nodes[node.next] : node;
-    const expanded = upcoming?.speaker === 'player' && this.hintVisible && Boolean(upcoming.example);
-    const extra = expanded ? 37 : 0;
+    const extra = upcoming?.speaker === 'player' && this.help ? 89 : 0;
     if (upcoming?.speaker === 'player') {
-      const help = card(root, 40, 922, 670, 127 + extra, '#1D3639', 18, '#49665A');
-      text(help, expanded ? 'Sample reply' : 'What to say', 20, 7, 390, 32, 22, '#FFD395', true);
-      if (!expanded) text(help, upcoming.hint, 20, 44, 630, 68, 25, '#F5EFDC', true);
+      const help = card(root, 40, 922, 670, 74 + extra, '#1D3639', 18, '#49665A');
+      const toggle = (kind: 'hint' | 'example') => {
+        if (this.phase !== 'waiting' && this.phase !== 'npc') return;
+        this.help = this.help === kind ? undefined : kind;
+        this.game();
+      };
+      button(help, this.help === 'hint' ? 'Hide hint' : 'Hint', 20, 9, 304, 56, () => toggle('hint'));
       if (upcoming.example) {
-        button(help, this.hintVisible ? 'Hide example' : 'Example', 492, 3, 157, 40, () => {
-          if (this.phase !== 'waiting' && this.phase !== 'npc') return;
-          this.hintVisible = !this.hintVisible;
-          this.game();
-        });
-        if (expanded) text(help, `“${upcoming.example}”`, 20, 48, 630, 101, 26, '#FFE2AA').node.name = 'Spoken example';
+        button(help, this.help === 'example' ? 'Hide example' : 'Example', 346, 9, 304, 56, () => toggle('example'));
+      }
+      if (this.help === 'hint') text(help, upcoming.hint, 20, 75, 630, 80, 25, '#F5EFDC', true);
+      if (this.help === 'example') {
+        const examples = upcoming.alternate ? `“${upcoming.example}”\n“${upcoming.alternate.example}”` : `“${upcoming.example}”`;
+        text(help, examples, 20, 75, 630, 80, 26, '#FFE2AA').node.name = 'Spoken example';
       }
     }
-    this.status = text(root, this.message, 42, 1171 + extra, 666, 61, 24, '#FFBDA7');
+    this.status = text(root, this.message, 42, 1123 + extra, 666, 61, 24, '#FFBDA7');
     if (this.phase === 'npc' && !this.canInterrupt()) {
-      const listen = card(root, 40, 1058 + extra, 670, 102, '#26364E', 31);
+      const listen = card(root, 40, 1008 + extra, 670, 102, '#26364E', 31);
       text(listen, 'Listen…', 9, 4, 652, 94, 31, '#E5ECF7', true, true);
       return;
     }
-    this.microphone = card(root, 40, 1058 + extra, 670, 102, '#FFA379', 34);
+    this.microphone = card(root, 40, 1008 + extra, 670, 102, '#FFA379', 34);
     this.microphoneText = text(this.microphone, '', 9, 4, 652, 94, 34, '#172231', true, true);
     this.updateMic();
-    if (this.heard) text(root, this.heard, 42, 1232 + extra, 666, 63, 22, '#CAD5E6', false, true);
+    if (this.heard) text(root, this.heard, 42, 1186 + extra, 666, 47, 22, '#CAD5E6', false, true);
     if (this.progress.settings.recordMode === 'hold') {
       this.microphone.on(Node.EventType.TOUCH_START, () => {
         this.held = this.phase === 'waiting' || this.canInterrupt();
@@ -833,6 +820,7 @@ export class Quest extends Component {
   private stopAudio(): void {
     this.audioGeneration++;
     this.voicePending = false;
+    this.repairPlaying = false;
     this.voicePerformance = undefined;
     clearTimeout(this.timer);
     if (this.audio?.isValid) {
@@ -844,7 +832,7 @@ export class Quest extends Component {
   private async capture(): Promise<void> {
     const session = this.session;
     if (!session || (this.phase !== 'waiting' && !this.canInterrupt()) ||
-      (this.phase === 'waiting' && this.voicePending)) return;
+      (this.phase === 'waiting' && this.voicePending && !this.repairPlaying)) return;
     if (this.canInterrupt()) {
       session.advanceNpc();
       this.saveCheckpoint();
@@ -899,7 +887,7 @@ export class Quest extends Component {
     this.microphoneText.string = this.canInterrupt() ? (hold ? 'Hold to jump in' : 'Tap to jump in') : this.phase === 'recording' ?
       `Listening · ${this.remaining}s · ${hold ? 'Release to send' : 'Tap to send'}`
       : this.phase === 'starting' ? 'Opening the microphone…' : this.phase === 'judging' ? 'Checking your reply…'
-        : this.voicePending ? 'Listen…' : action;
+        : this.voicePending && !this.repairPlaying ? 'Listen…' : action;
   }
 
   private processSample(sample: VoiceSample): void {
@@ -912,13 +900,20 @@ export class Quest extends Component {
       if (verdict.pass) {
         this.message = '';
         this.heard = '';
-        this.hintVisible = false;
+        this.help = undefined;
+        this.repair = undefined;
         this.step();
         return;
       }
       this.heard = heardReply(sample.text);
       this.message = verdict.message;
-      if (this.progress.settings.sound) this.soundtrack.play('retry');
+      if (!this.repair) {
+        const repair = this.repair = dialogueRepair(session.variant.character);
+        this.help ??= 'hint';
+        this.repairPlaying = true;
+        this.playVoice(async () => ({ clip: await fetchVoice(repair.audio), key: repair.audio, emotion: 'curious' }),
+          () => this.updateMic(), () => {});
+      }
     }
     this.retryInput();
   }
@@ -929,7 +924,7 @@ export class Quest extends Component {
   }
 
   private saveCheckpoint(): void {
-    if (this.mode === 'official' && this.session && this.weeklyWeek === undefined) this.progress.checkpoint(this.session.snapshot());
+    if (this.mode === 'official' && this.session?.node && this.weeklyWeek === undefined) this.progress.checkpoint(this.session.snapshot());
   }
 
   private settle(): void {
@@ -944,12 +939,18 @@ export class Quest extends Component {
       }
     }
     if (this.progress.settings.sound) this.soundtrack.play('passed');
+    if (!this.reducedMotion()) touchFeedback();
     this.result();
   }
 
   private result(): void {
     const session = this.session!;
     const { scene, variant, result } = session;
+    const choice = result?.responses.find(({ node }) => {
+      const reply = session.graph.nodes[node];
+      return reply?.speaker === 'player' && reply.alternate;
+    });
+    const reaction = choice && result ? session.graph.nodes[result.path[result.path.indexOf(choice.node) + 1]] : this.lastNpc;
     const root = this.surface();
     button(root, '‹ Stages', 40, 64, 129, 60, () => this.leave());
     const hero = card(root, 40, 173, 670, 248, palette.ink, 34);
@@ -960,22 +961,26 @@ export class Quest extends Component {
     }
     text(hero, this.mode === 'official' ? 'Stage cleared' : 'Dialogue finished', 27, 50, 400, 84, 52, palette.white, true);
     text(hero, variant.location, 30, 153, 390, 55, 29, '#CEDCE9');
+    if (reaction?.speaker === 'npc') {
+      const quote = card(root, 40, 538, 670, 129, palette.soft, 18);
+      text(quote, variant.character, 20, 10, 620, 31, 22, palette.green, true);
+      text(quote, `“${reaction.line}”`, 20, 44, 630, 74, 26, palette.ink);
+    }
     if (this.mode === 'official' && result) {
-      text(root, '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars), 42, 458, 666, 106, 68,
+      text(root, '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars), 42, 434, 666, 90, 61,
         palette.ink, true, true);
       const matches = Array.from(new Set(result.responses.flatMap((item) => item.matches))).join(' · ');
-      text(root, `Replies used: ${matches}`, 46, 592, 656, 110, 27, palette.ink);
+      if (matches) text(root, `Replies used: ${matches}`, 46, 680, 656, 110, 27, palette.ink);
       const branches = result.path.filter((id) => /hard|challenge|n1h/.test(id)).length;
-      if (branches) text(root, `Answered ${branches} follow-up questions`, 45, 706, 660, 37, 23, palette.muted);
+      if (branches) text(root, `Answered ${branches} follow-up questions`, 45, 791, 660, 37, 23, palette.muted);
       const history = this.progress.history(scene.level, scene.id);
       const left = scene.variants.filter(({ id }) => !(id in history.cleared)).length;
       const note = this.weeklyWeek !== undefined
         ? this.weeklyWeek === -1 ? 'Stage trial finished' : 'Weekly result saved'
         : left ? `${left} more dialogues to clear here.` : 'All dialogues cleared.';
-      text(root, note, 44, 750, 662, 85, 29, palette.muted);
+      text(root, note, 44, 832, 662, 72, 29, palette.muted);
     } else {
-      text(root, 'Try another scene and respond in your own words.', 45, 516, 660, 105, 32, palette.ink, true);
-      text(root, 'Earn stars by completing speaking stages.', 45, 649, 660, 83, 26, palette.muted);
+      text(root, 'Earn stars by completing speaking stages.', 45, 696, 660, 83, 26, palette.muted);
     }
     button(root, 'Try another dialogue', 40, 921, 670, 88, () => this.begin(scene, this.mode, undefined, undefined, variant.id), true);
     button(root, 'Share challenge', 40, 1128, 670, 69, () => {
@@ -1013,6 +1018,7 @@ export class Quest extends Component {
   private resumeAudio(): void {
     if (this.mission) this.mission.resumeAudio();
     else if (this.session?.node?.speaker === 'npc' && this.phase === 'npc') this.step();
+    else if (this.phase === 'waiting') this.updateMic();
   }
 
   private leave(): void {

@@ -1,4 +1,6 @@
 import { alternateCup, COFFEE } from '../../domain/mission/coffee';
+import { meetingDecision } from '../../domain/mission/meeting';
+import { navigationRoute } from '../../domain/mission/navigation';
 import type { CoffeeId, Target } from '../../domain/mission/maps';
 import type { MissionSession } from '../../domain/mission/session';
 import type { ObjectId } from '../../domain/mission/world-props';
@@ -16,11 +18,12 @@ export function refreshMissionStage(view: FirstPersonStage<Target | ObjectId>, s
       view.setObjectState('object:queue', { light: phase === 'ready' || phase === 'claimed' });
       const expected = ticket?.order ?? COFFEE[session.id as CoffeeId].goal;
       view.setObjectState('object:other-cup', { shown: !world.otherCup, iced: alternateCup(expected).temp === 'iced' });
-      objective = world.edits || rejected || !ticket ? 'counter' : phase === 'carried' ? 'friend' : 'pickup';
+      objective = world.edits || world.otherCup || rejected || !ticket ? 'counter' : phase === 'carried' ? 'friend' : 'pickup';
       break;
     }
     case 'navigation':
-      objective = world.stage === 'landmark' ? 'landmark' : world.stage === 'destination' ? 'destination' : 'guide';
+      objective = world.stage === 'landmark' ? navigationRoute(world).target : world.stage === 'destination' ? 'destination'
+        : world.works?.seen === false ? 'roadworks' : 'guide';
       view.setDoor(world.stage === 'done');
       break;
     case 'shopping':
@@ -28,8 +31,9 @@ export function refreshMissionStage(view: FirstPersonStage<Target | ObjectId>, s
       view.setOrder('bag', world.stage === 'bag' ? 'ready' : world.stage === 'done' ? 'collected' : undefined);
       break;
     case 'meeting':
+      view.setDecisionBoard(meetingDecision(world));
       objective = !world.staffing ? 'support' : world.plan === 'full-friday' ? 'board'
-        : !world.supports ? 'support' : !world.announces ? 'comms' : 'lead';
+        : !world.supports ? world.plan === 'full-tuesday' && !world.calendar ? 'lead' : 'support' : !world.announces ? 'comms' : 'lead';
       break;
   }
   view.setGuidance(session.stars ? undefined : objective);

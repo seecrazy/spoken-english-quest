@@ -10,10 +10,21 @@ const { judge } = await import('../assets/scripts/domain/judge.ts');
 const { loadDialog } = await import('../assets/scripts/domain/dialog.ts');
 const { LEVELS, ROUND_LIMIT, STAGES_PER_LEVEL, STAGE_COUNT } = await import('../assets/scripts/domain/model.ts');
 const { dialogueVoiceFallback, RECORDED_CUES } = await import('../assets/scripts/ui/voice-lines.ts');
+const { PILOT_VOICES } = await import('../assets/scripts/domain/follow-up-prompts.ts');
 const root = new URL('../assets/resources/levels/', import.meta.url);
 const audio = new URL('../assets/voice_core/', import.meta.url);
 const assets = new URL('../assets/', import.meta.url);
 const packages = readdirSync(assets).filter((name) => /^voice_[a-c][12]_[123]$/.test(name));
+const voiceIndexFile = new URL('resources/npc-voices.json', assets);
+const voiceIndex = existsSync(voiceIndexFile) ? JSON.parse(readFileSync(voiceIndexFile, 'utf8')) : {};
+const bundledVoices = new Map();
+for (const [id, path] of Object.entries(voiceIndex)) {
+  assert.match(path, /^voice_npc_\d+\/[0-9a-f]{24}$/);
+  const url = new URL(`${path}.mp3`, assets);
+  assert(existsSync(url) && existsSync(new URL(`${path}.mp3.meta`, assets)), `Missing shared voice asset for ${id}`);
+  bundledVoices.set(id, url);
+}
+const cuePath = (id) => bundledVoices.get(id) ?? new URL(`cast/voice/${id.slice(4)}.mp3`, assets);
 function bundleFor(id) {
   const [level, number] = id.split('_');
   return contentBundle(level, Number(number));
@@ -53,7 +64,8 @@ function validatePath(graph, id, roundCount, path, visited) {
     assert(!previousExamples.includes(node.example.trim().toLowerCase()), `Repeated sample in turn ${id}: ${node.example}`);
   }
   const targets = node.speaker === 'npc' ? [node.next]
-    : typeof node.onPass === 'string' ? [node.onPass] : [node.onPass.good, node.onPass.ok];
+    : [...(typeof node.onPass === 'string' ? [node.onPass] : [node.onPass.good, node.onPass.ok]),
+      ...(node.alternate ? [node.alternate.next] : [])];
   for (const target of targets) {
     assert(graph.nodes[target], `Missing target from ${id}`);
     assert.notEqual(graph.nodes[target].speaker, node.speaker, `Expected speakers to alternate at ${id}`);
@@ -104,14 +116,14 @@ for (const level of LEVELS) {
             if (recorded.audio.startsWith('cue:')) {
               assert.equal(RECORDED_CUES[recorded.audio.slice(4)], recorded.line);
             } else borrowed.push({ fallback: recorded, source: node.audio });
-            if (existsSync(new URL(`cast/voice/${node.audio.slice(4)}.mp3`, assets))) {
+            if (existsSync(cuePath(node.audio))) {
               availableFollowUpAudio.add(node.audio);
             }
             continue;
           }
           assert(node.line.trim() && node.audio.startsWith(`${variant.id}_`));
           assert(!clips.has(node.audio), `Duplicate clip id ${node.audio}`);
-          const path = new URL(`${node.audio}.mp3`, locate(node.audio, audio));
+          const path = bundledVoices.get(node.audio) ?? new URL(`${node.audio}.mp3`, locate(node.audio, audio));
           if (existsSync(path)) {
             availableClips.add(node.audio);
             originals.set(node.audio, { line: node.line, character: variant.character });
@@ -138,6 +150,11 @@ for (const level of LEVELS) {
           assert(duration <= ROUND_LIMIT[level], `Example exceeds ${ROUND_LIMIT[level]} seconds at 120 words/minute in ${variant.id}: ${node.example}`);
           const verdict = judge(level, { text: node.example, duration }, expect, scene.synonymGroups);
           assert(verdict.pass, `Example failed in ${variant.id}: ${node.example} (${verdict.message})`);
+          if (node.alternate) {
+            const alternate = judge(level, { text: node.alternate.example, duration }, expect, scene.synonymGroups);
+            assert(alternate.pass && node.alternate.whenMatched.some((phrase) => alternate.matches.includes(phrase)), `Invalid alternate reply in ${variant.id}`);
+            assert(!node.alternate.whenMatched.some((phrase) => verdict.matches.includes(phrase)), `Both examples lead to the alternate reply in ${variant.id}`);
+          }
           if (expect.digits) {
             assert(Number.isInteger(expect.digits.length) && expect.digits.length > 0);
             assert(expect.digits.label.trim());
@@ -158,18 +175,21 @@ for (const { fallback, character, source } of borrowed) {
 }
 const files = [audio, ...packages.map((name) => new URL(name + '/', assets))].flatMap((folder) =>
   existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.mp3')) : []);
-assert.deepEqual(new Set(files.map((name) => name.slice(0, -4))), availableClips);
-for (const name of Object.keys(RECORDED_CUES)) {
-  assert(existsSync(new URL(`cast/voice/${name}.mp3`, assets)), `Missing recorded cue ${name}`);
-}
+for (const name of files) assert(clips.has(name.slice(0, -4)), `Unrecognized recording ${name}`);
+const sharedCues = Object.keys(RECORDED_CUES).map((name) => `cue:${name}`);
+for (const name of sharedCues) assert(existsSync(cuePath(name)), `Missing recorded cue ${name}`);
+const pilotAudio = PILOT_VOICES.map(({ audio }) => cuePath(audio));
+const availablePilotAudio = pilotAudio.filter((path) => existsSync(path));
+const expectedVoices = new Set([...clips, ...followUpAudio, ...PILOT_VOICES.map(({ audio }) => audio), ...sharedCues]);
+for (const id of bundledVoices.keys()) assert(expectedVoices.has(id), `Unrecognized shared voice ${id}`);
 if (requireAudio) {
+  if (bundledVoices.size) assert.deepEqual(new Set(bundledVoices.keys()), expectedVoices);
   const toGenerate = [...clips].filter((clip) => !availableClips.has(clip))
-    .concat([...followUpAudio].filter((clip) => !availableFollowUpAudio.has(clip)));
+    .concat([...followUpAudio].filter((clip) => !availableFollowUpAudio.has(clip)),
+      PILOT_VOICES.filter((_, index) => !existsSync(pilotAudio[index])).map(({ audio }) => audio));
   assert(!toGenerate.length, `Missing ${toGenerate.length} NPC audio files (first: ${toGenerate.slice(0, 3).join(', ')}). Run the configured TTS generator.`);
-  const recordings = [
-    ...files.map((name) => new URL(name, locate(name, audio))),
-    ...[...availableFollowUpAudio].map((id) => new URL(`cast/voice/${id.slice(4)}.mp3`, assets)),
-  ];
+  const recordings = [...new Set([...expectedVoices].map((id) => id.startsWith('cue:') ? cuePath(id).href
+    : (bundledVoices.get(id) ?? new URL(`${id}.mp3`, locate(id, audio))).href))].map((href) => new URL(href));
   for (let index = 0; index < recordings.length; index += 8) {
     await Promise.all(recordings.slice(index, index + 8).map(async (file) => {
       const path = fileURLToPath(file);
@@ -184,4 +204,4 @@ if (requireAudio) {
     }));
   }
 }
-console.log(`${STAGE_COUNT} English stages · ${scenes} playable scenes · ${variants} variants · ${responseNodes} response nodes · ${availableClips.size}/${clips.size} original NPC clips · ${reusablePrompts} original cue fallbacks · ${availableFollowUpAudio.size}/${followUpAudio.size} dedicated follow-up clips (recorded coverage for all)`);
+console.log(`${STAGE_COUNT} English stages · ${scenes} playable scenes · ${variants} variants · ${responseNodes} response nodes · ${availableClips.size}/${clips.size} original NPC clips · ${reusablePrompts} original cue fallbacks · ${availableFollowUpAudio.size}/${followUpAudio.size} dedicated follow-up clips · ${availablePilotAudio.length}/${pilotAudio.length} dedicated pilot clips`);

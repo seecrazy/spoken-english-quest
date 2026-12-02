@@ -10,6 +10,9 @@
 
 ### 第一人称场景
 
+- 咖啡店、街区和会议室由 `isImmersiveMission` 启用较高的第一人称视窗。`MissionGame` 根据互动状态切换单行目标和对话面板，`stage.ts` 同步移动引导与摇杆。`MapSpec.face` 控制入场视线方向。
+- `navigation.ts` 以可选的 `works` 字段保存施工告示、转向和地标的确认进度。新街区任务使用 `STREET_WITH_WORKS` 的障碍和热区，旧快照继续使用原地图。施工护栏由 `propMesh` 建模，主建筑沿用原静态网格。`meetingDecision()` 提供 3D 白板标记、指示灯和近距离读数。
+- `content/pilot-voices.tsv` 配置三段试玩的专用英文配音。运行 `npm run compile:content` 更新查找表，再运行 `npm run generate:styletts` 和 `python3 tools/prepare-voice-motion.py`。加载时优先采用包内的专用录音，已有通用录音和完整字幕也能支撑任务流程。
 - `scenery.ts` 在墙边和家具占位内补候客长椅、陈列、工作台设备和摊棚。沿用原网格的行走边界，静态细节仍并入地图网格。全布局网格的顶点预算由浏览器回归检查。
 - `assets/scripts/domain/mission/world-props.ts` 定义主题物件、地图坐标和简短情景表达。普通物件的任务信息由 `Quest` 从活动台本提供。专属地图的取餐号码、库存、证据和审批状态由 `object-readings.ts` 从 `MissionSession` 读取。新增位置时运行全布局可达性测试。
 - `stage.ts` 支持投影命中近处物件、分页 **Places** 和 **Notebook**。笔记只保存已发现的物件 ID，存储键前缀为 `eqg_scene_notes_v1:`，按地图或变体分开。打开笔记会重新读当前状态。取物动作仍以当前物理位置和任务状态校验。接触后目标变化时，点击 **Guide** 会记住新目标并在动作结束后出发。`props-art.ts` 按功能构建低面数交互模型。
@@ -23,7 +26,7 @@
 - `assets/scripts/domain/mission/expression.ts` 维护六套表情、头部角度和动作节奏。普通台本可用 NPC 节点的 `expression` 覆盖默认选取，许可值为 `calm`、`curious`、`friendly`、`serious`、`sad`、`surprised`。默认按实际口播台词选择。A1-16 的两个开场在内容生成器中指定了表情，已生成的录音无需替换。
 
 - `maps.ts` 定义每张地图的可行走区域、出生点、角色热区及 `variant`。`variant` 决定关卡入口和可复用的原台本语音。`navigation.ts` 负责问路、复述、地标和到达。`shopping.ts` 负责价格、数量、预算、付款和取货。
-- 练习与正式任务都只接收麦克风识别结果。普通对话用 **What to say** 显示 `hint`，**Example** 展开节点的 `example`。专属任务用当前世界状态的 `guidance()` 生成目标和例句。普通对话和专属任务的提示均可免费查看。独立完成是专属地图部分三星目标的条件，专属地图只在展开例句时记录提示使用。玩家在走近角色后听 NPC 语音，随后用麦克风作答。没有识别服务时入口说明设备限制。
+- 练习与正式任务都只接收麦克风识别结果。普通对话的 **Hint** 显示 `hint`，**Example** 展开节点的 `example`。专属任务用当前世界状态的 `guidance()` 生成目标和例句。普通对话和专属任务的提示均可免费查看。独立完成是专属地图部分三星目标的条件，专属地图只在展开例句时记录提示使用。玩家在走近角色后听 NPC 语音，随后用麦克风作答。没有识别服务时入口说明设备限制。
 - `content/basic-follow-ups.tsv` 定义 A1、A2 每套变体的追加问题和关键词。更新后运行 `npm run compile:content`。`npm run check:content` 检查每条路径上的例句是否重复，按每分钟 120 个英文词估算能否在录音时限内读完，并调用正式判定。`npm run test:runtime` 遍历所有分支，另外验证用 Example 完成七张专属地图的口语步骤。追问使用共享录音时，计划问题会显示在字幕主区域。
 - 咖啡订单确认接受肯定回答或完整复述。修改字段时保留草稿等待再次确认。相同音频不会在重试中自动连播，可主动点 Replay。[Heard] 转写回显保存在当前界面内存中，切换互动时清除。
 - `eqg_tasks_v1` 按专属地图和模式保存位置、世界快照、制作进度和任务最佳星数。正式任务成绩同时写入该变体的主线榜。`eqg_progress_v1` 的数据版本为 2，读取旧版统计并保留原已开放级别。普通场景在完成语音后可以保存待交付状态，重新进入后再交付计分。
@@ -79,11 +82,12 @@ Use case: stylized-concept. Asset type: isolated 3-column by 2-row production en
 
 ## 内容和语音
 
+- NPC 录音由 `npm run generate:styletts` 统一生成。通过 `EQG_STYLETTS_URL` 或 `--url` 指定 StyleTTS2 Gradio 地址。工具按台词、预设音色和语速共享录音，在 `build/styletts-cache` 保存可续用的 WAV 与 MP3。常用台词与试玩短句放在小型语音分包中，其余录音按字节分包。输出为 `assets/voice_npc_*` 和 `assets/resources/npc-voices.json`。提交新的语音资源前运行 `python3 tools/prepare-voice-motion.py` 和 `npm run check:content -- --require-audio`。
 - `content/*.tsv` 保存 109 关原始提纲、70 组进阶情景案例及扩轮提问。`npm run compile:content` 重建 389 个 JSON 台本并更新 11 个手写台本的轮数及扩轮配置。扩轮描述由 `follow-ups.ts` 展开并插入原结尾之前。已存在的节点 ID 保持可识别，版本 1 续玩点会迁移到版本 2。
-- 台本改动时执行 `npm run check:content` 和 `npm run test:runtime`。前者检查每轮参考句和录音资源，后者从音频结束事件逐步驱动真实状态机，覆盖 2,121 条完整路径的重试、续玩、评分及解锁。`npm run test:browser` 额外验证实际构建输出、全部资源包及触控口语流程。
+- 台本改动时执行 `npm run check:content` 和 `npm run test:runtime`。前者检查每轮参考句和录音资源，后者从音频结束事件逐步驱动真实状态机，覆盖 2,122 条完整路径的重试、续玩、评分及解锁。`npm run test:browser` 额外验证实际构建输出、全部资源包及触控口语流程。
 - `voice-lines.ts` 负责配音回退。扩展台本的 `recorded` 指向同角色、同英文台词的云端录音，或 `cast/voice` 内的完整短句。简报单独提供情景事实。`node tools/prepare-voice-cues.mjs` 从已有录音重建短句。
-- `npm run generate:audio` 优先调用腾讯云，额度耗尽时调用 Azure Speech。按 `--only` 或 `--select` 选取局部音频，`--missing-only` 保留现有文件。扩展内容的许多固定话题由多个场景共享录音，内容校验会检查发音角色和台词匹配。 [Azure Speech 合成接口](https://learn.microsoft.com/zh-cn/azure/ai-services/speech-service/rest-text-to-speech)
-- 执行 `npm run generate:audio -- --select 'followup-.*' --missing-only` 补齐专属扩轮录音。新增提问使用 `follow-up-prompts.tsv`，已有录音回退来自 `follow-up-recorded.tsv`。专属录音缺失时，字幕显示听到的录音和具体英文任务，麦克风与判定照常工作。
+- Web 和微信构建会跳过已由共享语音分包接管的旧录音。`npm run generate:audio` 仍可维护旧的腾讯云或 Azure Speech 录音。口型和字幕继续使用原台词 ID。
+- 新增扩轮提问使用 `follow-up-prompts.tsv`，已有录音回退来自 `follow-up-recorded.tsv`。专属录音缺失时，字幕显示听到的录音和具体英文任务，麦克风与判定照常工作。
 - 俯视模式的场景图和 NPC 头像在 `assets/world_art/illustrations`，平台图标在 `content/brand/app-icon.png`，分享卡在 `platform/wechat/share.jpg`。
 
 ## 场景动效

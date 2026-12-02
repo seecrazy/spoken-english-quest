@@ -33,8 +33,8 @@ export interface Cue { label: string; speech: string }
 const fields = ['drink', 'size', 'temp'] as const;
 const variants: Record<keyof Order, [string, Order[keyof Order]][]> = {
   drink: [['latte', 'latte'], ['americano', 'americano'], ['tea', 'tea']],
-  size: [['small', 'small'], ['medium', 'medium'], ['regular', 'medium'], ['large', 'large']],
-  temp: [['iced', 'iced'], ['ice', 'iced'], ['cold', 'iced'], ['hot', 'hot']],
+  size: [['small', 'small'], ['smallest', 'small'], ['medium', 'medium'], ['regular', 'medium'], ['large', 'large'], ['largest', 'large']],
+  temp: [['iced', 'iced'], ['ice', 'iced'], ['cold', 'iced'], ['chilled', 'iced'], ['hot', 'hot']],
 };
 
 export const startCoffee = (): CoffeeState => ({
@@ -89,9 +89,11 @@ function parseFields(text: string): { draft: Draft; conflicts: (keyof Order)[]; 
 }
 
 function prompt(draft: Draft): Reply {
-  if (!draft.drink) return line('What would you like to drink?', 'Order a latte, americano, or tea.');
-  if (!draft.size) return line('Sure. What size would you like?', 'Tell the barista what size you want.');
-  if (!draft.temp) return line('Would you like it hot or iced?', 'Say whether you want it hot or iced.');
+  const known = [draft.size, draft.temp, draft.drink].filter(Boolean).join(' · ');
+  const prefix = known ? `Noted ${known}. ` : '';
+  if (!draft.drink) return line('What would you like to drink?', prefix + 'Choose a latte, americano, or tea.');
+  if (!draft.size) return line('Sure. What size would you like?', prefix + 'Tell me the cup size.');
+  if (!draft.temp) return line('Would you like it hot or iced?', prefix + 'Tell me the temperature.');
   return line(`A ${englishOrder(draft as Order)}. Is that right?`, 'Say “Yes, please,” or repeat the order to confirm.');
 }
 
@@ -143,8 +145,12 @@ export function coffeeSpeech(state: CoffeeState, target: Target, speech: string)
     state.draft = {};
     return line('I will keep your original order.', 'Your earlier order is still active.');
   }
-  const { draft, conflicts, excluded } = parseFields(text);
+  const { draft, conflicts, excluded } = parseFields(text.replace(/\bregular milk\b/g, 'milk'));
   if (conflicts.length) {
+    if (!state.ticket || state.edits) {
+      state.draft = { ...state.draft, ...draft };
+      for (const field of conflicts) delete state.draft[field];
+    }
     const only = conflicts[0];
     return line(only === 'temp' ? 'Iced or hot?' : only === 'size' ? 'What size?' : 'Which drink?',
       'I heard two options. Repeat just one.');
@@ -247,6 +253,7 @@ export function coffeeCues(state: CoffeeState, id: CoffeeId, target: Target): Cu
       return [suggest(goal.temp), suggest(alternate)];
     }
   }
+  if (state.draft.size || state.draft.temp) return [{ label: 'Name the drink', speech: `A ${goal.drink}, please.` }];
   const other: Order = { ...goal, temp: goal.temp === 'iced' ? 'hot' : 'iced' };
   return [
     { label: `Order ${describe(goal)}`, speech: `Could I get a ${englishOrder(goal)}?` },

@@ -4,7 +4,7 @@
 
 # 英语口语闯情关 · Speaking Quest
 
-一款用英语开口推进任务的第一人称 3D 闯关游戏。走到 NPC 身边听问题，用麦克风回答，再到场景里的交付点完成任务。游戏内使用英文，支持网页预览和微信小游戏。
+一款用英语开口推进任务的第一人称 3D 闯关游戏。走到 NPC 身边就可以开始对话，线索可按需探索。普通对话随角色道别结束，专属地图还需要在场景中完成取货、交付或确认路线。游戏内使用英文，支持网页预览和微信小游戏。
 
 3D 角色采用统一的 4 头身，建筑和家具共用场景模数。NPC 的眉眼、嘴角和头部姿态随对话变化，口型跟随原录音重音。脚步与落脚同步，拿取、递物和开门在手接触时更新道具状态。
 
@@ -24,11 +24,12 @@
 
 ¹ 每套情景按一条完整路径计算。计入替代分支共有 14,801 个回应节点。
 
-- **用麦克风完成对话。** **What to say** 显示表达目标，**Example** 展开参考句。玩家可以重听 NPC 录音，并用 **Heard** 查看自己的识别结果。
+- **用麦克风完成对话。** 按需点 **Hint** 查看表达目标、点 **Example** 展开参考句。玩家可以重听 NPC 录音，并用 **Heard** 查看重试时的识别结果。
 - **从物件找线索。** 近处可以轻点价签、小票、目录、日历和排班表。**Notebook** 保存看过的物件，重新打开时会读出当前状态。
 - **按当前问题练习。** **Example** 展开这一轮可说的完整英文回答。每轮继续使用麦克风。A1、A2 的追问随情景变化，进阶例句包含当前议题、事实或可复查的条件。
 - **开口会改变下一步。** 进阶对话根据回答进入不同分支，再练习核对证据、比较方案和限定结论。答错可从当前轮重试。
 - **在地图里交付。** 七张专属任务地图支持问路、点单、取货和会议协商。对应关卡的 **Dialogue stage** 入口提供完整轮数的对话版，专属任务按场景目标和实际互动结算。
+- **试玩三段第一人称任务。** 咖啡店会记住点单信息并追问缺项。街区施工后要确认绕行路线。会议室白板随口头提案、复查日期和批准更新。探索时底部显示一行当前目标，开始对话时展开麦克风和 **Example**。
 - **从适合的级别练起。** **Speaking practice** 可试玩已选情景。正式闯关记录星级和收集进度，按顺序解锁。正式对话支持续玩。
 
 ### 操作
@@ -60,12 +61,13 @@ npm run preview
 | 命令 | 验证范围 |
 | --- | --- |
 | `npm test` | 判定、录音状态、存档、地图任务和全量关卡回归 |
-| `npm run test:runtime` | 用真实状态机走完 400 关的 2,121 条路径，核对续玩、结算、解锁及各布局的 3D 避障和目标可达性 |
+| `npm run test:runtime` | 用真实状态机走完 400 关的 2,122 条路径，核对续玩、结算、解锁及各布局的 3D 避障和目标可达性 |
 | `npm run check:content` | 台本、英文例句、分支长度和 NPC 录音覆盖 |
 | `npm run check:types` | TypeScript 与 Cocos 类型 |
 | `npm run test:browser` | 在 Chromium 中核对关卡语音和网格预算，验证表情联动、眨眼、触屏移动、取杯与交付接触帧、开门、A1 通关、C2 续玩及俯视模式 |
+| `npm run test:browser:fresh` | 重建网页产物，并通过独立的本地预览服务运行浏览器回归 |
 
-浏览器测试需先运行 `npx playwright install chromium`，并保持 `npm run preview` 运行。可以用 `EQG_CHROME` 指定本机 Chromium 或 Chrome 路径。测试通过模拟麦克风转写提交回答，并加载和播放实际 NPC 录音。
+先运行 `npx playwright install chromium`。可以用 `EQG_CHROME` 指定本机 Chromium 或 Chrome 路径。`test:browser` 使用已启动的 `npm run preview`，`test:browser:fresh` 自动启动预览。测试通过模拟麦克风转写提交回答，并加载和播放实际 NPC 录音。
 
 ## 开发与贡献
 
@@ -73,17 +75,17 @@ npm run preview
 | --- | --- |
 | `content/` | 关卡提纲、进阶案例、扩轮提问和录音映射 |
 | `assets/resources/levels/` | A1 前 10 关和 B2 首关的手写台本 |
-| `assets/voice_*/` | 按级别分包的生成台本和专属录音，以及 `voice_core` 基础录音分包 |
+| `assets/voice_*/` | 按级别分包的生成台本，以及 `voice_npc_*` 共享 NPC 录音分包 |
 | `assets/scripts/domain/` | 对话状态机、判定、存档和地图规则 |
 | `assets/scripts/ui/` | Cocos 界面、第一人称场景、俯视场景和资源加载 |
 | `tests/`、`tools/` | 回归测试、内容编译和平台构建工具 |
 
 改动内容源后运行 `npm run compile:content`，提交对应的生成台本，并运行内容和运行时测试。报告关卡问题时请附上级别、关号、变体名、出错轮次，以及 **Heard** 显示的内容。可以使用虚构的个人信息复现。
 
-NPC 录音随项目打包。录音生成依赖 FFmpeg 和 `tencentcloud-sdk-python-tts`。工具优先使用腾讯云，额度耗尽时使用已配置的 Azure Speech。凭证由开发机环境变量提供，生成流程详见 [开发交接](docs/HANDOFF.md#内容和语音)。
+NPC 录音随项目打包。全量配音使用开发机可访问的 StyleTTS2 服务与 FFmpeg，玩家直接从游戏资源包加载录音。开发时用 `EQG_STYLETTS_URL` 指定服务地址。生成流程详见 [开发交接](docs/HANDOFF.md#内容和语音)。
 
 ```sh
-npm run generate:audio -- --select 'followup-.*' --missing-only
+npm run generate:styletts
 python3 tools/prepare-voice-motion.py
 npm run check:content -- --require-audio
 ```

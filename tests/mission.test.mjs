@@ -5,6 +5,7 @@ import { MissionSession, MissionStore, missionIds } from '../assets/scripts/doma
 import { Progress } from '../assets/scripts/domain/progress.ts';
 import { missionReading, takeMissionObject } from '../assets/scripts/domain/mission/object-readings.ts';
 import { missionObjects } from '../assets/scripts/domain/mission/world-props.ts';
+import { meetingDecision } from '../assets/scripts/domain/mission/meeting.ts';
 
 function standAt(session, target) {
   session.clearInteraction();
@@ -65,10 +66,12 @@ test('the visible Example can drive each of the seven speaking missions to compl
 
   for (const id of ['street', 'mall']) {
     const session = new MissionSession(id, 'practice');
+    if (id === 'street') standAt(session, 'roadworks');
     standAt(session, 'guide');
     for (let step = 0; step < 3; step++) example(session);
-    standAt(session, 'landmark');
-    assert.equal(session.interact('landmark', true), true);
+    const landmark = id === 'street' ? 'detour' : 'landmark';
+    standAt(session, landmark);
+    assert.equal(session.interact(landmark, true), true);
     standAt(session, 'destination');
     assert.equal(session.interact('destination', true), true);
     assert.ok(session.stars, id);
@@ -197,7 +200,7 @@ test('meeting evidence feeds spoken approvals, while the directory keeps navigat
   say(m, 'Please confirm the plan.');
   assert.ok(m.stars);
   const s = new MissionSession('street', 'practice');
-  assert.match(read(s, 'directory').lines.join(' '), /Library.*Bakery/);
+  assert.match(read(s, 'directory').lines.join(' '), /Library.*Flower Shop/);
   assert.equal(s.world.stage, 'ask');
   standAt(s, 'destination');
   s.interact('destination', true);
@@ -366,6 +369,11 @@ test('A1 map tasks appear under the intended dialogue scenes', () => {
 for (const [id, place, correct, wrong] of [['street', 'library', 'left', 'right'], ['mall', 'exit', 'right', 'left']]) {
   test(`${id} requires spoken directions, a landmark, and arrival on foot`, () => {
     let s = new MissionSession(id, 'official');
+    if (id === 'street') {
+      const saved = s.snapshot();
+      delete saved.world.works;
+      s = new MissionSession(id, 'official', saved);
+    }
     standAt(s, 'destination');
     s.interact('destination', true);
     assert.equal(s.stars, undefined);
@@ -396,6 +404,66 @@ for (const [id, place, correct, wrong] of [['street', 'library', 'left', 'right'
     assert.equal(s.stars, id === 'street' ? 1 : 3);
   });
 }
+
+test('street works require the notice, retain a partial spoken route on resume, and unlock the flower shop route', () => {
+  let session = new MissionSession('street', 'official');
+  const notice = session.map.spots.find((spot) => spot.id === 'roadworks');
+  assert.equal(walkable(session.map, notice), false);
+  standAt(session, 'guide');
+  assert.equal(session.acceptsSpeech(), false);
+  standAt(session, 'roadworks');
+  standAt(session, 'guide');
+  say(session, 'Do you know the way to the library?');
+  assert.match(session.reply.line, /lane by the bakery is closed/);
+  say(session, 'That is right. I pass the florist.');
+  assert.equal(session.world.stage, 'turn');
+  assert.equal(session.world.works.turned, undefined);
+  assert.equal(session.world.works.namedShop, true);
+  session = new MissionSession('street', 'official', session.snapshot());
+  standAt(session, 'guide');
+  say(session, 'I take a right.');
+  assert.equal(session.world.stage, 'close');
+  say(session, 'Got it, thanks!');
+  standAt(session, 'landmark');
+  session.interact('landmark', true);
+  assert.equal(session.world.stage, 'landmark');
+  standAt(session, 'detour');
+  session.interact('detour', true);
+  standAt(session, 'destination');
+  session.interact('destination', true);
+  assert.ok(session.stars);
+});
+
+test('the cafe holds a partial order and asks only for its missing size', () => {
+  const session = new MissionSession('cafe', 'practice');
+  standAt(session, 'counter');
+  say(session, 'Can I get a latte over ice?');
+  assert.deepEqual(session.world.draft, { drink: 'latte', temp: 'iced' });
+  assert.match(session.reply.line, /What size/);
+  assert.match(session.reply.note, /iced · latte/);
+  say(session, 'Regular milk is fine.');
+  assert.equal(session.world.draft.size, undefined);
+  say(session, 'The smallest cup, please.');
+  assert.match(session.reply.line, /small iced latte/);
+  say(session, 'Sounds good.');
+  assert.deepEqual(session.world.ticket.order, { drink: 'latte', size: 'small', temp: 'iced' });
+});
+
+test('meeting decision reflects evidence, a limited rollout, the Friday update and spoken sign-off', () => {
+  const session = new MissionSession('meeting', 'official');
+  standAt(session, 'support');
+  standAt(session, 'comms');
+  standAt(session, 'board');
+  say(session, 'A full launch needs thirty tickets. Instead, let’s do a limited rollout on Friday with eight.');
+  assert.deepEqual(meetingDecision(session.world), { plan: 'pilot-friday', title: 'Pilot · Fri', demand: 8,
+    capacity: 12, supports: true, announces: false, review: undefined, signed: false });
+  say(session, 'We can email a progress report to clients on Friday.');
+  standAt(session, 'lead');
+  say(session, 'Let’s check back on Wednesday.');
+  say(session, 'Could you sign off on the plan?');
+  assert.equal(meetingDecision(session.world).review, 'Wednesday');
+  assert.equal(meetingDecision(session.world).signed, true);
+});
 
 test('convenience store quotes the chosen product and requires payment before collection', () => {
   let s = new MissionSession('store', 'official');

@@ -15,6 +15,7 @@ export interface PhraseSet {
   label: string;
   any: string[];
   followingWords?: number;
+  affirmative?: true;
 }
 export interface Expectation {
   minSeconds: number;
@@ -44,7 +45,10 @@ export interface PlayerLine {
 }
 export type Line = NpcLine | PlayerLine;
 export type NpcNode = NpcLine & { next: string | null };
-export type PlayerNode = PlayerLine & { onPass: string | Record<Quality, string> };
+export type PlayerNode = PlayerLine & {
+  onPass: string | Record<Quality, string>;
+  alternate?: { whenMatched: string[]; example: string; next: string };
+};
 export type DialogNode = NpcNode | PlayerNode;
 export interface Graph {
   entry: string;

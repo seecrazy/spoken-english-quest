@@ -43,11 +43,41 @@ test('a failed response retries the same node and carries the retry after resume
   assert.equal(restored.result.responses.length, 6);
 });
 
+test('key orders, directions and prices use the affirmed detail after a correction', () => {
+  const cases = [
+    ['A1_04', 0, "I would not like a latte, please.", 'Could I get a flat white?'],
+    ['A1_03', 1, 'I turn left, actually I turn right.', 'Not right, I turn left.'],
+    ['A1_03', 1, 'I turn right instead of left.', 'I turn left instead of right.'],
+    ['A1_05', 1, 'It is not two dollars.', "It's two bucks."],
+    ['A1_05', 1, 'It costs 2.50 dollars.', 'Three dollars. I mean $2.00.'],
+  ];
+  for (const [id, index, wrong, correct] of cases) {
+    const scene = readScene(id);
+    const turn = scene.variants[0].dialog.filter(({ speaker }) => speaker === 'player')[index];
+    assert.equal(judge('A1', sample(wrong), turn.expect, scene.synonymGroups).pass, false, wrong);
+    assert.equal(judge('A1', sample(correct), turn.expect, scene.synonymGroups).pass, true, correct);
+  }
+});
+
 test('a short recognized beginner answer can pass without lowering advanced minimums', () => {
   const expected = { minSeconds: 0.65, phrases: [{ label: 'Confirm the choice', any: ['yes'] }] };
   assert.equal(judge('A1', sample('Yes.', 0.32), expected, {}).pass, true);
   assert.equal(judge('A2', sample('No.', 0.32), expected, {}).pass, false);
   assert.equal(judge('B2', sample('Yes.', 0.32), expected, {}).pass, false);
+});
+
+test('airport saves made before spoken choices resume on their original route', () => {
+  const variant = a1.variants[1];
+  const game = new Session(a1, variant);
+  game.advanceNpc();
+  game.respond(sample("I'm Jamie."));
+  game.advanceNpc();
+  game.respond(sample('No, I am not.'));
+  const saved = game.snapshot();
+  assert.equal(saved.node, 'n4_other');
+  saved.node = saved.path[saved.path.length - 1] = 'n4';
+  delete saved.responses.at(-1).alternate;
+  assert.deepEqual(new Session(a1, variant, saved).snapshot(), saved);
 });
 
 test('both B2 branches remain stable after restoring, with eight judged rounds', () => {

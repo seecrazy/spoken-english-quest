@@ -1,5 +1,5 @@
 import { Graphics, Node, UITransform, Vec3 } from 'cc';
-import type { EventTouch, Label } from 'cc';
+import type { EventTouch } from 'cc';
 import { fieldPlan } from '../../domain/mission/field';
 import type { FieldPlan, FieldSpot, FieldTarget } from '../../domain/mission/field';
 import { route } from '../../domain/mission/maps';
@@ -47,9 +47,6 @@ export class FieldMap {
   private readonly player: MapActor;
   private readonly host: MapActor;
   private readonly ink: Graphics;
-  private readonly markers = new Map<FieldTarget, Label>();
-  private readonly lamp: Node;
-  private readonly ticket: Node;
   private readonly plant: Node;
   private readonly theme: string;
   private readonly layers: { node: Node; floor: number }[];
@@ -63,8 +60,6 @@ export class FieldMap {
   private stride = 0;
   private firstStep = true;
   private time = 0;
-  private goal: FieldTarget = 'brief';
-  private filedAt?: number;
 
   constructor(root: Node, theme: string, variant: string, character: string,
     reduced: boolean, canMove: () => boolean, reached: (spot: FieldTarget) => void) {
@@ -94,24 +89,17 @@ export class FieldMap {
     this.layers.push(this.playerLayer);
     this.sortDepth();
 
-    const objective = this.plan.spots.find((spot) => spot.id === 'deliver')!;
-    this.lamp = card(this.root, (objective.x + 0.68) * CELL, (objective.y - 0.02) * CELL, 13, 13, '#CDEA99', 6, '#F1FFD7');
-    this.lamp.active = false;
-    this.ticket = frame(this.root, 'Filed outcome', (objective.x + 0.1) * CELL, (objective.y - 0.07) * CELL, 44, 44);
-    const slip = card(this.ticket, 5, 6, 30, 31, '#FFF0C1', 6, '#B28A55');
-    placeWorldSprite(this.ticket, this.plan.style === 'counter' ? 'props/parcel' : 'props/clipboard', 1, 1, 43, 42,
-      () => { slip.active = false; });
-    this.ticket.active = false;
-
     for (const spot of this.plan.spots) {
-      const label = spot.id === 'speak' ? character : spot.id === 'brief' ? this.plan.brief : this.plan.deliver;
+      const label = spot.id === 'speak' ? character : this.plan.brief;
       const x = (spot.x + 0.5) * CELL;
       const y = (spot.y + 0.5) * CELL;
       const area = frame(this.root, `Field ${spot.id}`, x - 48, y - 33, 96, 64);
       const plate = spot.id === 'speak'
         ? card(this.root, x + (spot.x < 6 ? 32 : -128), y - 20, 96, 30, '#233C3B', 7, '#A58D60')
         : card(area, 0, 34, 96, 30, '#233C3B', 7, '#A58D60');
-      this.markers.set(spot.id, text(plate, label, 3, 2, 90, 26, 16, '#FFEAC3', true, true));
+      const speaking = spot.id === 'speak';
+      text(plate, label, 3, 2, 90, 26, 16, speaking ? '#FFF2AC' : '#D4DFCD', true, true);
+      if (speaking) plate.setScale(1.14, 1, 1);
       const approach = (event: EventTouch) => {
         event.propagationStopped = true;
         this.walk(spot, spot);
@@ -124,7 +112,6 @@ export class FieldMap {
       const local = this.root.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(point.x, point.y, 0));
       this.walk({ x: Math.floor((local.x + WIDTH / 2) / CELL), y: Math.floor((HEIGHT / 2 - local.y) / CELL) });
     });
-    this.setGoal('brief');
   }
 
   private room(): void {
@@ -206,20 +193,6 @@ export class FieldMap {
     }
   }
 
-  setGoal(goal: FieldTarget): void {
-    this.goal = goal;
-    this.lamp.active = goal === 'deliver';
-    for (const [id, label] of this.markers) {
-      label.color = color(id === goal ? '#FFF2AC' : '#D4DFCD');
-      label.node.parent!.setScale(id === goal ? 1.14 : 1, 1, 1);
-    }
-  }
-
-  complete(): void {
-    this.ticket.active = true;
-    this.filedAt = this.time;
-  }
-
   private walk(tile: Tile, target?: FieldSpot): void {
     if (!this.canMove()) return;
     const next = this.stride > 0 ? this.steps[0] : undefined;
@@ -243,15 +216,6 @@ export class FieldMap {
     if (!this.reduced) this.plant.angle = Math.sin(this.time * 1.7) * 1.7;
     this.host.speaking(speaking, this.time, this.reduced);
     this.player.speaking(listening, this.time, this.reduced);
-    if (this.filedAt !== undefined && !this.reduced) {
-      const progress = Math.min(1, (this.time - this.filedAt) / 0.3);
-      const scale = 0.55 + progress * 0.45 + Math.sin(progress * Math.PI) * 0.3;
-      this.ticket.setScale(scale, scale, 1);
-    }
-    if (this.goal === 'deliver' && !this.reduced) {
-      const pulse = 1 + Math.sin(this.time * 5) * 0.23;
-      this.lamp.setScale(pulse, pulse, 1);
-    }
     const step = this.steps[0];
     if (!step) return;
     const progress = Math.min(1, this.stride + elapsed / 0.13);

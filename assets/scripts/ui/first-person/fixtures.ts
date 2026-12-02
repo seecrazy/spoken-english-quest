@@ -18,21 +18,14 @@ export function pickupTray(): SolidMesh {
 
 export function interactionFixture(id: string, theme: string, builtIn: boolean, trim: string, surface: string): SolidMesh {
   const mesh = new SolidMesh();
-  if (id === 'pickup' || id === 'bag' || id === 'deliver') {
+  if (id === 'pickup' || id === 'bag') {
     if (!builtIn) {
       for (const side of [-1, 1]) mesh.bevel([side * U * 0.71, ART.counter * 0.45, 0], [U * 0.22, ART.counter * 0.9, U * 1.3], trim);
       mesh.box([0, U * 0.42, 0], [U * 1.35, U * 0.21, U * 1.14], surface);
       mesh.bevel([0, ART.counter - 0.05, 0], [U * 1.8, 0.10, U * 1.44], finish);
     }
-    if (id === 'deliver') {
-      mesh.bevel([0, ART.counter + 0.068, 0.01], [U * 1.35, U * 0.42, U * 1.04], surface, ART.join);
-      mesh.bevel([0, ART.counter + 0.13, 0.01], [U * 1.5, 0.048, U * 1.14], trim, ART.join);
-      mesh.box([0, ART.counter + 0.159, 0.012], [U * 0.85, 0.014, 0.039], ink);
-      mesh.box([0, ART.counter + 0.084, U * 0.57], [U * 0.61, 0.061, 0.021], brass);
-    } else {
-      mesh.bevel([0, ART.counter + 0.024, 0.18], [U * 1.18, 0.047, 0.09], trim, ART.join);
-      mesh.box([0, ART.counter + 0.051, 0.18], [U * 0.67, 0.011, 0.046], '#A2CA8A');
-    }
+    mesh.bevel([0, ART.counter + 0.024, 0.18], [U * 1.18, 0.047, 0.09], trim, ART.join);
+    mesh.box([0, ART.counter + 0.051, 0.18], [U * 0.67, 0.011, 0.046], '#A2CA8A');
     return mesh;
   }
   const board = (id === 'brief' && ['airport', 'campus', 'mall', 'street', 'music'].includes(theme)) ||

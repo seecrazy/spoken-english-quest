@@ -38,6 +38,9 @@ function appendFollowUps(graph: Graph, variant: Variant): Graph {
         ok: node.onPass.ok === ending ? FOLLOW_UP_ENTRY : node.onPass.ok,
       } };
     }
+    if (node.alternate?.next === ending) {
+      nodes[id] = { ...(nodes[id] as typeof node), alternate: { ...node.alternate, next: FOLLOW_UP_ENTRY } };
+    }
   }
 
   for (const [index, [question, answer]] of turns.entries()) {

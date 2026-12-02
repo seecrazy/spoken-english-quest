@@ -54,7 +54,8 @@
                 "any": [
                   "left",
                   "turn left"
-                ]
+                ],
+                "affirmative": true
               }
             ]
           },
@@ -141,7 +142,8 @@
                 "any": [
                   "right",
                   "on the right"
-                ]
+                ],
+                "affirmative": true
               }
             ]
           },

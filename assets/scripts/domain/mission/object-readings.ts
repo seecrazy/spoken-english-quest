@@ -1,7 +1,7 @@
 import { alternateCup, CAFE_SERVICE, englishOrder } from './coffee';
 import { PLANS } from './meeting';
 import { distance } from './maps';
-import { NAVIGATION } from './navigation';
+import { NAVIGATION, navigationRoute, STREET_DETOUR } from './navigation';
 import { SHOPPING, shoppingTotal } from './shopping';
 import type { MissionSession } from './session';
 import type { ObjectId, PropReading, WorldProp } from './world-props';
@@ -36,10 +36,16 @@ export function missionReading(session: MissionSession, prop: WorldProp, discove
           action: ticket?.phase === 'claimed' && !world.edits ? 'Take this cup' : undefined };
     }
   }
-  if (world.kind === 'navigation' && prop.id === 'object:directory') {
-    const facts = NAVIGATION[world.id];
-    return { ...reading, lines: [`Destination · ${facts.destination}`, `Look for ${facts.landmark}.`,
-      world.stage === 'ask' || world.stage === 'turn' ? 'Ask someone to confirm which way to turn.' : `Saved direction · ${facts.direction}`], phrase: facts.question };
+  if (world.kind === 'navigation') {
+    if (prop.id === 'object:roadworks' && world.works) {
+      if (discover) world.works.seen = true;
+      return { ...reading, lines: ['Lane closed · Bakery', STREET_DETOUR.notice], phrase: STREET_DETOUR.question };
+    }
+    if (prop.id === 'object:directory') {
+      const route = navigationRoute(world);
+      return { ...reading, lines: [`Destination · ${NAVIGATION[world.id].destination}`, `Look for ${route.landmark}.`,
+        world.stage === 'ask' || world.stage === 'turn' ? 'Ask someone to confirm which way to turn.' : `Saved direction · ${route.direction}`], phrase: route.question };
+    }
   }
   if (world.kind === 'meeting') {
     const full = PLANS['full-friday'], pilot = PLANS['pilot-friday'], later = PLANS['full-tuesday'];

@@ -6,7 +6,7 @@ import { NAVIGATION, navigationAction, navigationCues, navigationSpeech, navigat
 import type { NavigationState } from './navigation';
 import { SHOPPING, shoppingAction, shoppingCues, shoppingSpeech, shoppingSpeechOpen, shoppingStars, startShopping, validShopping } from './shopping';
 import type { ShoppingState } from './shopping';
-import { distance, MAPS, route, walkable } from './maps';
+import { distance, MAPS, route, STREET_WITH_WORKS, walkable } from './maps';
 import type { CoffeeId, MissionId, Target, Tile } from './maps';
 import type { Stars } from '../session';
 
@@ -43,7 +43,7 @@ export class MissionSession {
       ? Math.min(Math.max(1, restore ? saved.brewMs : 1450), 1450) : 0;
   }
 
-  get map() { return MAPS[this.id]; }
+  get map() { return this.world.kind === 'navigation' && this.world.works ? STREET_WITH_WORKS : MAPS[this.id]; }
   get goal(): string {
     switch (this.world.kind) {
       case 'meeting': return 'Get the team to approve a workable launch plan.';
@@ -225,8 +225,10 @@ export class MissionStore {
 
 function validSave(value: MissionSave, id: MissionId, mode: MissionMode): boolean {
   if (value.version !== 1 || value.id !== id || value.mode !== mode || !value.position ||
-    !walkable(MAPS[id], value.position) || !Number.isFinite(value.brewMs)) return false;
+    !Number.isFinite(value.brewMs)) return false;
   const world = value.world;
+  const map = world?.kind === 'navigation' && world.works && id === 'street' ? STREET_WITH_WORKS : MAPS[id];
+  if (!walkable(map, value.position)) return false;
   if (id === 'street' || id === 'mall') return world?.kind === 'navigation' && validNavigation(world, id);
   if (id === 'store' || id === 'market') return world?.kind === 'shopping' && validShopping(world, id);
   if (id === 'meeting') {

@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "d4a7b42c-3134-5683-95b6-bfcf710bbb60",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "voice_npc_2",
+    "bundleConfigID": "default",
+    "priority": 1
+  }
+}

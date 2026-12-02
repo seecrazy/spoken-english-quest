@@ -6,16 +6,37 @@ import type { Catalog, Level, Scene } from '../domain/model';
 import type { VoiceTiming } from '../domain/mission/performance';
 
 const loading = new Map<string, Promise<AssetManager.Bundle>>();
+let voiceIndex: Promise<Record<string, string>> | undefined;
 let voiceMotion: Promise<Record<string, VoiceTiming> | undefined> | undefined;
 
+export function fetchVoiceIndex(): Promise<Record<string, string>> {
+  if (!resources.getInfoWithPath('npc-voices', JsonAsset)) return Promise.resolve({});
+  voiceIndex ??= new Promise((resolve, reject) => {
+    resources.load('npc-voices', JsonAsset, (error, asset) => error ? reject(error) : resolve(asset.json as Record<string, string>));
+  });
+  const pending = voiceIndex;
+  void pending.catch(() => { if (voiceIndex === pending) voiceIndex = undefined; });
+  return pending;
+}
+
 export function fetchVoiceMotion(): Promise<Record<string, VoiceTiming> | undefined> {
-  voiceMotion ??= new Promise((resolve) => {
+  const profile = () => new Promise<Record<string, VoiceTiming> | undefined>((resolve) => {
     resources.load('first-person/voice-motion', JsonAsset, (error, asset) => {
-      if (error) voiceMotion = undefined;
       resolve(error ? undefined : asset.json as Record<string, VoiceTiming>);
     });
   });
-  return voiceMotion;
+  voiceMotion ??= Promise.all([profile(), fetchVoiceIndex()]).then(([motion, index]) => {
+    if (!motion) return;
+    const result = { ...motion };
+    for (const [id, path] of Object.entries(index)) {
+      const timing = motion[path.split('/')[1]];
+      if (timing) result[id] = timing;
+    }
+    return result;
+  }).catch(() => undefined);
+  const pending = voiceMotion;
+  void pending.then((motion) => { if (!motion && voiceMotion === pending) voiceMotion = undefined; });
+  return pending;
 }
 
 export function fetchCatalog(): Promise<Catalog> {
@@ -45,22 +66,24 @@ export async function fetchScene(level: Level, id: number): Promise<Scene> {
   });
 }
 
-export function fetchClip(level: Level, id: number, audio: string): Promise<AudioClip> {
-  const name = contentBundle(level, id) ?? 'voice_core';
-  return loadBundle(name).then((bundle) => new Promise((resolve, reject) => {
+function loadClip(bundleName: string, audio: string): Promise<AudioClip> {
+  return loadBundle(bundleName).then((bundle) => new Promise((resolve, reject) => {
     if (!bundle.getInfoWithPath(audio, AudioClip)) { reject(new Error('No full voice recording.')); return; }
     bundle.load(audio, AudioClip,
       (error, clip) => error ? reject(error) : resolve(clip));
   }));
 }
 
-export function fetchVoice(audio: string): Promise<AudioClip> {
-  if (audio.startsWith('cue:')) return loadBundle('cast').then((bundle) => new Promise((resolve, reject) => {
-    const path = `voice/${audio.slice(4)}`;
-    if (!bundle.getInfoWithPath(path, AudioClip)) { reject(new Error('No full voice recording.')); return; }
-    bundle.load(path, AudioClip, (error, clip) => error ? reject(error) : resolve(clip));
-  }));
+export async function fetchVoice(audio: string): Promise<AudioClip> {
+  const address = (await fetchVoiceIndex())[audio];
+  if (address) {
+    const [bundle, clip] = address.split('/');
+    return loadClip(bundle, clip);
+  }
+  const { eqgVoiceAliases } = globalThis as typeof globalThis & { eqgVoiceAliases?: Record<string, string> };
+  audio = eqgVoiceAliases?.[audio] ?? audio;
+  if (audio.startsWith('cue:')) return loadClip('cast', `voice/${audio.slice(4)}`);
   const [level, stage] = audio.split('_');
-  if (!LEVELS.includes(level as Level)) return Promise.reject(new Error('Invalid voice asset.'));
-  return fetchClip(level as Level, Number(stage), audio);
+  if (!LEVELS.includes(level as Level)) throw new Error('Invalid voice asset.');
+  return loadClip(contentBundle(level as Level, Number(stage)) ?? 'voice_core', audio);
 }

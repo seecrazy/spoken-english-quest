@@ -1,11 +1,12 @@
 export interface Tile { x: number; y: number }
 export interface Box extends Tile { w: number; h: number }
 export type Target = 'menu' | 'counter' | 'pickup' | 'friend' | 'board' | 'support' | 'comms' | 'lead'
-  | 'guide' | 'landmark' | 'detour' | 'destination' | 'shelf' | 'vendor' | 'bag';
+  | 'guide' | 'landmark' | 'detour' | 'roadworks' | 'destination' | 'shelf' | 'vendor' | 'bag';
 export type CoffeeId = 'cafe' | 'airport';
 export type NavigationId = 'street' | 'mall';
 export type ShoppingId = 'store' | 'market';
 export type MissionId = CoffeeId | NavigationId | ShoppingId | 'meeting';
+export const isImmersiveMission = (id: MissionId): boolean => id === 'cafe' || id === 'street' || id === 'meeting';
 
 export interface Hotspot extends Tile {
   id: Target;
@@ -23,13 +24,14 @@ export interface MapSpec extends WalkingGrid {
   title: string;
   variant: string;
   start: Tile;
+  face?: Tile;
   spots: readonly Hotspot[];
 }
 
 const room = { cols: 12, rows: 13 };
 export const MAPS: Record<MissionId, MapSpec> = {
   cafe: {
-    ...room, id: 'cafe', title: 'Neighborhood Cafe', variant: 'A1_04_A', start: { x: 5, y: 11 },
+    ...room, id: 'cafe', title: 'Neighborhood Cafe', variant: 'A1_04_A', start: { x: 7, y: 10 }, face: { x: 4, y: 4 },
     blocks: [
       { x: 1, y: 1, w: 10, h: 3 }, { x: 1, y: 4, w: 10, h: 1 },
       { x: 2, y: 6, w: 2, h: 2 }, { x: 8, y: 6, w: 2, h: 2 },
@@ -52,7 +54,7 @@ export const MAPS: Record<MissionId, MapSpec> = {
     ],
   },
   meeting: {
-    ...room, id: 'meeting', title: 'Launch Planning Room', variant: 'B2_01_A', start: { x: 5, y: 11 },
+    ...room, id: 'meeting', title: 'Launch Planning Room', variant: 'B2_01_A', start: { x: 5, y: 11 }, face: { x: 6, y: 1 },
     blocks: [
       { x: 4, y: 4, w: 4, h: 4 }, { x: 4, y: 1, w: 4, h: 1 },
       { x: 1, y: 3, w: 1, h: 2 }, { x: 10, y: 4, w: 1, h: 2 },
@@ -65,7 +67,7 @@ export const MAPS: Record<MissionId, MapSpec> = {
     ],
   },
   street: {
-    ...room, id: 'street', title: 'Find the Library', variant: 'A1_03_A', start: { x: 6, y: 11 },
+    ...room, id: 'street', title: 'Find the Library', variant: 'A1_03_A', start: { x: 6, y: 11 }, face: { x: 5, y: 8 },
     blocks: [
       { x: 1, y: 2, w: 3, h: 2 }, { x: 8, y: 2, w: 3, h: 2 },
       { x: 1, y: 7, w: 3, h: 2 }, { x: 8, y: 7, w: 3, h: 2 },
@@ -114,6 +116,12 @@ export const MAPS: Record<MissionId, MapSpec> = {
       { id: 'bag', label: 'Pickup', x: 2, y: 6 },
     ],
   },
+};
+
+export const STREET_WORKS_NOTICE: Tile = { x: 5, y: 8 };
+export const STREET_WITH_WORKS: MapSpec = {
+  ...MAPS.street, blocks: [...MAPS.street.blocks, { ...STREET_WORKS_NOTICE, w: 1, h: 1 }],
+  spots: [...MAPS.street.spots, { ...STREET_WORKS_NOTICE, id: 'roadworks', label: 'Roadworks notice' }],
 };
 
 const key = ({ x, y }: Tile) => `${x},${y}`;

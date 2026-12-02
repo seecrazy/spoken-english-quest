@@ -16,8 +16,9 @@ export class FirstPersonField {
     context: () => { objective: string; detail?: string; hint?: string; topic?: string; next?: string; advanced: boolean }) {
     this.plan = fieldPlan(theme, variant);
     const props = fieldObjects(theme, this.plan, variant);
+    const host = this.plan.spots.find(({ id }) => id === 'speak');
     this.stage = new FirstPersonStage<FieldTarget | ObjectId>(parent, {
-      uiCamera: camera, grid: this.plan, start: this.plan.start, theme, top: 199, height: 625,
+      uiCamera: camera, grid: this.plan, start: this.plan.start, face: host, theme, top: 199, height: 625,
       reduced, sensitivity: settings.lookSensitivity ?? 'normal', sound: settings.sound,
       canWalk, moved: () => {}, interact: (spot) => { if (!spot.prop) interact(spot.id as FieldTarget); }, guideList: true,
       exploration: { scope: variant, read: (prop) => {
@@ -34,16 +35,14 @@ export class FirstPersonField {
         return { title: prop.title, lines: [prop.fact ?? ''], phrase: prop.phrase };
       } },
       spots: [...this.plan.spots.map((spot) => ({
-        ...spot, label: spot.id === 'brief' ? this.plan.brief : spot.id === 'deliver' ? this.plan.deliver : actor,
+        ...spot, label: spot.id === 'brief' ? this.plan.brief : actor,
         actor: spot.id === 'speak' ? actor : undefined,
         counterOffset: spot.id === 'speak' && this.plan.style === 'counter' ? 1.81 : undefined,
       })), ...props.map((prop) => ({ ...prop, label: prop.title, prop }))],
     });
-    this.setGoal('brief');
+    this.stage.setGuidance('speak');
   }
 
-  setGoal(id: FieldTarget): void { this.stage.setGuidance(id); }
-  complete(): void { this.stage.setOrder(undefined, 'collected'); }
   update(dt: number, engaged: boolean, voice: SpeechFrame | undefined, busy: boolean): void {
     this.stage.update(dt, { target: engaged ? 'speak' : undefined, voice, busy });
   }

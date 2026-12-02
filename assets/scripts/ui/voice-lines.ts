@@ -1,5 +1,7 @@
 import type { MissionId, Target } from '../domain/mission/maps';
 import type { NpcLine } from '../domain/model';
+import { PILOT_VOICES } from '../domain/follow-up-prompts';
+import { STREET_DETOUR } from '../domain/mission/navigation';
 
 interface VoiceLine {
   line: string;
@@ -24,6 +26,11 @@ export const RECORDED_CUES: Record<string, string> = {
   'c2-next-b': 'What would be a practical next step?',
   'c2-next-a': 'How would you handle the situation?',
   'c2-next-c': 'Let us move to action.',
+  'repair-lily': 'Sorry, I didn’t quite follow. Could you say that another way?',
+  'repair-tom': 'Sorry, I didn’t quite follow. Could you say that another way?',
+  'repair-maya': 'Sorry, I didn’t quite follow. Could you say that another way?',
+  'repair-morgan': 'Sorry, I didn’t quite follow. Could you say that another way?',
+  'repair-avery': 'Sorry, I didn’t quite follow. Could you say that another way?',
 };
 
 function cue(name: string): VoiceLine {
@@ -32,11 +39,27 @@ function cue(name: string): VoiceLine {
 
 function clip(audio: string, line: string): VoiceLine { return { audio, line }; }
 
+const repairVoices: Record<string, string> = {
+  Lily: 'lily', Tom: 'tom', Maya: 'maya', Morgan: 'morgan', Avery: 'avery',
+  Alex: 'tom', Sam: 'tom', Jordan: 'morgan', Priya: 'maya',
+};
+
+export function dialogueRepair(character: string): VoiceLine {
+  return cue(`repair-${repairVoices[character] ?? 'tom'}`);
+}
+
+export const pilotVoice = (id: MissionId, line: string): VoiceLine | undefined =>
+  PILOT_VOICES.find((entry) => entry.mission === id && entry.line === line);
+
 /** Signs, menus, posted facts and objects remain readable as world information. */
 export function missionVoice(id: MissionId, target: Target, line: string, exact: ReadonlyMap<string, string>): VoiceLine | undefined {
   if (!line || ['menu', 'shelf', 'detour', 'landmark', 'destination'].includes(target)) return;
   const recording = exact.get(line);
   if (recording) return clip(recording, line);
+
+  if (id === 'street' && target === 'guide') {
+    if (line.startsWith(STREET_DETOUR.answer) || line === STREET_DETOUR.remaining || line === STREET_DETOUR.remainingTurn) return cue('confirm');
+  }
 
   if (id === 'cafe' || id === 'airport') {
     if (target === 'counter') {
@@ -75,10 +98,12 @@ export function missionVoice(id: MissionId, target: Target, line: string, exact:
   }
 
   if (id === 'meeting') {
+    if (line === 'Can you confirm?') return cue('confirm');
+    if (line === 'How will we keep clients informed on Friday?') return;
+    if (line === 'What makes the workload manageable?') return cue('what-do-you-think');
     if (/^Agreed|^We will review|^Both teams agree/.test(line)) return cue('okay-jordan');
     if (target === 'support') return cue('see-priya');
-    if (/^We still need|^What makes|^Thirty is above/.test(line))
-      return clip('B2_01_A_3', 'That’s a fair concern. What makes the timing risky?');
+    if (/^We still need|^Thirty is above/.test(line)) return cue('what-do-you-think');
     if (target === 'board') return cue('what-do-you-think');
     return clip('B2_01_A_4', 'What would you suggest we do before we make the decision?');
   }

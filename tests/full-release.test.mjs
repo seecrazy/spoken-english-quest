@@ -46,13 +46,20 @@ function completeEveryPath(scene, variant) {
       }
       const branches = typeof node.onPass !== 'string' && node.onPass.good !== node.onPass.ok ? node.onPass : undefined;
       if (branches && !chooseSavedBranch) pending.push({ save: before, choice: 'ok' });
-      const quality = chooseSavedBranch ?? 'good';
+      if (node.alternate && !chooseSavedBranch) pending.push({ save: before, choice: 'alternate' });
+      const alternate = chooseSavedBranch === 'alternate';
+      const quality = chooseSavedBranch === 'ok' ? 'ok' : 'good';
       chooseSavedBranch = undefined;
       const verdict = game.respond({
-        text: node.example, duration: Math.max(1.4, node.expect.minSeconds), silenceRatio: quality === 'ok' ? 0.31 : 0.1,
+        text: alternate ? node.alternate.example : node.example, duration: Math.max(1.4, node.expect.minSeconds),
+        silenceRatio: quality === 'ok' ? 0.31 : 0.1,
       });
       assert.equal(verdict.pass, true, verdict.message ?? location);
-      if (branches) assert.equal(game.snapshot().node, branches[quality], location);
+      if (alternate) {
+        assert.equal(game.snapshot().node, node.alternate.next, location);
+        game = new Session(scene, variant, JSON.parse(JSON.stringify(game.snapshot())));
+        assert.equal(game.snapshot().node, node.alternate.next, location);
+      } else if (branches) assert.equal(game.snapshot().node, branches[quality], location);
     }
     assert.equal(game.result?.responses.length, variant.rounds, variant.id);
     assert.equal(game.result.retries, 1, variant.id);
@@ -82,21 +89,19 @@ test('all 400 stages and every dialogue branch play, retry, resume, score, and u
   }
   assert.equal(rounds, 13840);
   assert.equal(variants, 1160);
-  assert.equal(paths, 2121);
+  assert.equal(paths, 2122);
   assert.deepEqual(new Progress(disk).totals(), { cleared: 400, stars: 800, variants: 1160, highest: 'C2' });
 });
 
-test('all stage variants can walk to the briefing, host, and submission station', () => {
+test('all stage variants can walk directly to the host or explore the briefing', () => {
   for (const level of LEVELS) {
     for (let id = 1; id <= STAGES_PER_LEVEL[level]; id++) {
       for (const variant of readScene(level, id).variants) {
         const plan = fieldPlan(variant.theme, variant.id);
         assert.ok(walkable(plan, plan.start));
-        let place = plan.start;
         for (const spot of plan.spots) {
-          const path = route(plan, place, spot, true);
+          const path = route(plan, plan.start, spot, true);
           assert.ok(path, `${variant.id}: cannot reach ${spot.id}`);
-          place = path.at(-1) ?? place;
         }
       }
     }

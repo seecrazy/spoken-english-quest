@@ -56,8 +56,12 @@ def analyze(path):
 
 def main():
     assets = ROOT / 'assets'
-    voices = sorted(path for path in assets.rglob('*.mp3')
-                    if path.parent == assets / 'cast' / 'voice' or re.match(r'^[A-C][12]_\d+_', path.stem))
+    index = assets / 'resources' / 'npc-voices.json'
+    if index.exists():
+        voices = sorted(assets / f'{path}.mp3' for path in set(json.loads(index.read_text()).values()))
+    else:
+        voices = sorted(path for path in assets.rglob('*.mp3')
+                        if path.parent == assets / 'cast' / 'voice' or re.match(r'^[A-C][12]_\d+_', path.stem))
     with ThreadPoolExecutor(max_workers=min(10, os.cpu_count() or 1)) as pool:
         entries = dict(pool.map(analyze, voices))
     if len(entries) != len(voices):

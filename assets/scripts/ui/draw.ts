@@ -55,7 +55,7 @@ export function button(parent: Node, label: string, x: number, y: number, w: num
   action?: () => void, primary = false): Node {
   const node = card(parent, x, y, w, h, primary ? palette.ink : palette.white, Math.min(24, h / 2), primary ? undefined : palette.line);
   node.name = label;
-  text(node, label, 8, 4, w - 16, h - 8, h > 64 ? 26 : 23,
+  text(node, label, 8, 4, w - 16, h - 8, h > 90 ? 30 : h > 64 ? 26 : 23,
     primary ? palette.white : action ? palette.ink : palette.muted, true, true);
   if (action) node.on(Node.EventType.TOUCH_END, action);
   return node;
