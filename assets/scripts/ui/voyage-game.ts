@@ -1,9 +1,10 @@
-import { Label, Node, UITransform, Vec3 } from 'cc';
+import { Label, Node, sys, UITransform, Vec3 } from 'cc';
 import type { EventTouch } from 'cc';
 import { canLight, canShift, nextStop, voyagePath } from '../domain/voyage';
 import type { Island, IslandState, Mechanism, Point, Station } from '../domain/voyage';
 import { ease } from '../domain/mission/performance';
-import { ROUND_LIMIT } from '../domain/model';
+import type { WorldProp } from '../domain/mission/world-props';
+import { LEVELS, ROUND_LIMIT } from '../domain/model';
 import type { NpcNode, Scene, Variant } from '../domain/model';
 import { Session } from '../domain/session';
 import type { Settings } from '../domain/progress';
@@ -12,6 +13,7 @@ import { heardReply } from '../voice/voice';
 import { card, frame, text } from './draw';
 import { between, IslandArt } from './voyage-art';
 import type { Hit } from './voyage-art';
+import { dialogueRepair } from './voice-lines';
 import { voyageRule, voyageTitle } from './voyage-presentation';
 
 export const voyagePaper = '#FFF3E4';
@@ -50,7 +52,17 @@ export interface VoyageOptions {
   save(state: IslandState, lit: boolean): void;
   load(station: Station): Promise<{ scene: Scene; variant: Variant }>;
   speak(node: NpcNode, ended: () => void, failed: () => void): void;
-  practice?: { stage: string };
+  lesson?: {
+    stage: string;
+    objective: string;
+    ranked: boolean;
+    variant: Variant;
+    notes: readonly WorldProp[];
+    finish(state: IslandState): string | undefined;
+    share(): boolean;
+  };
+  lessons?(): void;
+  destination?: { title: string; arrive(): void };
   silence(): void;
   effect(name: Cue): void;
   leave(): void;
@@ -66,7 +78,9 @@ interface Conversation {
   shadow: boolean;
   couldUseShadow: boolean;
   audioPending: boolean;
+  audioUnavailable: boolean;
   help?: 'hint' | 'example';
+  repair?: string;
   message: string;
   heard: string;
 }
@@ -88,6 +102,9 @@ export class VoyageGame {
   private drawnAt = -1;
   private dirty = true;
   private lit: boolean;
+  private score?: string;
+  private notebook?: 'index' | WorldProp;
+  private readonly readNotes = new Set<string>();
   private live = true;
   private notice = '';
   private talking?: Conversation;
@@ -108,8 +125,21 @@ export class VoyageGame {
     gestures.on(Node.EventType.TOUCH_END, (event: EventTouch) => this.touchEnd(event));
     gestures.on(Node.EventType.TOUCH_CANCEL, () => { this.touch = undefined; });
     const header = frame(root, 'Island heading', 0, 0, 750, 255);
-    voyageButton(header, options.practice ? '‹ Stage' : '‹ Isles', 35, 22, 152, 96, options.leave, false, 'plain');
-    text(header, options.practice?.stage ?? `I S L A N D   ${options.index + 1}`, 528, 30, 178, 78, 19, voyagePaper, true, true);
+    voyageButton(header, options.lesson || options.destination ? '‹ Lesson' : '‹ Isles', 35, 22, 158, 96, options.leave, false, 'plain');
+    if (options.lessons) voyageButton(header, 'Lessons', 538, 22, 173, 96, options.lessons, false, 'plain');
+    else if (options.lesson) {
+      const key = this.notesKey(options.lesson.variant.id);
+      try {
+        const saved: unknown = JSON.parse(sys.localStorage.getItem(key) ?? '[]');
+        if (Array.isArray(saved)) for (const id of saved) if (typeof id === 'string') this.readNotes.add(id);
+      } catch { /* Notes remain available when storage is unavailable. */ }
+      text(header, options.lesson.stage, 250, 34, 250, 68, 24, voyagePaper, true, true);
+      voyageButton(header, 'Notebook', 527, 22, 184, 96, () => {
+        if (this.recording || this.pending || this.motion || this.shift || this.lit) return;
+        this.notebook = 'index';
+        this.renderHud();
+      }, false, 'plain');
+    }
     voyageTitle(header, this.island.title, 38, 109, 674, 100, 75, voyagePaper, true);
     voyageRule(header, 375, 228, 107);
     this.paint();
@@ -128,6 +158,7 @@ export class VoyageGame {
         this.save();
         if (this.route.length) this.walkNext();
         else this.arrive();
+        if (!this.live) return;
       }
       this.dirty = true;
     }
@@ -221,7 +252,7 @@ export class VoyageGame {
   }
 
   private touchStart(event: EventTouch): void {
-    if (this.touch || this.talking || this.pending || this.motion || this.shift || this.lit) return;
+    if (this.touch || this.talking || this.pending || this.notebook || this.motion || this.shift || this.lit) return;
     const id = event.getID();
     if (id === null) return;
     const [x, y] = this.touchPoint(event);
@@ -232,7 +263,7 @@ export class VoyageGame {
     const touch = this.touch;
     if (touch?.id !== event.getID()) return;
     this.touch = undefined;
-    if (!touch.hit || this.talking || this.pending || this.motion || this.shift || this.lit) return;
+    if (!touch.hit || this.talking || this.pending || this.notebook || this.motion || this.shift || this.lit) return;
     const [x, y] = this.touchPoint(event);
     const dx = x - touch.x, dy = touch.y - y;
     if (touch.hit.kind === 'control') {
@@ -284,12 +315,14 @@ export class VoyageGame {
   }
 
   private arrive(): void {
+    const station = this.island.stations.find(({ at }) => at === this.state.at && !this.state.seals.includes(at));
+    if (station && this.options.destination) { this.options.destination.arrive(); return; }
     if (canLight(this.island, this.state)) {
       this.lit = true;
+      this.score = this.options.lesson?.finish(this.state);
       this.save();
       this.options.effect('light');
     } else {
-      const station = this.island.stations.find(({ at }) => at === this.state.at && !this.state.seals.includes(at));
       if (station) void this.openStation(station);
       else if (this.state.at === 'light') this.notice = 'Finish the remaining dialogue to light the beacon.';
     }
@@ -303,15 +336,15 @@ export class VoyageGame {
     try {
       const { scene, variant } = await this.options.load(station);
       if (!this.live || this.pending !== loading) return;
-      this.pending = undefined;
       const saved = this.state.dialogue?.[station.at];
       const session = new Session(scene, variant, saved);
       const path = session.snapshot().path;
       const previous = [...path].reverse().map((id) => session.graph.nodes[id]).find((node): node is NpcNode => node.speaker === 'npc');
       const talk: Conversation = {
-        station, session, prompt: previous, shadow: !this.options.voice.canRecognize,
-        couldUseShadow: false, audioPending: false, message: '', heard: '',
+        station, session, prompt: previous, shadow: !this.options.voice.canRecognize && !this.options.lesson?.ranked,
+        couldUseShadow: false, audioPending: false, audioUnavailable: false, message: '', heard: '',
       };
+      this.pending = undefined;
       this.talking = talk;
       if (session.node?.speaker === 'player' && previous) this.playPrompt(talk, previous, false);
       else this.advanceDialogue(talk);
@@ -338,6 +371,7 @@ export class VoyageGame {
   private playPrompt(talk: Conversation, prompt: NpcNode, advance: boolean): void {
     talk.prompt = prompt;
     talk.audioPending = true;
+    talk.audioUnavailable = false;
     this.renderHud();
     this.options.speak(prompt, () => {
       if (!this.live || this.talking !== talk) return;
@@ -347,7 +381,10 @@ export class VoyageGame {
         this.advanceDialogue(talk);
       } else this.renderHud();
     }, () => {
-      if (this.talking === talk) talk.message = 'Replay to try the recording again, or read the caption.';
+      if (this.talking === talk) {
+        talk.audioUnavailable = true;
+        talk.message = 'Replay to try the recording again, or read the caption.';
+      }
     });
   }
 
@@ -418,12 +455,18 @@ export class VoyageGame {
           talk.message = '';
           talk.heard = '';
           talk.help = undefined;
+          talk.repair = undefined;
           this.advanceDialogue(talk);
           return;
         }
         this.saveDialogue(talk);
         talk.message = verdict.message;
         talk.heard = heardReply(reply.text);
+        if (!talk.repair) {
+          const repair = dialogueRepair(talk.session.variant.character);
+          talk.repair = repair.line;
+          this.options.speak({ ...repair, speaker: 'npc', next: null, expression: 'curious' }, () => {}, () => {});
+        }
       } else {
         talk.message = 'No English was recognized. Listen and try again.';
         talk.heard = '';
@@ -434,7 +477,7 @@ export class VoyageGame {
       this.recording = undefined;
       talk.message = failure instanceof Error ? failure.message : 'Microphone unavailable.';
       talk.heard = '';
-      talk.couldUseShadow = true;
+      talk.couldUseShadow = !this.options.lesson?.ranked;
       this.renderHud();
     } finally {
       if (token === this.utterance) clearTimeout(this.listenTimer);
@@ -473,15 +516,24 @@ export class VoyageGame {
     if (this.hud) { this.hud.removeFromParent(); this.hud.destroy(); }
     this.mic = undefined;
     this.hud = frame(this.root, 'Voyage overlay', 0, 0, 750, 1334);
+    if (this.notebook && this.options.lesson) { this.renderNotebook(this.hud, this.options.lesson, this.notebook); return; }
     if (this.lit) {
       const panel = frame(this.hud, 'Island complete', 30, 1014, 690, 300);
       voyageRule(panel, 345, 3, 113);
-      voyageTitle(panel, this.options.practice ? 'Practice complete' : this.options.last ? 'The isles are lit' : 'Light restored', 22, 21, 646, 76, 61, gold, true);
+      const lesson = this.options.lesson;
+      const title = lesson ? lesson.ranked ? 'Lesson cleared' : 'Practice complete' : this.options.last ? 'The isles are lit' : 'Light restored';
+      voyageTitle(panel, title, 22, 21, 646, 76, 61, gold, true);
       text(panel, this.island.finish, 23, 98, 644, 38, 25, secondary, false, true);
       const saved = Object.values(this.state.dialogue ?? {});
       const turns = saved.reduce((total, dialogue) => total + dialogue.responses.length, 0);
-      if (turns) text(panel, `${turns} replies completed`, 23, 136, 644, 34, 21, gold, false, true);
-      voyageButton(panel, this.options.practice ? 'Back to stage' : this.options.last ? 'Back to the isles' : 'Next island', 124, 173, 442, 104, this.options.advance, true);
+      if (turns) text(panel, `${turns} replies completed${this.score ? ` · ${this.score}` : ''}`, 23, 136, 644, 34, 21, gold, false, true);
+      if (lesson) {
+        voyageButton(panel, 'Back to lesson', 24, 173, 344, 104, this.options.advance, true);
+        voyageButton(panel, 'Share', 391, 173, 273, 104, () => {
+          if (!lesson.share()) { this.notice = 'Sharing is unavailable on this device.'; this.renderHud(); }
+        });
+        if (this.notice) text(panel, this.notice, 23, 274, 644, 29, 18, secondary, false, true);
+      } else voyageButton(panel, this.options.last ? 'Back to the isles' : 'Next island', 124, 173, 442, 104, this.options.advance, true);
       return;
     }
     if (this.talking) { this.dialogue(this.hud, this.talking); return; }
@@ -500,13 +552,49 @@ export class VoyageGame {
     const mechanism = this.island.mechanisms.find(({ id }) => id === this.state.at);
     const action = this.shift ? 'The landing is moving…' : this.motion ? 'On the way…' : landing ?? (mechanism?.kind === 'lift' ? 'On the lift' : mechanism?.kind === 'bridge' ? 'On the turnbridge' : 'On the ferry');
     voyageTitle(panel, action, 24, 23, 640, 58, 43, voyagePaper, true);
-    const first = !this.options.practice && this.options.index === 0;
+    const first = !this.options.lesson && !this.options.destination && this.options.index === 0;
     const note = this.notice || (this.motion || this.shift ? ''
       : mechanism ? 'Tap the brass control to move. Tap the stone to step off.'
       : first && this.state.at === 'start' ? 'Tap Lily’s house across the walkway.'
       : first && this.state.at === 'keeper' ? 'Tap the deck to board the ferry.'
+      : this.options.destination ? `Walk to ${this.options.destination.title} and tap the entrance.`
+      : this.options.lesson && this.state.at === 'start' ? this.options.lesson.objective
       : 'Tap a terrace to walk. Tap or drag a brass control to shift the path.');
     if (note) text(panel, note, 31, 95, 626, 67, 23, secondary, false, true);
+  }
+
+  private notesKey(variant: string): string { return `eqg_scene_notes_v1:${variant}`; }
+
+  private renderNotebook(root: Node, lesson: NonNullable<VoyageOptions['lesson']>, opened: 'index' | WorldProp): void {
+    const sheet = card(root, 26, 280, 698, 888, surface, 36, '#EDC9B66D');
+    voyageTitle(sheet, opened === 'index' ? 'Notebook' : opened.title, 25, 14, 488, 99, 56, gold);
+    voyageButton(sheet, 'Close', 532, 15, 139, 98, () => {
+      this.notebook = undefined;
+      this.renderHud();
+    }, false, 'plain');
+    if (opened === 'index') {
+      lesson.notes.forEach((prop, index) => {
+        voyageButton(sheet, prop.title, 31 + (index % 2) * 321, 152 + Math.floor(index / 2) * 152, 303, 135,
+          () => {
+            this.readNotes.add(prop.id);
+            try { sys.localStorage.setItem(this.notesKey(lesson.variant.id), JSON.stringify(Array.from(this.readNotes))); }
+            catch { /* Keep the notebook readable during this lesson. */ }
+            this.notebook = prop;
+            this.renderHud();
+          }, this.readNotes.has(prop.id));
+      });
+      return;
+    }
+    const followUp = typeof lesson.variant.followUp === 'object' ? lesson.variant.followUp : undefined;
+    const textForNote = opened.task === 'objective' ? lesson.objective : opened.task === 'evidence'
+      ? [this.talking?.prompt?.briefing || followUp?.topic || lesson.objective, followUp?.action].filter(Boolean).join('\n')
+      : opened.fact;
+    text(sheet, textForNote ?? '', 36, 142, 626, 331, 34, voyagePaper);
+    if (opened.phrase) text(sheet, opened.phrase, 36, 497, 626, 137, 31, gold);
+    voyageButton(sheet, '‹ Notebook', 36, 702, 287, 108, () => {
+      this.notebook = 'index';
+      this.renderHud();
+    });
   }
 
   private dialogue(root: Node, talk: Conversation): void {
@@ -520,12 +608,20 @@ export class VoyageGame {
     voyageButton(panel, 'Close', 532, 7, 138, 83, () => this.closeTalk(), false, 'plain');
     voyageRule(panel, 349, 90, 630, '#F2CBA754');
     const prompt = talk.prompt;
-    const caption = prompt ? [prompt.line, prompt.briefing !== prompt.line ? prompt.briefing : undefined].filter(Boolean).join('\n') : '…';
+    const ranked = this.options.lesson?.ranked && !talk.audioUnavailable;
+    const level = session.scene.level;
+    const listenOnly = ranked && LEVELS.indexOf(level) >= 3 && !prompt?.briefing;
+    const keywords = ranked && level === 'B1' && !prompt?.briefing ? prompt?.line.match(/[A-Za-z]{6,}/g)?.slice(-4).join(' · ') : undefined;
+    const caption = listenOnly ? 'Listen and respond in your own words.' : keywords ??
+      (prompt ? [prompt.line, prompt.briefing !== prompt.line ? prompt.briefing : undefined].filter(Boolean).join('\n') : '…');
     text(panel, caption, 30, 106, 638, 141, 31, voyagePaper);
+    const example = reply?.speaker === 'player' && reply.alternate && !talk.shadow ? [reply.example, reply.alternate.example].filter(Boolean).join('\n')
+      : reply?.speaker === 'player' ? reply.example : undefined;
     const detail = talk.help === 'hint' && reply?.speaker === 'player' ? reply.hint
-      : (talk.help === 'example' || talk.shadow) && reply?.speaker === 'player' ? reply.example
+      : talk.help === 'example' || talk.shadow ? example
         : talk.message;
-    if (detail) text(panel, detail, 30, 253, 638, 76, 25, gold);
+    if (detail) text(panel, detail, 30, 253, 638, talk.repair && !talk.help ? 50 : 76, 25, gold);
+    if (talk.repair && !talk.help) text(panel, talk.repair, 30, 301, 638, 29, 19, secondary);
     if (talk.heard) text(panel, talk.heard, 30, 331, 638, 27, 19, secondary);
     const replay = () => {
       if (prompt && !this.recording && !talk.audioPending) this.playPrompt(talk, prompt, false);

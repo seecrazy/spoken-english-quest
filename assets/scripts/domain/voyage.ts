@@ -168,6 +168,7 @@ export interface VoyageSave {
   lit: number[];
   last: number;
   practice: Record<string, unknown>;
+  ranked?: unknown;
 }
 export const VOYAGE_KEY = 'eqg_voyage_v1';
 export function newIsland(): IslandState { return { at: 'start', stops: {}, seals: [] }; }
@@ -248,6 +249,7 @@ export function readVoyage(raw: string | null): VoyageSave {
         if (match && validStage(match[1] as Level, Number(match[2]))) result.practice[variant] = value;
       }
     }
+    result.ranked = parsed.ranked;
     const last = parsed.last;
     if (typeof last === 'number' && Number.isInteger(last) && last >= 0 && last < ISLANDS.length &&
       (last === 0 || result.lit.includes(last - 1))) result.last = last;

@@ -122,23 +122,24 @@ test('home controls retain full-size touch targets on a short phone screen', asy
   try {
     await open(page);
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Stage library', true);
-    await target(page, 'Challenges & ranks', true);
-    const heights = await page.evaluate(() => {
+    await target(page, 'A1 lessons', true);
+    const heights = async (paths) => page.evaluate((paths) => {
       const cc = window.questTest;
       const canvas = cc.director.getScene().getChildByName('Canvas');
       const camera = canvas.getComponent(cc.Canvas).cameraComponent;
       const screen = canvas.getChildByName('Quest screen');
-      const buttons = ['Challenges & ranks', 'Settings', 'A1', 'Next', 'Featured stage/Open stage']
-        .map((path) => screen.getChildByPath(path));
-      return buttons.map((node) => {
-        const button = node.getComponent(cc.UITransform);
-        const top = camera.worldToScreen(button.convertToWorldSpaceAR(new cc.Vec3(0, button.height, 0)));
-        const bottom = camera.worldToScreen(button.node.worldPosition);
+      return paths.map((path) => {
+        const node = screen.getChildByName(path) ?? screen.getChildByPath(path);
+        const control = node.getComponent(cc.UITransform);
+        const top = camera.worldToScreen(control.convertToWorldSpaceAR(new cc.Vec3(0, control.height, 0)));
+        const bottom = camera.worldToScreen(node.worldPosition);
         return (top.y - bottom.y) * innerHeight / cc.screen.windowSize.height;
       });
-    });
-    assert.ok(heights.every((height) => height >= 44), `Touch target heights: ${heights.join(', ')}`);
+    }, paths);
+    const home = await heights(['Navigate the isles/Island 1', 'Navigate the isles/A1 lessons', 'Navigate the isles/Settings']);
+    await tap(page, 'A1 lessons', true);
+    const lessons = await heights(['Challenges & ranks', 'Lesson 1', 'Next', '1–5 / 20']);
+    assert.ok([...home, ...lessons].every((height) => height >= 44), `Touch target heights: ${[...home, ...lessons].join(', ')}`);
     await tap(page, 'Challenges & ranks', true);
     await target(page, 'Play weekly challenge', true);
   } finally { await page.close(); }
@@ -182,7 +183,10 @@ async function target(page, label, byName = false) {
     const canvas = cc?.director.getScene()?.getChildByName('Canvas');
     if (!canvas) return;
     function findNode(parent) {
-      if (parent.name === label && parent.activeInHierarchy) return parent;
+      if (parent.activeInHierarchy) {
+        const named = parent.name === label ? parent : label.includes('/') && !label.includes(' / ') ? parent.getChildByPath(label) : undefined;
+        if (named?.activeInHierarchy) return named;
+      }
       for (const child of parent.children) {
         const match = findNode(child);
         if (match) return match;
@@ -427,25 +431,12 @@ test('the six-island journey requires all 44 spoken replies and restores convers
   } finally { await page.close(); }
 });
 
-test('library island practice offers every variant and saves an advanced dialogue without recognition', { timeout: 50000 }, async () => {
+test('every island offers its lessons and even a C2 practice resumes without recognition', { timeout: 55000 }, async () => {
   const page = await mobilePage({ recognize: false });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const variant = 'C2_160_C';
   const storage = () => page.evaluate((id) => JSON.parse(localStorage.getItem('eqg_voyage_v1')).practice[id], variant);
-  const card = async (label, index) => {
-    const handle = await page.waitForFunction(({ label, index }) => {
-      const cc = window.questTest;
-      const canvas = cc.director.getScene()?.getChildByName('Canvas');
-      const button = canvas?.getComponentsInChildren(cc.Label).filter((item) =>
-        item.node.activeInHierarchy && item.string === label)[index]?.node;
-      if (!button) return;
-      const point = canvas.getComponent(cc.Canvas).cameraComponent.worldToScreen(button.worldPosition);
-      return [innerWidth * point.x / cc.screen.windowSize.width, innerHeight * (1 - point.y / cc.screen.windowSize.height)];
-    }, { label, index });
-    await page.touchscreen.tap(...await handle.jsonValue());
-    await handle.dispose();
-  };
   async function move(label, check) {
     await tap(page, label, true);
     await page.waitForFunction(({ variant, check }) => {
@@ -459,10 +450,18 @@ test('library island practice offers every variant and saves an advanced dialogu
       const data = JSON.parse(localStorage.getItem(key) ?? '{"version":2,"histories":{}}');
       localStorage.setItem(key, JSON.stringify({ ...data, settings: { ...data.settings, reducedMotion: true } }));
     });
-    await open(page, '?level=C2&scene=160');
+    await open(page);
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Practice on an island', true);
-    await card('Start island practice', 2);
+    for (const [index, level, total] of [['1', 'A1', 20], ['2', 'A2', 20], ['3', 'B1', 40], ['4', 'B2', 80], ['5', 'C1', 80], ['6', 'C2', 160]]) {
+      await tap(page, `Island ${index}`, true);
+      await tap(page, `${level} lessons`, true);
+      await target(page, `1–5 / ${total}`, true);
+      if (level !== 'C2') await tap(page, '‹ Isles', true);
+    }
+    await tap(page, '1–5 / 160', true);
+    await tap(page, '156–160', true);
+    await tap(page, 'Lesson 160', true);
+    await tap(page, `${variant}/Speaking practice`, true);
     await move('Land · night-ferry', { at: 'night-ferry' });
     await move('Control · night-ferry', { stop: 'night-ferry' });
     await move('Land · roof-lift', { at: 'roof-lift' });
@@ -473,8 +472,8 @@ test('library island practice offers every variant and saves an advanced dialogu
     await target(page, (await islandReply(page)).example);
     await tap(page, 'I said it aloud', true);
     await target(page, 'Turn 2 / 15');
-    await tap(page, '‹ Stage', true);
-    await tap(page, 'Resume island practice', true);
+    await tap(page, '‹ Lesson', true);
+    await tap(page, `${variant}/Resume practice`, true);
     await tap(page, 'Keeper · chart', true);
     await islandAudio(page);
     await target(page, 'Turn 2 / 15');
@@ -494,17 +493,40 @@ test('library island practice offers every variant and saves an advanced dialogu
   } finally { await page.close(); }
 });
 
-async function pose(page) {
-  return page.evaluate(() => {
-    const cc = window.questTest;
-    const world = cc.director.getScene().children.find((node) => node.name.startsWith('3D room'));
-    const camera = world.getComponentInChildren(cc.Camera);
-    return {
-      fov: camera.fov, projection: camera.projection, perspective: cc.Camera.ProjectionType.PERSPECTIVE,
-      meshes: world.getComponentsInChildren(cc.MeshRenderer).length, x: camera.node.position.x,
-      z: camera.node.position.z, roll: camera.node.eulerAngles.z, yaw: camera.node.eulerAngles.y,
-    };
-  });
+async function islandAction(page, label, at, stop) {
+  await tap(page, label, true);
+  const landed = await page.waitForFunction(({ at, stop }) => {
+    const canvas = window.questTest.director.getScene()?.getChildByName('Canvas');
+    const state = canvas?.getComponent('Quest')?.voyage?.state;
+    return state && (at ? state.at === at : state.stops[stop] === 1);
+  }, { at, stop });
+  await landed.dispose();
+}
+
+async function reachIslandKeeper(page, level) {
+  if (level === 'B1') {
+    await islandAction(page, 'Land · lift', 'lift');
+    await islandAction(page, 'Control · lift', undefined, 'lift');
+  } else if (level === 'B2') {
+    await islandAction(page, 'Land · tide', 'tide');
+    await islandAction(page, 'Control · tide', undefined, 'tide');
+  } else if (level === 'C1') {
+    await islandAction(page, 'Land · garden-bridge', 'garden-bridge');
+    await islandAction(page, 'Control · garden-bridge', undefined, 'garden-bridge');
+  } else if (level === 'C2') {
+    await islandAction(page, 'Land · night-ferry', 'night-ferry');
+    await islandAction(page, 'Control · night-ferry', undefined, 'night-ferry');
+    await islandAction(page, 'Land · roof-lift', 'roof-lift');
+    await islandAction(page, 'Control · roof-lift', undefined, 'roof-lift');
+  }
+  const stop = { A1: 'keeper', A2: 'bakery', B1: 'cafe', B2: 'market', C1: 'host', C2: 'chart' }[level];
+  await tap(page, `Keeper · ${stop}`, true);
+}
+
+async function enterIslandMission(page, variant, action = 'Speaking practice') {
+  await tap(page, `${variant}/Mission ›`, true);
+  await reachIslandKeeper(page, variant.slice(0, 2));
+  await tap(page, action, true);
 }
 
 async function drag(page, x, y, dx, dy) {
@@ -531,27 +553,15 @@ test('all seven missions open with the new environment in both views', { timeout
       await open(page);
       const plans = await page.evaluate(async (prefix) => {
         const { MAPS } = await window.System.import(prefix + 'maps.ts');
-        return Object.values(MAPS).map(({ id, title, variant }) => {
+        return Object.values(MAPS).map(({ id, variant }) => {
           const [level, stage] = variant.split('_');
-          return { theme: id === 'store' ? 'shop' : id, title, query: `?level=${level}&scene=${Number(stage)}` };
+          return { theme: id === 'store' ? 'shop' : id, variant, query: `?level=${level}&scene=${Number(stage)}` };
         });
       }, modules);
-      for (const { theme, title, query } of plans) {
+      for (const { theme, variant, query } of plans) {
         await open(page, query);
         await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-        const control = await page.waitForFunction((title) => {
-          const cc = window.questTest;
-          const canvas = cc.director.getScene()?.getChildByName('Canvas');
-          const heading = canvas?.getComponentsInChildren(cc.Label)
-            .find((label) => label.string === title && label.node.activeInHierarchy);
-          const button = heading?.node.parent?.getChildByName('Speaking practice');
-          if (!button) return;
-          const screen = canvas.getComponent(cc.Canvas).cameraComponent.worldToScreen(button.worldPosition);
-          return [innerWidth * screen.x / cc.screen.windowSize.width,
-            innerHeight * (1 - screen.y / cc.screen.windowSize.height)];
-        }, title);
-        await page.touchscreen.tap(...await control.jsonValue());
-        await control.dispose();
+        await enterIslandMission(page, variant);
         if (overview) await target(page, 'Illustrated plan surfaces', true);
         else await page.waitForFunction((theme) => {
           const scene = window.questTest.director.getScene();
@@ -566,84 +576,48 @@ test('all seven missions open with the new environment in both views', { timeout
   }
 });
 
-test('A1 starts directly at the host and wraps up after six spoken replies', { timeout: 95000 }, async () => {
-  const page = await mobilePage({ sound: true });
+test('ranked A1 scores six spoken replies only after the island beacon is reached', { timeout: 50000 }, async () => {
+  const page = await mobilePage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  const data = () => page.evaluate(() => JSON.parse(localStorage.getItem('eqg_progress_v1')));
   try {
-    await page.addInitScript(() => {
-      const Original = window.AudioContext;
-      window.roomPanners = 0;
-      window.AudioContext = class extends Original {
-        createStereoPanner() { window.roomPanners++; return super.createStereoPanner(); }
-      };
-    });
     await open(page, '?level=A1&scene=1');
-    const answers = await page.evaluate(async (prefix) => {
-      window.questTest = await window.System.import('cc');
-      const { fetchScene } = await window.System.import(prefix + 'content-assets.ts');
-      const { loadDialog } = await window.System.import(prefix + 'dialog.ts');
-      const scene = await fetchScene('A1', 1);
-      const graph = loadDialog(scene.variants[0]);
-      let id = graph.entry;
-      const visible = [];
-      while (id) {
-        const node = graph.nodes[id];
-        if (node.speaker === 'player') visible.push(node.example);
-        id = node.speaker === 'npc' ? node.next : node.onPass;
-      }
-      return visible;
-    }, modules);
-    await tap(page, 'Play stage');
-    await target(page, 'Talk to Lily');
-    await target(page, 'Menu · Optional context');
-    const [, centerY] = await target(page, 'World reticle', true);
-    const before = await pose(page);
-    assert.equal(before.projection, before.perspective);
-    assert.equal(before.fov, 70);
-    assert.ok(before.meshes >= 20);
-    await drag(page, 295, centerY + 15, 47, -9);
-    const turned = await pose(page);
-    assert.ok(Math.abs(turned.yaw - before.yaw) > 3);
-    assert.ok(Math.abs(turned.roll) < 0.1);
-    await drag(page, 55, centerY + 72, 0, -54);
-    const moved = await pose(page);
-    assert.ok(Math.hypot(moved.x - turned.x, moved.z - turned.z) > 0.1);
-    assert.ok(await page.evaluate(() => window.roomPanners >= 1));
-    await tap(page, 'Guide', true);
-    await target(page, 'Stop guide');
-    await page.waitForFunction(() => {
-      const { director, Label, MeshRenderer } = window.questTest;
-      const scene = director.getScene();
-      const showsDistance = scene.getComponentsInChildren(Label)
-        .some(({ node, string }) => node.activeInHierarchy && /·\s+\d+ m$/.test(string));
-      return showsDistance && scene.getComponentsInChildren(MeshRenderer)
-        .some(({ node }) => node.name.startsWith('Guide step ') && node.activeInHierarchy);
-    });
-    await tap(page, 'Stop guide');
-    const stopped = await pose(page);
-    await page.waitForTimeout(300);
-    const rested = await pose(page);
-    assert.ok(Math.hypot(stopped.x - rested.x, stopped.z - rested.z) < 0.04);
-    await tap(page, 'Guide', true);
-    for (const [index, example] of answers.entries()) {
-      await target(page, `Turn ${index + 1} / 6`);
-      await target(page, 'Tap to speak');
-      if (index === 3) {
+    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+    await tap(page, 'A1_01_A/Play ranked', true);
+    await tap(page, 'Notebook', true);
+    await tap(page, 'Menu board', true);
+    await target(page, 'The menu lists the drinks');
+    await target(page, 'What sizes do you have?');
+    await tap(page, 'Close', true);
+    await reachIslandKeeper(page, 'A1');
+    for (let turn = 1; turn <= 6; turn++) {
+      await islandAudio(page);
+      await target(page, `Turn ${turn} / 6`);
+      const { example } = await islandReply(page);
+      if (turn === 4) {
         await target(page, 'Is there anything else you’d like to know?');
-        await tap(page, 'Example');
-        await target(page, 'Spoken example', true);
-        await tap(page, example);
+        await tap(page, 'Example', true);
+        await target(page, example);
         assert.equal(await page.evaluate(() => window.micStarts), 3);
-        await tap(page, 'Hide example');
+        await tap(page, 'Hide example', true);
         await tap(page, 'Hint', true);
         await target(page, 'Ask one more question about this conversation.');
       }
-      await speak(page, example, 400);
+      await speak(page, example, turn === 1 ? 1650 : 400);
     }
+    await islandAudio(page);
+    await target(page, 'Dialogue complete · 6 replies');
+    assert.equal((await data()).histories.A1_1, undefined);
     assert.equal(await page.evaluate(() => window.micStarts), 6);
-    await target(page, 'Stage cleared');
-    assert.equal(await page.evaluate(() => window.hapticCount), 1);
+    await islandAction(page, 'Land · ferry', 'ferry');
+    await islandAction(page, 'Control · ferry', undefined, 'ferry');
+    await tap(page, 'Land · light', true);
+    await target(page, 'Lesson cleared');
+    assert.equal((await data()).histories.A1_1.cleared.A1_01_A, 3);
+    assert.equal((await data()).resume, undefined);
+    const notes = await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_scene_notes_v1:A1_01_A')));
+    assert.deepEqual(notes, ['object:field-0']);
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
@@ -677,22 +651,25 @@ test('C2 resumes on turn 15, retries a weak answer, then records the qualified c
     }, modules);
     await open(page);
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Stage library', true);
-    await tap(page, 'Resume dialogue', true);
-    await tap(page, 'Resume stage');
+    await tap(page, 'Island 6', true);
+    await tap(page, 'C2 lessons', true);
+    await tap(page, 'Lesson 1', true);
+    await tap(page, 'C2_01_A/Resume ranked', true);
+    await reachIslandKeeper(page, 'C2');
+    await islandAudio(page);
     await target(page, 'Turn 15 / 15');
-    assert.equal((await pose(page)).fov, 70);
-    await tap(page, 'Guide', true);
     await speak(page, 'The plan is ready.', 3150);
     await target(page, 'Heard: “The plan is ready.”');
     await target(page, 'Could you say that another way?');
-    await target(page, 'Turn 15 / 15');
-    await tap(page, 'Example');
-    await target(page, 'Spoken example', true);
+    await tap(page, 'Example', true);
     await target(page, example);
     assert.equal(await page.evaluate(() => window.micStarts), 1);
     await speak(page, example, 3150);
-    await target(page, 'Stage cleared');
+    await islandAudio(page);
+    await target(page, 'Dialogue complete · 15 replies');
+    await islandAction(page, 'Control · star-bridge', undefined, 'star-bridge');
+    await tap(page, 'Land · light', true);
+    await target(page, 'Lesson cleared');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_progress_v1')));
     assert.equal(saved.histories.C2_1.cleared.C2_01_A, 2);
     assert.equal(saved.resume, undefined);
@@ -717,9 +694,9 @@ test('Tom reacts to a different flight as a choice rather than a wrong answer', 
     }, modules);
     await open(page, '?level=A1&scene=1');
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Resume stage');
-    await target(page, 'Talk to Tom');
-    await tap(page, 'Guide', true);
+    await tap(page, 'A1_01_B/Resume ranked', true);
+    await reachIslandKeeper(page, 'A1');
+    await islandAudio(page);
     await tap(page, 'Example', true);
     await target(page, "No, I'm on a different flight.");
     await speak(page, "No, I'm on a different flight.", 600);
@@ -768,11 +745,12 @@ test('A2, B1, B2 and C1 show the saved turn’s own Example on a phone-sized scr
       }, { level, id, saved });
       await open(page, `?level=${level}&scene=${id}`);
       await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-      await tap(page, 'Resume stage');
-      await tap(page, 'Guide', true);
+      await tap(page, 'Resume ranked', true);
+      await reachIslandKeeper(page, level);
+      await islandAudio(page);
       await target(page, 'Tap to speak');
       await tap(page, 'Example');
-      await target(page, `“${example}”`);
+      await target(page, example);
       await tap(page, 'Hide example');
       assert.equal(await page.evaluate(() => window.micStarts), 0);
     } finally { await page.close(); }
@@ -786,7 +764,7 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
   try {
     await open(page, '?level=A1&scene=4');
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Speaking practice');
+    await enterIslandMission(page, 'A1_04_A', 'Speaking practice');
     await target(page, 'Exploration objective', true);
     await target(page, 'Guide · Counter');
     await tap(page, 'Guide', true);
@@ -890,37 +868,22 @@ test('first-person café produces an iced cup and hands it to Avery', { timeout:
   } finally { await page.close(); }
 });
 
-test('a themed object can be tapped in the world and its notes can be reopened', { timeout: 55000 }, async () => {
+test('story travel opens its own island lessons and returns to the saved landing', async () => {
   const page = await mobilePage();
   try {
-    await open(page, '?level=A1&scene=1');
+    await open(page);
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Play stage');
-    await tap(page, 'Places', true);
-    await tap(page, 'Menu board', true);
-    await target(page, 'The menu lists the drinks');
+    await tap(page, 'Begin journey', true);
+    await reachIslandKeeper(page, 'A1');
+    await islandAudio(page);
     await tap(page, 'Close', true);
-    await target(page, 'Move', true);
-    const point = await page.evaluate(() => {
-      const { Camera, director, screen } = window.questTest;
-      const world = director.getScene().children.find((node) => node.name.startsWith('3D room'));
-      const menu = world.getChildByName('Interact · Menu board');
-      const position = world.getComponentInChildren(Camera).worldToScreen(menu.getChildByName('Object contact').worldPosition);
-      return [innerWidth * position.x / screen.windowSize.width, innerHeight * (1 - position.y / screen.windowSize.height)];
-    });
-    await page.touchscreen.tap(...point);
-    await target(page, 'What sizes do you have?');
-    await tap(page, 'Close', true);
-    await target(page, 'Move', true);
-    await open(page, '?level=A1&scene=1');
-    await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Resume stage');
-    await tap(page, 'Notebook', true);
-    await tap(page, 'Menu board', true);
-    await target(page, 'The menu lists the drinks');
-    assert.ok(await page.evaluate(() => Object.entries(localStorage)
-      .some(([key, value]) => key.startsWith('eqg_scene_notes_v1:') && JSON.parse(value).includes('object:field-0'))));
-    assert.equal(await page.evaluate(() => window.micStarts), 0);
+    await tap(page, 'Lessons', true);
+    await target(page, 'A1 · Survival English');
+    await tap(page, '‹ Isles', true);
+    await tap(page, 'Continue journey', true);
+    await page.waitForFunction(() => window.questTest.director.getScene().getChildByName('Canvas')
+      .getComponent('Quest').voyage.state.at === 'keeper');
+    await target(page, 'Keeper · keeper', true);
   } finally { await page.close(); }
 });
 
@@ -936,7 +899,7 @@ test('café object labels show the wrong cup and a spoken correction restores it
     })));
     await open(page, '?level=A1&scene=4');
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Resume practice');
+    await enterIslandMission(page, 'A1_04_A', 'Resume practice');
     await tap(page, 'Places', true);
     await tap(page, 'More places', true);
     await tap(page, 'More places', true);
@@ -959,13 +922,18 @@ test('café object labels show the wrong cup and a spoken correction restores it
   } finally { await page.close(); }
 });
 
-test('overview mode opens the existing map controls', { timeout: 25000 }, async () => {
-  const page = await mobilePage({ overview: true });
+test('a weekly challenge opens a ranked island lesson', async () => {
+  const page = await mobilePage();
   try {
-    await open(page, '?level=A1&scene=1');
+    await open(page);
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Play stage');
-    await target(page, 'Field brief', true);
+    await tap(page, 'A1 lessons', true);
+    await tap(page, 'Challenges & ranks', true);
+    await tap(page, 'Play weekly challenge', true);
+    await tap(page, 'Play weekly', true);
+    await reachIslandKeeper(page, 'A1');
+    await islandAudio(page);
+    await target(page, 'Tap to speak');
   } finally { await page.close(); }
 });
 
@@ -974,7 +942,7 @@ test('street players read a physical roadworks notice and talk their way onto th
   try {
     await open(page, '?level=A1&scene=3');
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Speaking practice');
+    await enterIslandMission(page, 'A1_03_A', 'Speaking practice');
     await target(page, 'Exploration objective', true);
     await target(page, 'Roadworks notice');
     await tap(page, 'Guide', true);
@@ -1011,7 +979,7 @@ test('spoken proposals move the in-world meeting decision and approval markers',
     })));
     await open(page, '?level=B2&scene=1');
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Resume practice');
+    await enterIslandMission(page, 'B2_01_A', 'Resume practice');
     await page.waitForFunction(() => window.questTest.director.getScene()?.getChildByName('3D room · meeting')
       ?.getChildByName('Interact · Whiteboard'));
     const snapshot = () => page.evaluate(() => {
@@ -1058,7 +1026,7 @@ test('the library door waits for hand contact, then swings from its hinge', { ti
     })));
     await open(page, '?level=A1&scene=3');
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-    await tap(page, 'Resume practice');
+    await enterIslandMission(page, 'A1_03_A', 'Resume practice');
     await tap(page, 'Guide', true);
     await target(page, 'Go through door');
     const closed = await page.evaluate(() => {

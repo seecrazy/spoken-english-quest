@@ -82,7 +82,7 @@ export class MissionGame {
     this.colors = stageColors(venueDesign(session.id));
     const colors = this.colors;
 
-    stageButton(root, '‹ Stages', 36, 37, 134, 66, colors, options.leave);
+    stageButton(root, '‹ Island', 36, 37, 134, 66, colors, options.leave);
     const task = { meeting: 'B2 · Meeting', coffee: 'A1 · Coffee order', navigation: 'A1 · Directions', shopping: 'A1 · Shopping' };
     text(root, task[session.world.kind], 188, 46, 338, 47, 22, colors.muted, true);
     text(root, session.mode === 'practice' ? 'Practice' : 'Mission', 540, 46, 170, 45, 22, colors.accent, false, true);
@@ -450,7 +450,7 @@ export class MissionGame {
       text(hud, this.resultLabel(), 25, 88, 618, 51, 28, dark, true);
       text(hud, this.session.mode === 'practice' ? 'Practice result saved.' : 'Mission result saved.', 25, 154, 618, 45, 22, dark);
       stageButton(hud, 'Play again', 25, 226, 295, 70, colors, this.options.replay, true);
-      stageButton(hud, 'Back to stages', 348, 226, 295, 70, colors, this.options.leave);
+      stageButton(hud, 'Back to island', 348, 226, 295, 70, colors, this.options.leave);
       return;
     }
 
