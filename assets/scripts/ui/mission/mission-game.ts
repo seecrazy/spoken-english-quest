@@ -20,11 +20,12 @@ import { FirstPersonStage } from '../first-person/stage';
 import { tileProgress } from '../../domain/mission/performance';
 import type { Interaction, SpeechFrame } from '../../domain/mission/performance';
 import { refreshMissionStage } from '../first-person/mission';
+import { mixColor, venueDesign } from '../venue-design';
+import { stageButton, stageColors } from '../venue-ui';
+import type { StageColors } from '../venue-ui';
+import { voyageRule, voyageTitle } from '../voyage-presentation';
 
-const paper = '#F4E9CD';
-const bright = '#FFE093';
 const dark = '#182D34';
-const muted = '#C5D4C7';
 type Recording = 'starting' | 'listening' | 'transcribing';
 interface Options {
   voice: Voice;
@@ -70,6 +71,7 @@ export class MissionGame {
   private exampleOpen = false;
   private readonly cafe: boolean;
   private readonly immersive: boolean;
+  private readonly colors: StageColors;
 
   constructor(root: Node, session: MissionSession, options: Options) {
     this.root = root;
@@ -77,16 +79,18 @@ export class MissionGame {
     this.options = options;
     this.cafe = session.id === 'cafe';
     this.immersive = Boolean(options.camera && isImmersiveMission(session.id));
+    this.colors = stageColors(venueDesign(session.id));
+    const colors = this.colors;
 
-    button(root, '‹ Stages', 37, 49, 110, 52, options.leave);
+    stageButton(root, '‹ Stages', 36, 37, 134, 66, colors, options.leave);
     const task = { meeting: 'B2 · Meeting', coffee: 'A1 · Coffee order', navigation: 'A1 · Directions', shopping: 'A1 · Shopping' };
-    text(root, task[session.world.kind], 166, 50, 360, 47, 23, muted, true);
-    text(root, session.mode === 'practice' ? 'Practice' : 'Mission', 540, 50, 170, 45, 22, bright, true, true);
-    text(root, session.map.title, 38, 101, 673, 62, 46, paper, true);
+    text(root, task[session.world.kind], 188, 46, 338, 47, 22, colors.muted, true);
+    text(root, session.mode === 'practice' ? 'Practice' : 'Mission', 540, 46, 170, 45, 22, colors.accent, false, true);
+    voyageTitle(root, session.map.title, 39, 95, 673, 69, 59, colors.paper);
     if (this.cafe) {
-      const goal = card(root, 39, 165, 672, 37, '#2D4638', 10, '#47644D');
-      text(goal, session.goal, 13, 0, 645, 37, 23, '#F4D6A3', true);
-    } else text(root, session.goal, 39, 161, 668, 39, 26, bright, true);
+      const goal = card(root, 39, 163, 672, 36, colors.glass, 15, colors.edge);
+      text(goal, session.goal, 13, 0, 645, 36, 23, colors.accent);
+    } else text(root, session.goal, 39, 162, 668, 37, 24, colors.accent);
     if (options.camera) {
       const props = missionObjects(session.id);
       this.firstPerson = new FirstPersonStage<Target | ObjectId>(root, {
@@ -425,28 +429,28 @@ export class MissionGame {
     const example = !action && this.exampleOpen ? guidance : undefined;
     const stars = this.session.stars;
     const state = this.session.world;
+    const colors = this.colors;
     const compact = this.immersive && !stars && !action && !this.session.acceptsSpeech() &&
       (!this.session.target || this.session.target === 'roadworks' || this.session.target === 'board');
     if (this.immersive) this.firstPerson?.setControlInset(compact ? 0 : 286);
     if (compact) {
-      const objective = this.hud = card(this.root, 39, 1241, 672, 64, '#233B37', 13, '#5F8272');
+      const objective = this.hud = card(this.root, 39, 1241, 672, 64, colors.glass, 24, colors.edge);
       objective.name = 'Exploration objective';
       const activeNote = this.note === 'The pickup light is on. Go claim your drink.' || this.note.startsWith('Route saved.');
       const goal = state.kind === 'coffee' && state.otherCup ? `${this.sceneStatus()} · Return to the counter`
         : activeNote ? this.note : this.direction();
-      text(objective, goal, 20, 4, 632, 56, 24, '#F9E6BF', true);
+      text(objective, goal, 20, 4, 632, 56, 24, colors.paper);
       return;
     }
-    const hud = this.hud = card(this.root, 39, 953, 672, example ? 378 : 329, this.cafe ? '#F8EFD9' : '#F5E8CC', 22,
-      this.cafe ? '#C8A56E' : undefined);
+    const hud = this.hud = card(this.root, 39, 953, 672, example ? 378 : 329, mixColor('#FFF4EB', colors.accent, 0.26), 28, colors.edge);
     hud.name = 'Mission conversation';
-    if (this.cafe) card(hud, 25, 49, 622, 2, '#D6C8A8', 1);
+    voyageRule(hud, 336, 49, 622, '#8D727878');
     if (stars) {
-      text(hud, 'Mission complete  ' + '★'.repeat(stars), 25, 19, 618, 62, 39, '#244650', true);
+      voyageTitle(hud, 'Mission complete  ' + '★'.repeat(stars), 25, 17, 618, 59, 52, colors.ink);
       text(hud, this.resultLabel(), 25, 88, 618, 51, 28, dark, true);
       text(hud, this.session.mode === 'practice' ? 'Practice result saved.' : 'Mission result saved.', 25, 154, 618, 45, 22, dark);
-      button(hud, 'Play again', 25, 226, 295, 70, this.options.replay, true);
-      button(hud, 'Back to stages', 348, 226, 295, 70, this.options.leave);
+      stageButton(hud, 'Play again', 25, 226, 295, 70, colors, this.options.replay, true);
+      stageButton(hud, 'Back to stages', 348, 226, 295, 70, colors, this.options.leave);
       return;
     }
 
@@ -480,15 +484,15 @@ export class MissionGame {
     const target = this.session.target;
     if (action && target) {
       if (this.cafe) {
-        const control = card(hud, 24, 176, 624, 69, '#315545', 15, '#57735C');
-        text(control, action, 9, 2, 606, 65, 26, '#FFF2CD', true, true);
+        const control = card(hud, 24, 176, 624, 69, colors.glass, 28, colors.edge);
+        text(control, action, 9, 2, 606, 65, 26, colors.paper, true, true);
         control.on(Node.EventType.TOUCH_START, () => control.setScale(0.986, 0.966, 1));
         control.on(Node.EventType.TOUCH_CANCEL, () => control.setScale(1, 1, 1));
         control.on(Node.EventType.TOUCH_END, () => { control.setScale(1, 1, 1); this.requestCommit(target); });
-      } else button(hud, action, 24, 170, 624, 55, () => this.requestCommit(target), true);
+      } else stageButton(hud, action, 24, 170, 624, 55, colors, () => this.requestCommit(target), true);
     }
     if (this.session.acceptsSpeech()) {
-      const mic = card(hud, 24, action ? 234 : 193, 623, 73, this.cafe ? '#D89963' : '#E8A76D', 22);
+      const mic = card(hud, 24, action ? 234 : 193, 623, 73, colors.accent, 34, colors.edge);
       const hold = this.options.settings.recordMode === 'hold';
       this.mic = text(mic, this.readyMicLabel(), 10, 1, 603, 71, 28, dark, true, true);
       if (hold) {

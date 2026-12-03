@@ -77,6 +77,7 @@ export interface CatalogEntry {
   title: string;
   objective: string;
   locations: string[];
+  themes: string[];
   playable: boolean;
 }
 export type Catalog = Record<Level, CatalogEntry[]>;

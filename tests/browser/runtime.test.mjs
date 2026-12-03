@@ -24,9 +24,9 @@ test('the built Cocos game loads and plays all 400 stages with every NPC voice r
   try {
     await open(page);
     const totals = await page.evaluate(async (prefix) => {
-      const [cc, content, layout, models, runtime, voice] = await Promise.all([
+      const [cc, content, layout, models, runtime, voice, { venues }] = await Promise.all([
         window.System.import('cc'),
-        ...['content-assets', 'asset-layout', 'model', 'session', 'voice-lines']
+        ...['content-assets', 'asset-layout', 'model', 'session', 'voice-lines', 'venue-design']
           .map((path) => window.System.import(prefix + path + '.ts')),
       ]);
       const { fetchCatalog, fetchScene, fetchVoice, fetchVoiceIndex, fetchVoiceMotion, loadBundle } = content;
@@ -79,8 +79,10 @@ test('the built Cocos game loads and plays all 400 stages with every NPC voice r
             if (!condition) throw new Error(`${level}-${id} ${message}`);
           }
           verify(entry.playable && scene.id === id && scene.level === level && scene.title === entry.title, 'invalid stage');
+          verify(entry.themes.join() === scene.variants.map(({ theme }) => theme).join(), 'incorrect catalog venue');
           totals.stages++;
           for (const variant of scene.variants) {
+            verify(Object.prototype.hasOwnProperty.call(venues, variant.theme), `missing art direction for ${variant.theme}`);
             const game = new runtime.Session(scene, variant);
             for (const node of Object.values(game.graph.nodes)) {
               if (node.speaker !== 'npc') {
@@ -147,7 +149,7 @@ test('the 3D environment mesh fits a 16-bit vertex budget in every floor plan', 
   try {
     await open(page);
     const result = await page.evaluate(async (prefix) => {
-      const [{ buildHorizon, buildScenery, venues }, { MAPS }, field, otherField] = await Promise.all(
+      const [{ buildHorizon, buildScenery, buildVenueLandmarks, venues }, { MAPS }, field, otherField] = await Promise.all(
         ['scenery', 'maps', 'field', 'field2'].map((module) => window.System.import(prefix + module + '.ts')));
       const fieldPlan = field.fieldPlan ?? otherField.fieldPlan;
       const plans = Object.keys(venues).flatMap((theme) => ['A', 'B', 'C'].map((variant) => [theme, fieldPlan(theme, 'scene_' + variant)]));
@@ -159,13 +161,17 @@ test('the 3D environment mesh fits a 16-bit vertex budget in every floor plan', 
         const horizon = buildHorizon(plan, theme, venues[theme]).build();
         const horizonCount = horizon.struct.vertexBundles[0].view.count;
         horizon.destroy();
-        return { theme, count, horizonCount };
+        const landmarks = buildVenueLandmarks(plan, venues[theme]).build();
+        const landmarkCount = landmarks.struct.vertexBundles[0].view.count;
+        landmarks.destroy();
+        return { theme, count, horizonCount, landmarkCount };
       });
     }, modules);
     assert.ok(result.length >= 49);
-    for (const { theme, count, horizonCount } of result) {
+    for (const { theme, count, horizonCount, landmarkCount } of result) {
       assert.ok(count > 1000 && count < 65536, `${theme}: ${count} vertices`);
       assert.ok(horizonCount > 0 && horizonCount < 8192, `${theme}: ${horizonCount} horizon vertices`);
+      assert.ok(landmarkCount > 200 && landmarkCount < 8192, `${theme}: ${landmarkCount} landmark vertices`);
     }
   } finally { await page.close(); }
 });
@@ -395,6 +401,50 @@ async function drag(page, x, y, dx, dy) {
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } finally { await client.detach(); }
 }
+
+test('all seven missions open with the new environment in both views', { timeout: 120000 }, async () => {
+  for (const overview of [false, true]) {
+    const page = await mobilePage({ overview });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    try {
+      await open(page);
+      const plans = await page.evaluate(async (prefix) => {
+        const { MAPS } = await window.System.import(prefix + 'maps.ts');
+        return Object.values(MAPS).map(({ id, title, variant }) => {
+          const [level, stage] = variant.split('_');
+          return { theme: id === 'store' ? 'shop' : id, title, query: `?level=${level}&scene=${Number(stage)}` };
+        });
+      }, modules);
+      for (const { theme, title, query } of plans) {
+        await open(page, query);
+        await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
+        const control = await page.waitForFunction((title) => {
+          const cc = window.questTest;
+          const canvas = cc.director.getScene()?.getChildByName('Canvas');
+          const heading = canvas?.getComponentsInChildren(cc.Label)
+            .find((label) => label.string === title && label.node.activeInHierarchy);
+          const button = heading?.node.parent?.getChildByName('Speaking practice');
+          if (!button) return;
+          const screen = canvas.getComponent(cc.Canvas).cameraComponent.worldToScreen(button.worldPosition);
+          return [innerWidth * screen.x / cc.screen.windowSize.width,
+            innerHeight * (1 - screen.y / cc.screen.windowSize.height)];
+        }, title);
+        await page.touchscreen.tap(...await control.jsonValue());
+        await control.dispose();
+        if (overview) await target(page, 'Illustrated plan surfaces', true);
+        else await page.waitForFunction((theme) => {
+          const scene = window.questTest.director.getScene();
+          const room = scene?.getChildByName('3D room · ' + theme);
+          return room?.getChildByName('Venue architecture and lighting details')?.activeInHierarchy &&
+            room?.getChildByName('Painted coast beyond the windows')?.activeInHierarchy;
+        }, theme);
+      }
+      assert.equal(plans.length, 7);
+      assert.deepEqual(errors, []);
+    } finally { await page.close(); }
+  }
+});
 
 test('A1 starts directly at the host and wraps up after six spoken replies', { timeout: 95000 }, async () => {
   const page = await mobilePage({ sound: true });

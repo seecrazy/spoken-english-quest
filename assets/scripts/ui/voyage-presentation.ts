@@ -1,34 +1,19 @@
-import { Color, Graphics, Node, screen, Sprite, SpriteFrame, Texture2D, TTFFont, UITransform, view } from 'cc';
+import { Color, Graphics, Node, screen, Sprite, TTFFont, UITransform, view } from 'cc';
 import { loadBundle } from './content-assets';
 import { frame, text } from './draw';
+import { loadWorldFrame } from './scene-art';
+import type { Coast } from './venue-design';
 
 const coast = ['dawn', 'dawn', 'tide', 'tide', 'night', 'night'] as const;
 const tints = ['#FFF3ED', '#FFE6DA', '#F4FFF0', '#FFF3DE', '#DFECEF', '#EAE5FF'];
 let titleFont: Promise<TTFFont | undefined> | undefined;
-const scenery = new Map<string, Promise<SpriteFrame | undefined>>();
-
-function background(name: string): Promise<SpriteFrame | undefined> {
-  const ready = scenery.get(name);
-  if (ready) return ready;
-  const pending = loadBundle('world_art').then((bundle) => new Promise<SpriteFrame | undefined>((resolve) => {
-    bundle.load('voyage/' + name + '/texture', Texture2D, (error, texture) => {
-      if (error) { resolve(undefined); return; }
-      const image = new SpriteFrame();
-      image.texture = texture;
-      resolve(image);
-    });
-  })).catch(() => undefined);
-  scenery.set(name, pending);
-  void pending.then((image) => { if (!image) scenery.delete(name); });
-  return pending;
-}
 
 export class VoyageBackdrop {
   private readonly sprite: Sprite;
   private readonly bounds: UITransform;
   readonly node: Node;
 
-  constructor(parent: Node, chapter: number) {
+  constructor(parent: Node, chapter: number | Coast) {
     const node = this.node = new Node('Painted archipelago');
     node.layer = parent.layer;
     parent.addChild(node);
@@ -36,13 +21,14 @@ export class VoyageBackdrop {
     this.bounds = node.addComponent(UITransform);
     this.sprite = node.addComponent(Sprite);
     this.sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    this.sprite.color = new Color().fromHEX(tints[chapter]);
+    this.sprite.color = new Color().fromHEX(typeof chapter === 'number' ? tints[chapter] : '#C4C1CE');
     this.resize();
-    void background(coast[chapter]).then((image) => {
-      if (!node.isValid || !image) return;
+    const scenery = typeof chapter === 'number' ? coast[chapter] : chapter;
+    void loadWorldFrame('voyage/' + scenery).then((image) => {
+      if (!node.isValid) return;
       this.sprite.spriteFrame = image;
       this.resize();
-    });
+    }).catch(() => {});
   }
 
   resize(): void {

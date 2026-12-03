@@ -4,6 +4,7 @@ import { TILE_METRES as M } from '../../domain/mission/first-person';
 import type { Tile, WalkingGrid } from '../../domain/mission/maps';
 import { ART, axisBetween, bevelBox, lip, profile } from './forms';
 import type { Point3 as XYZ, Ring, Section } from './forms';
+import type { Venue } from '../venue-design';
 
 const cube = primitives.box({ width: 1, height: 1, length: 1 });
 const round = primitives.sphere(0.5, { segments: 10 });
@@ -114,30 +115,34 @@ export class RoomMaterials {
   readonly character: Material;
   readonly scenery: Material;
 
-  constructor(grid: WalkingGrid, openAir: boolean) {
+  constructor(grid: WalkingGrid, venue: Venue) {
     if (!visitorMaterial) throw new Error('Missing 3D material.');
     this.character = visitorMaterial;
     const map = new Texture2D('Baked room lightmap');
-    const size = 64;
+    const size = 96;
     const pixels = new Uint8Array(size * size * 4);
+    const windowTint = tint(venue.key), lampTint = tint(venue.lamp);
     for (let row = 0; row < size; row++) {
       for (let col = 0; col < size; col++) {
         const x = (col + 0.5) * grid.cols / size - 0.5;
         const z = (row + 0.5) * grid.rows / size - 0.5;
-        const window = Math.exp(-((x - 6.4) ** 2 * 0.06 + (z - 1.1) ** 2 * 0.032));
-        const lamp = Math.max(Math.exp(-((x - 3.1) ** 2 + (z - 4) ** 2) * 0.12),
-          Math.exp(-((x - 8.3) ** 2 + (z - 8.5) ** 2) * 0.1));
+        const width = (grid.cols - 1) / 2;
+        const skylight = Math.exp(-((x - width + z * 0.30) ** 2 * 0.16 + (z - 0.8) ** 2 * 0.026));
+        const windowBars = 0.54 + 0.46 * Math.cos((x + z * 0.27) * Math.PI * 0.8) ** 2;
+        const window = skylight * windowBars;
+        const lamp = Math.max(Math.exp(-((x - 2.7) ** 2 + (z - 3.5) ** 2) * 0.17),
+          Math.exp(-((x - (grid.cols - 3.4)) ** 2 + (z - (grid.rows - 3.8)) ** 2) * 0.14));
         let shade = 0;
         for (const block of grid.blocks) {
           const dx = Math.max(block.x - x - 0.24, 0, x - (block.x + block.w - 0.76));
           const dz = Math.max(block.y - z - 0.24, 0, z - (block.y + block.h - 0.76));
-          shade = Math.max(shade, Math.exp(-(dx * dx + dz * dz) * 8) * 13);
+          shade = Math.max(shade, Math.exp(-(dx * dx + dz * dz) * 4.4) * 19);
         }
-        const base = (openAir ? 212 : 181) + window * 27 + lamp * 34 - shade + ((row * 17 + col * 37) % 9 - 4);
+        const base = (venue.open ? 214 : 190) - shade + ((row * 17 + col * 37) % 7 - 3);
         const index = (row * size + col) * 4;
-        pixels[index] = Math.min(255, base + 8 + lamp * 12);
-        pixels[index + 1] = Math.min(255, base + 4);
-        pixels[index + 2] = Math.min(255, base + window * 12 - lamp * 10);
+        pixels[index] = Math.min(255, base + 34 * window * windowTint.r / 255 + 28 * lamp * lampTint.r / 255);
+        pixels[index + 1] = Math.min(255, base + 34 * window * windowTint.g / 255 + 28 * lamp * lampTint.g / 255);
+        pixels[index + 2] = Math.min(255, base + 34 * window * windowTint.b / 255 + 28 * lamp * lampTint.b / 255 + 10);
         pixels[index + 3] = 255;
       }
     }
@@ -146,6 +151,30 @@ export class RoomMaterials {
     this.owned.push(map);
     this.scenery = this.material(true);
     this.scenery.setProperty('mainTexture', map);
+  }
+
+  panorama(parent: Node, centre: number, image: Texture2D): void {
+    const positions: number[] = [], uvs: number[] = [], indices: number[] = [];
+    const columns = 16, rows = 6;
+    for (let row = 0; row <= rows; row++) {
+      for (let col = 0; col <= columns; col++) {
+        positions.push(centre - 36 + col * 72 / columns, -5 + row * 24 / rows, -10.5);
+        uvs.push(col / columns, 0.49 - row / rows * 0.43);
+        if (row && col) {
+          const index = row * (columns + 1) + col;
+          const previous = index - columns - 1;
+          indices.push(previous - 1, previous, index, previous - 1, index, index - 1);
+        }
+      }
+    }
+    const mesh = utils.createMesh({
+      positions, uvs, indices,
+    }, undefined, { calculateBounds: true });
+    const material = new Material();
+    material.initialize({ effectName: 'builtin-unlit', defines: { USE_TEXTURE: true } });
+    material.setProperty('mainTexture', image);
+    this.owned.push(mesh, material);
+    this.model(parent, 'Painted coast beyond the windows', mesh, material);
   }
 
   private material(texture: boolean): Material {

@@ -6,6 +6,8 @@ import { PLANS } from '../../domain/mission/meeting';
 import { card, color, frame, text } from '../draw';
 import { placeCafeSprite, placeWorldSprite } from '../scene-art';
 import { CafeStage } from './cafe-stage';
+import { paintPlan } from './plan-surface';
+import { venueDesign } from '../venue-design';
 import type { EventTouch, Label } from 'cc';
 
 export const CELL = 56;
@@ -13,15 +15,6 @@ export const MAP_X = 39;
 export const MAP_Y = 215;
 const W = CELL * 12;
 const H = CELL * 13;
-
-const environment = {
-  airport: { floor: '#7DA4AB', floorAlt: '#83ADB1', wall: '#255066', trim: '#BCE4EA' },
-  meeting: { floor: '#758E7B', floorAlt: '#7E9C85', wall: '#294B4D', trim: '#426968' },
-  street: { floor: '#A8AB8F', floorAlt: '#B2B49B', wall: '#314B4C', trim: '#708D83' },
-  mall: { floor: '#9FAEB6', floorAlt: '#ACBCC1', wall: '#303F5E', trim: '#71869F' },
-  store: { floor: '#80A094', floorAlt: '#92AFA0', wall: '#284A4D', trim: '#67908D' },
-  market: { floor: '#B09E7B', floorAlt: '#BDAC8A', wall: '#4C4B43', trim: '#807459' },
-};
 
 const roles: Record<string, { skin: string; hair: string; clothes: string }> = {
   player: { skin: '#DA9C6F', hair: '#2D262A', clothes: '#DC6446' },
@@ -133,28 +126,12 @@ function shoppingFloor(node: Node, id: 'store' | 'market', r: Paint): void {
 
 function floor(parent: Node, spec: MapSpec): void {
   if (spec.id === 'cafe') return;
+  paintPlan(parent, spec.cols, spec.rows, CELL, venueDesign(spec.id));
   const node = frame(parent, 'Room floor', 0, 0, W, H);
   const pen = node.addComponent(Graphics);
-  const theme = environment[spec.id];
   const r = (x: number, y: number, w: number, h: number, fill: string, radius = 0) =>
     rect(pen, x - W / 2, H / 2 - y - h, w, h, fill, radius);
 
-  r(0, 0, W, H, '#182C32', 22);
-  r(5, 5, W - 10, H - 10, theme.wall, 18);
-  r(10, 10, W - 20, H - 20, '#263C42', 15);
-  r(CELL - 6, CELL - 6, W - CELL * 2 + 12, H - CELL * 2 + 12, theme.wall, 6);
-  r(CELL, CELL, W - CELL * 2, H - CELL * 2, theme.floor);
-  for (let y = 1; y < spec.rows - 1; y++) {
-    for (let x = 1; x < spec.cols - 1; x++) {
-      r(x * CELL, y * CELL, CELL - 1, CELL - 1, (x + y * 2) % 5 > 1 ? theme.floor : theme.floorAlt, 2);
-      r(x * CELL + 7 + (y * 11 + x * 3) % 17, y * CELL + 11, 20, 1, '#F3E4BC30');
-    }
-  }
-  for (let x = 1; x < 11; x += 2) {
-    r(x * CELL + 8, 17, 96, 23, theme.trim, 4);
-    r(x * CELL + 17, 21, 70, 9, '#ADDBDD', 3);
-    r(x * CELL + 15, 35, 84, 3, '#FBDE9B88', 1);
-  }
   if (spec.id === 'street' || spec.id === 'mall') {
     navigationFloor(node, spec.id, r);
     return;

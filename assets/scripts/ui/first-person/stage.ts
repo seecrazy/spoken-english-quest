@@ -1,4 +1,4 @@
-import { Camera, Color, DirectionalLight, FogInfo, Graphics, Input, input, KeyCode, Label, Layers, Node, PointLight, Rect, screen, sys, UITransform, Vec3 } from 'cc';
+import { Camera, Color, DirectionalLight, FogInfo, Graphics, Input, input, KeyCode, Label, Layers, Node, PointLight, Rect, screen, sys, Texture2D, UITransform, Vec3 } from 'cc';
 import type { EventKeyboard, EventTouch, Scene } from 'cc';
 import { angleDelta, BASE_FOV, bearing, FirstPersonTravel, routeLength, tileAt, TILE_METRES as M, viewFeedback } from '../../domain/mission/first-person';
 import type { LookSensitivity } from '../../domain/mission/first-person';
@@ -15,8 +15,12 @@ import { boardMarker, decisionBoardMesh, propHitHeight, propIndicator, propMesh 
 import type { meetingDecision } from '../../domain/mission/meeting';
 import { RoomMaterials, SolidMesh } from './meshes';
 import { buildActor, buildHand, cupModel, shopOrder } from './people';
-import { buildHorizon, buildScenery, venues } from './scenery';
+import { buildHorizon, buildScenery, buildVenueLandmarks } from './scenery';
 import { SpatialAudio, touchFeedback } from './spatial-audio';
+import { loadWorldFrame } from '../scene-art';
+import { mixColor, venueDesign } from '../venue-design';
+import type { Venue } from '../venue-design';
+import { stageButton, stageColors } from '../venue-ui';
 
 export interface StageSpot<T extends string> extends Tile { id: T; label: string; actor?: string; counterOffset?: number; door?: boolean; prop?: WorldProp }
 export interface StageOptions<T extends string> {
@@ -83,7 +87,7 @@ export class FirstPersonStage<T extends string> {
   private readonly places: Place<T>[];
   private focusSpots: StageSpot<T>[];
   private readonly hands: ReturnType<typeof buildHand>;
-  private readonly venue: (typeof venues)[string];
+  private readonly venue: Venue;
   private readonly dust: Node[];
   private readonly sparks: Node[];
   private readonly routeMarks: Node[];
@@ -152,7 +156,8 @@ export class FirstPersonStage<T extends string> {
     const gestures = frame(this.root, 'Movement and look input', 0, 0, 750, height);
     this.controls = this.root.getComponent(UITransform)!;
     this.scene = parent.scene!;
-    this.venue = venues[theme] ?? venues.office;
+    this.venue = venueDesign(theme);
+    const hud = stageColors(this.venue);
     this.travel = new FirstPersonTravel(grid, options.start, options.face);
     this.yaw = this.travel.yaw;
     this.sound = new SpatialAudio(options.sound, Boolean(this.venue.open));
@@ -166,14 +171,14 @@ export class FirstPersonStage<T extends string> {
     this.oldFog = { color: new Color(fog.fogColor), start: fog.fogStart, end: fog.fogEnd, type: fog.type };
     fog.type = FogInfo.FogType.LINEAR;
     fog.fogColor = color(this.venue.haze);
-    fog.fogStart = this.venue.open ? 8 : 9;
-    fog.fogEnd = this.venue.open ? 38 : 33;
+    fog.fogStart = this.venue.open ? 8 : 10;
+    fog.fogEnd = this.venue.open ? 52 : 43;
     fog.enabled = true;
     const fill = this.scene.globals.ambient;
     this.oldAmbient = { sky: new Color(fill.skyLightingColor), ground: new Color(fill.groundLightingColor), lux: fill.skyIllum };
-    fill.skyLightingColor = color('#B3BDCA');
-    fill.groundLightingColor = color('#61594F');
-    fill.skyIllum = 21000;
+    fill.skyLightingColor = color(mixColor(this.venue.haze, '#D3DCF2', 0.51));
+    fill.groundLightingColor = color(mixColor(this.venue.floor, '#56516A', 0.59));
+    fill.skyIllum = 24700;
 
     const rig = this.node(this.world, 'Player camera');
     this.camera = rig.addComponent(Camera);
@@ -186,19 +191,24 @@ export class FirstPersonStage<T extends string> {
     this.camera.visibility = Layers.Enum.DEFAULT;
     this.camera.clearColor = color(this.venue.haze);
     this.camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
-    this.materials = new RoomMaterials(grid, Boolean(this.venue.open));
+    this.materials = new RoomMaterials(grid, this.venue);
     this.materials.model(this.world, 'Town horizon', buildHorizon(grid, theme, this.venue));
-    this.materials.model(this.world, 'Baked architecture and furniture', buildScenery(options.sceneryGrid ?? grid, theme, this.venue), this.materials.scenery);
+    const scenery = options.sceneryGrid ?? grid;
+    this.materials.model(this.world, 'Baked architecture and furniture', buildScenery(scenery, theme, this.venue), this.materials.scenery);
+    this.materials.model(this.world, 'Venue architecture and lighting details', buildVenueLandmarks(scenery, this.venue), this.materials.scenery);
+    void loadWorldFrame('voyage/' + this.venue.coast).then(({ texture }) => {
+      if (!this.disposed && texture instanceof Texture2D) this.materials.panorama(this.world, (grid.cols - 1) * M / 2, texture);
+    }).catch(() => {});
 
     const ambient = this.node(this.world, 'Window key light');
     ambient.setRotationFromEuler(-38, -35, 0);
     const key = ambient.addComponent(DirectionalLight);
-    key.color = color('#FFD9AF');
-    key.illuminance = 35000;
+    key.color = color(this.venue.key);
+    key.illuminance = 36800;
     const lamp = this.node(this.world, 'Warm practical light');
     lamp.setPosition(grid.cols * M * 0.51, 2.72, grid.rows * M * 0.45);
     this.lamp = lamp.addComponent(PointLight);
-    this.lamp.color = color('#FFC781');
+    this.lamp.color = color(this.venue.lamp);
     this.lamp.range = 6.5;
     this.lamp.luminousFlux = 590;
     this.places = options.spots.map((spot) => this.makePlace(spot));
@@ -225,7 +235,7 @@ export class FirstPersonStage<T extends string> {
     this.sparks = this.particles(this.world, 'Contact particle', '#FCE0A0', 0.033, 6);
     const step = new SolidMesh();
     step.bevel([0, 0.019, 0], [0.23, 0.023, 0.37], '#3D625B', 0.011);
-    step.bevel([0, 0.033, 0], [0.12, 0.011, 0.27], '#F5D899', 0.005);
+    step.bevel([0, 0.033, 0], [0.12, 0.011, 0.27], this.venue.accent, 0.005);
     const sharedStep = this.materials.shareMesh(step);
     this.routeMarks = Array.from({ length: 6 }, (_, index) => this.materials.model(this.world, `Guide step ${index + 1}`, sharedStep));
     const sign = new SolidMesh();
@@ -237,13 +247,13 @@ export class FirstPersonStage<T extends string> {
     this.aim = this.reticle(false, height);
     this.lock = this.reticle(true, height);
     this.lock.active = false;
-    const status = this.targetPlate = card(this.root, 247, height * 0.5 + 31, 256, 37, '#132429D6', 15);
-    this.message = text(status, 'Look around', 8, 0, 240, 37, 19, '#E8ECD7', true, true);
+    const status = this.targetPlate = card(this.root, 242, height * 0.5 + 31, 266, 39, hud.glass, 18, hud.edge);
+    this.message = text(status, 'Look around', 8, 0, 250, 39, 19, hud.paper, true, true);
     this.stickControl = frame(this.root, 'Movement control', 25, height - 143, 111, 138);
-    const stickBase = card(this.stickControl, 0, 0, 111, 111, '#263B3D88', 56, '#E0CCA883');
-    this.stickKnob = card(stickBase, 34, 34, 43, 43, '#FFE0A6B7', 23);
-    text(this.stickControl, 'Move', 0, 111, 111, 26, 17, '#F6E9C5', false, true);
-    const sprint = this.sprintButton = card(this.root, 612, height - 91, 98, 57, '#253A3FBB', 17, '#C4CABB');
+    const stickBase = card(this.stickControl, 0, 0, 111, 111, hud.glass, 56, hud.edge);
+    this.stickKnob = card(stickBase, 34, 34, 43, 43, hud.accent, 23);
+    text(this.stickControl, 'Move', 0, 111, 111, 26, 17, hud.paper, false, true);
+    const sprint = this.sprintButton = card(this.root, 612, height - 91, 98, 57, hud.glass, 25, hud.edge);
     sprint.name = 'Sprint';
     text(sprint, 'Run', 0, 0, 98, 57, 19, '#FFF2D2', true, true);
     sprint.on(Node.EventType.TOUCH_START, (event: EventTouch) => {
@@ -255,18 +265,18 @@ export class FirstPersonStage<T extends string> {
       this.sprintTouch = false;
     });
 
-    this.assist = card(this.root, 195, height - 108, 360, 88, '#233D40EB', 28, '#D9C8A892');
+    this.assist = card(this.root, 215, height - 107, 320, 83, hud.glass, 40, hud.edge);
     this.assist.name = 'Guide';
     this.assist.on(Node.EventType.TOUCH_END, () => this.assistAction());
     this.controlY = [this.stickControl, this.sprintButton, this.assist].map(({ position }) => position.y);
-    this.guide = text(this.assist, 'Guide', 12, 4, 336, 80, 25, '#FFF2D2', true, true);
-    if (options.guideList) button(this.root, 'Places', 25, 15, 124, 67, () => this.toggleList());
+    this.guide = text(this.assist, 'Guide', 12, 4, 296, 75, 25, hud.paper, true, true);
+    if (options.guideList) stageButton(this.root, 'Places', 25, 15, 124, 67, hud, () => this.toggleList());
     if (options.exploration) {
       try {
         const values: unknown = JSON.parse(sys.localStorage.getItem(this.notesKey()) ?? '[]');
         if (Array.isArray(values)) for (const spot of options.spots) if (spot.prop && values.includes(spot.prop.id)) this.watched.add(spot.prop.id);
       } catch { /* Explore with in-memory notes if storage is unavailable. */ }
-      button(this.root, 'Notebook', 164, 15, 152, 67, () => this.openNotes());
+      stageButton(this.root, 'Notebook', 164, 15, 152, 67, hud, () => this.openNotes());
     }
     gestures.on(Node.EventType.TOUCH_START, this.touchStart, this);
     gestures.on(Node.EventType.TOUCH_MOVE, this.touchMove, this);

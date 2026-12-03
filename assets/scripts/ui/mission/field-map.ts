@@ -8,30 +8,11 @@ import { tileProgress } from '../../domain/mission/performance';
 import { card, color, frame, text } from '../draw';
 import { placeCafeSprite, placeWorldSprite } from '../scene-art';
 import { CELL, MapActor } from './map-view';
+import { paintPlan } from './plan-surface';
+import { venueDesign } from '../venue-design';
 
 const WIDTH = 12 * CELL;
 const HEIGHT = 9 * CELL;
-const schemes = {
-  counter: { border: '#233E38', base: '#AD794E', tile: '#BA895C', line: '#DBAE7B', table: '#306354', rim: '#E1BF8A' },
-  hall: { border: '#253E50', base: '#657E83', tile: '#879C96', line: '#ACC0B2', table: '#386275', rim: '#C3D4B5' },
-  office: { border: '#253D42', base: '#797761', tile: '#989174', line: '#B5A688', table: '#4C6056', rim: '#D3B481' },
-};
-type Scheme = typeof schemes.office;
-const venueColors: Record<string, Partial<Scheme>> = {
-  airport: { border: '#284353', base: '#708687', tile: '#8DA19C', line: '#AFC2AF' },
-  cafe: { border: '#2A4338', base: '#AA784F', tile: '#C29063', line: '#DEB583' },
-  campus: { border: '#324344', base: '#987F54', tile: '#B59B6C', line: '#D2B689' },
-  clinic: { border: '#294950', base: '#779593', tile: '#97B0A8', line: '#B6C9BB' },
-  home: { border: '#493D48', base: '#86634E', tile: '#AA8364', line: '#D4A981' },
-  hotel: { border: '#3A364D', base: '#82706B', tile: '#9D8479', line: '#BC9E88' },
-  mall: { border: '#354864', base: '#84949E', tile: '#A2B3BE', line: '#C0D0D2' },
-  meeting: { border: '#253D3C', base: '#7A7861', tile: '#978E70', line: '#ADA484' },
-  music: { border: '#3D3349', base: '#796176', tile: '#95778A', line: '#AE8C9A' },
-  office: { border: '#263C48', base: '#6C7B80', tile: '#879496', line: '#A9B5A9' },
-  restaurant: { border: '#4C3836', base: '#A36C51', tile: '#BE8B6C', line: '#DEB288' },
-  shop: { border: '#2D4D47', base: '#718776', tile: '#90A087', line: '#ACB89A' },
-  street: { border: '#344A47', base: '#727E72', tile: '#939A82', line: '#AEB29B' },
-};
 const fixtures: Record<string, string> = {
   airport: 'info', campus: 'bookshelf', clinic: 'cabinet', hotel: 'info', mall: 'info',
   restaurant: 'fruit', shop: 'shelf', street: 'info',
@@ -95,8 +76,8 @@ export class FieldMap {
       const y = (spot.y + 0.5) * CELL;
       const area = frame(this.root, `Field ${spot.id}`, x - 48, y - 33, 96, 64);
       const plate = spot.id === 'speak'
-        ? card(this.root, x + (spot.x < 6 ? 32 : -128), y - 20, 96, 30, '#233C3B', 7, '#A58D60')
-        : card(area, 0, 34, 96, 30, '#233C3B', 7, '#A58D60');
+        ? card(this.root, x + (spot.x < 6 ? 32 : -128), y - 20, 96, 30, '#26223AEF', 12, '#D6AC859F')
+        : card(area, 0, 34, 96, 30, '#26223AEF', 12, '#D6AC859F');
       const speaking = spot.id === 'speak';
       text(plate, label, 3, 2, 90, 26, 16, speaking ? '#FFF2AC' : '#D4DFCD', true, true);
       if (speaking) plate.setScale(1.14, 1, 1);
@@ -115,7 +96,8 @@ export class FieldMap {
   }
 
   private room(): void {
-    const scheme = { ...schemes[this.plan.style], ...venueColors[this.theme] };
+    const venue = venueDesign(this.theme);
+    paintPlan(this.root, this.plan.cols, this.plan.rows, CELL, venue);
     const drawing = frame(this.root, 'Field surfaces', 0, 0, WIDTH, HEIGHT).addComponent(Graphics);
     const paint = (x: number, y: number, w: number, h: number, tint: string, radius = 0) => {
       drawing.fillColor = color(tint);
@@ -123,31 +105,6 @@ export class FieldMap {
       else drawing.rect(x - WIDTH / 2, HEIGHT / 2 - y - h, w, h);
       drawing.fill();
     };
-    paint(0, 0, WIDTH, HEIGHT, '#1C2C33', 22);
-    paint(5, 5, WIDTH - 10, HEIGHT - 10, scheme.border, 18);
-    paint(11, 11, WIDTH - 22, HEIGHT - 22, '#293F42', 15);
-    paint(CELL, CELL, WIDTH - 2 * CELL, HEIGHT - 2 * CELL, scheme.base);
-    for (let y = 1; y < 8; y++) {
-      for (let x = 1; x < 11; x++) {
-        paint(x * CELL, y * CELL, CELL - 1, CELL - 1, (x + y * 2) % 5 > 1 ? scheme.tile : scheme.base, 2);
-        paint(x * CELL + (y * 9 % 23) + 5, y * CELL + 9, 16, 1, scheme.line, 1);
-        paint(x * CELL + (x * 13 + y * 7) % 23 + 4, y * CELL + 37, 21, 1, '#DDC9A438', 1);
-      }
-    }
-    drawing.fillColor = color('#FFDF9630');
-    drawing.moveTo(72 - WIDTH / 2, HEIGHT / 2 - 61);
-    drawing.lineTo(147 - WIDTH / 2, HEIGHT / 2 - 61);
-    drawing.lineTo(377 - WIDTH / 2, HEIGHT / 2 - 335);
-    drawing.lineTo(330 - WIDTH / 2, HEIGHT / 2 - 423);
-    drawing.close();
-    drawing.fill();
-    for (const x of [76, 260, 445]) {
-      paint(x, 18, 150, 31, '#192E34', 6);
-      paint(x + 5, 22, 140, 19, '#6A9388', 4);
-      paint(x + 5, 22, 140, 3, scheme.line, 1);
-      paint(x + 73, 22, 3, 19, scheme.rim, 1);
-      paint(x + 6, 46, 142, 3, '#D1B483', 1);
-    }
     for (const block of this.plan.blocks) {
       const x = block.x * CELL + 3, y = block.y * CELL + 2;
       const w = block.w * CELL - 6, h = block.h * CELL - 5;
@@ -156,10 +113,10 @@ export class FieldMap {
     }
     for (const spot of this.plan.spots.filter(({ id }) => id !== 'speak')) {
       const x = spot.x * CELL + 5, y = spot.y * CELL + 7;
-      paint(x, y, CELL - 10, CELL - 15, scheme.border, 6);
-      paint(x + 3, y + 3, CELL - 16, 22, scheme.table, 4);
-      paint(x + 10, y + 8, 24, 16, scheme.rim, 3);
-      paint(x + 12, y + 11, 16, 2, scheme.line, 1);
+      paint(x, y, CELL - 10, CELL - 15, venue.trim, 6);
+      paint(x + 3, y + 3, CELL - 16, 22, venue.furnishing, 4);
+      paint(x + 10, y + 8, 24, 16, venue.accent, 3);
+      paint(x + 12, y + 11, 16, 2, venue.wall, 1);
     }
   }
 

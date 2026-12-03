@@ -36,10 +36,14 @@ function showImage(node: Node, image: SpriteFrame): void {
   sprite.spriteFrame = image;
 }
 
+export function loadWorldFrame(path: string): Promise<SpriteFrame> {
+  return imageFrame('world_art', path, () => loadBundle('world_art'));
+}
+
 export function placeArt(parent: Node, theme: string, x: number, y: number, size: number, height = size): Node {
-  const name = names[theme] ?? 'meeting';
+  const name = theme === 'market' ? 'street' : theme === 'store' ? 'shop' : names[theme] ?? 'meeting';
   const node = frame(parent, 'Scenery artwork', x, y, size, height);
-  void imageFrame('world_art', `illustrations/${name}`, () => loadBundle('world_art'))
+  void loadWorldFrame(`illustrations/${name}`)
     .then((image) => showImage(node, image)).catch(() => {});
   return node;
 }
@@ -74,7 +78,7 @@ export function placeWorldSprite(parent: Node, path: string, x: number, y: numbe
   ready?: () => void): Node {
   const name = path.split('/').pop()!;
   const node = frame(parent, `World ${name}`, x, y, w, h);
-  void imageFrame('world_art', path, () => loadBundle('world_art')).then((image) => {
+  void loadWorldFrame(path).then((image) => {
     if (!node.isValid || !node.parent) return;
     const { width, height } = image.texture!;
     const scale = Math.min(w / width, h / height);

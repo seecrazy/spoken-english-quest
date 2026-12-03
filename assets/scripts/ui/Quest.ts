@@ -1,4 +1,4 @@
-import { _decorator, assetManager, AudioSource, Canvas, Component, game, Label, Node, SubContextView, sys, tween, UITransform, Vec3, view } from 'cc';
+import { _decorator, assetManager, AudioSource, Canvas, Component, game, Graphics, Label, Node, screen, SubContextView, sys, tween, UITransform, Vec3, view } from 'cc';
 import type { AudioClip } from 'cc';
 import { MissionSession, MissionStore, missionIds } from '../domain/mission/session';
 import type { MissionMode } from '../domain/mission/session';
@@ -19,16 +19,19 @@ import type { FieldTarget } from '../domain/mission/field';
 import { expressionFor } from '../domain/mission/expression';
 import type { SpeechFrame } from '../domain/mission/performance';
 import { FieldMap } from './mission/field-map';
-import { FirstPersonField } from './first-person/field';
+import { FIELD_VIEW_HEIGHT, FIELD_VIEW_TOP, FirstPersonField } from './first-person/field';
 import { prepareFirstPersonMaterial } from './first-person/meshes';
 import { touchFeedback } from './first-person/spatial-audio';
 import { Soundtrack } from './sound';
 import { fetchCatalog, fetchScene, fetchVoice, fetchVoiceIndex, fetchVoiceMotion, loadBundle } from './content-assets';
-import { button, card, color, doorway, frame, palette, text, townIllustration } from './draw';
+import { button, card, color, frame, palette, text } from './draw';
 import { dialogueRepair, dialogueVoiceFallback, missionVoice, pilotVoice } from './voice-lines';
 import { IslandArt } from './voyage-art';
 import { VoyageGame, voyageButton, voyagePaper } from './voyage-game';
 import { VoyageBackdrop, voyageRule, voyageTitle } from './voyage-presentation';
+import { mixColor, venueDesign } from './venue-design';
+import type { Coast } from './venue-design';
+import { stageButton, stageColors, stagePostcard } from './venue-ui';
 
 const { ccclass, property } = _decorator;
 type Mode = MissionMode;
@@ -51,6 +54,7 @@ export class Quest extends Component {
   private mission?: MissionGame;
   private voyage?: VoyageGame;
   private voyageBackdrop?: VoyageBackdrop;
+  private gameMatte?: { pen: Graphics; viewport: [number, number]; fill: string };
   private voyageSave = readVoyage(this.readVoyage());
   private voyageCover?: { art: IslandArt; state: IslandState; lit: boolean; seconds: number; drawn: number };
   private voice!: Voice;
@@ -117,6 +121,35 @@ export class Quest extends Component {
     this.page.setPosition(safe.width > 0 ? safe.center.x - canvas.width / 2 : 0,
       safe.height > 0 ? safe.center.y - canvas.height / 2 : 0);
     this.voyageBackdrop?.resize();
+    this.paintGameMatte();
+  }
+
+  private paintGameMatte(): void {
+    const matte = this.gameMatte;
+    if (!matte) return;
+    const [start, end] = matte.viewport;
+    const scale = this.page.scale.x;
+    const size = screen.windowSize;
+    const sx = view.getScaleX() * scale, sy = view.getScaleY() * scale;
+    if (!size.width || !size.height || !sx || !sy) return;
+    const w = size.width / sx, h = size.height / sy;
+    const left = Math.min(-375, -w / 2 - this.page.position.x / scale);
+    const right = Math.max(375, w / 2 - this.page.position.x / scale);
+    const bottom = Math.min(-667, -h / 2 - this.page.position.y / scale);
+    const top = Math.max(667, h / 2 - this.page.position.y / scale);
+    const pen = matte.pen;
+    pen.clear();
+    pen.fillColor = color(matte.fill);
+    pen.rect(left, 667 - start, right - left, top - 667 + start + 1);
+    if (left < -375) pen.rect(left, 667 - end, -375 - left, end - start);
+    if (right > 375) pen.rect(375, 667 - end, right - 375, end - start);
+    pen.fill();
+    const margin = 667 - end - bottom;
+    for (let band = 0; band < 19; band++) {
+      pen.fillColor = color(mixColor(matte.fill, '#15172A', (18 - band) / 48));
+      pen.rect(left, bottom + band * margin / 19, right - left, margin / 19 + 0.3);
+      pen.fill();
+    }
   }
 
   update(dt: number): void {
@@ -149,7 +182,8 @@ export class Quest extends Component {
       (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  private surface(fill = palette.paper, viewport?: [number, number], paintedIsland?: number): Node {
+  private surface(fill = palette.paper, viewport?: [number, number], paintedIsland?: number | Coast): Node {
+    this.gameMatte = undefined;
     this.voyage?.dispose();
     this.voyage = undefined;
     this.voyageCover = undefined;
@@ -176,8 +210,9 @@ export class Quest extends Component {
     const camera = this.node.getComponent(Canvas)?.cameraComponent;
     if (camera) camera.clearColor = color(fill);
     if (viewport) {
-      card(this.page, 0, 0, 750, viewport[0], fill, 0);
-      card(this.page, 0, viewport[1], 750, 1334 - viewport[1], fill, 0);
+      const pen = frame(this.page, 'Full-screen stage surround', 0, 0, 750, 1334).addComponent(Graphics);
+      this.gameMatte = { pen, viewport, fill };
+      this.paintGameMatte();
     } else if (paintedIsland === undefined) card(this.page, 0, 0, 750, 1334, fill, 0);
     else this.voyageBackdrop = new VoyageBackdrop(this.node, paintedIsland);
     this.status = undefined;
@@ -300,10 +335,6 @@ export class Quest extends Component {
   private menu(): void {
     this.screenGeneration++;
     this.soundtrack.music(this.progress.settings.sound ? 'map' : undefined);
-    const root = this.surface();
-    text(root, 'Speaking Quest', 40, 35, 670, 69, 49, palette.ink, true);
-    button(root, 'Challenges & ranks', 40, 112, 325, 105, () => this.activities());
-    button(root, 'Settings', 385, 112, 325, 105, () => this.settings());
     const level = this.level;
     const entries = this.catalog![level];
     const saved = this.voice.canRecognize ? this.progress.resume?.scene : undefined;
@@ -312,31 +343,35 @@ export class Quest extends Component {
     let suggested = 1;
     while (entries[suggested]?.playable && this.progress.unlocked(level, suggested + 1)) suggested++;
     const featured = resume ? savedIndex + 1 : suggested;
-    const hero = card(root, 40, 233, 670, 228, '#294743', 34);
+    const theme = entries[featured - 1].themes[0];
+    const venue = venueDesign(theme), scheme = stageColors(venue);
+    const root = this.surface(scheme.background, undefined, venue.coast);
+    voyageTitle(root, 'Stage library', 40, 27, 670, 80, 67, scheme.paper, true);
+    stageButton(root, 'Challenges & ranks', 40, 112, 325, 105, scheme, () => this.activities());
+    stageButton(root, 'Settings', 385, 112, 325, 105, scheme, () => this.settings());
+    const hero = card(root, 40, 233, 670, 228, scheme.glass, 27, scheme.edge);
     hero.name = 'Featured stage';
-    townIllustration(hero);
-    text(hero, `${level} · Stage ${featured}`, 28, 18, 325, 32, 23, '#D7DECA', true);
-    text(hero, entries[featured - 1].title, 28, 52, 325, 51, 34, '#FFF0D5', true);
+    stagePostcard(hero, theme, 455, 15, 182, scheme);
+    text(hero, `${level} · Stage ${featured}`, 28, 16, 395, 35, 22, scheme.accent, true);
+    voyageTitle(hero, entries[featured - 1].title, 28, 50, 405, 61, 46, scheme.paper);
     const action = resume ? 'Resume dialogue' : 'Open stage';
-    const shortcut = card(hero, 28, 111, 271, 104, '#F5DFC0', 22);
-    shortcut.name = action;
-    text(shortcut, action, 8, 0, 255, 104, 28, '#294743', true, true);
-    shortcut.on(Node.EventType.TOUCH_END, () => void this.loadScene(level, featured, { dialogue: resume }));
+    stageButton(hero, action, 28, 111, 271, 104, scheme,
+      () => void this.loadScene(level, featured, { dialogue: resume }), true);
 
     LEVELS.forEach((level, i) => {
       const x = 40 + i * 113;
       const selected = level === this.level;
-      button(root, level, x, 476, 104, 104, () => {
+      stageButton(root, level, x, 476, 104, 104, scheme, () => {
         this.level = level;
         this.indexPage = 0;
         this.menu();
       }, selected);
     });
-    text(root, LEVEL_NAMES[LEVELS.indexOf(this.level)], 40, 599, 440, 59, 38, palette.ink, true);
+    voyageTitle(root, LEVEL_NAMES[LEVELS.indexOf(this.level)], 44, 590, 450, 71, 50, scheme.paper);
     const total = STAGES_PER_LEVEL[this.level];
     const pages = Math.ceil(total / 5);
-    button(root, `${this.indexPage * 5 + 1}–${Math.min(total, (this.indexPage + 1) * 5)} / ${total}`,
-      523, 589, 187, 78, () => this.selectPage());
+    stageButton(root, `${this.indexPage * 5 + 1}–${Math.min(total, (this.indexPage + 1) * 5)} / ${total}`,
+      523, 589, 187, 78, scheme, () => this.selectPage());
 
     entries.slice(this.indexPage * 5, this.indexPage * 5 + 5).forEach((entry, offset) => {
       const id = this.indexPage * 5 + offset + 1;
@@ -344,40 +379,43 @@ export class Quest extends Component {
       const unlocked = this.progress.unlocked(this.level, id);
       const lab = entry.playable && !unlocked;
       const y = 675 + offset * 89;
-      const row = card(root, 40, y, 670, 86, palette.white, 22, palette.line);
-      text(row, String(id).padStart(2, '0'), 17, 13, 65, 60, 26, palette.muted, true, true);
-      text(row, entry.title, 91, 8, 420, 40, 29, palette.ink, true);
-      text(row, entry.objective, 91, 48, 426, 29, 21, palette.muted);
+      const row = card(root, 40, y, 670, 86, scheme.glass, 17, scheme.edge);
+      const badge = card(row, 18, 17, 55, 52, venueDesign(entry.themes[0]).accent, 24);
+      text(badge, String(id).padStart(2, '0'), 1, 0, 53, 52, 22, scheme.ink, true, true);
+      text(row, entry.title, 91, 8, 420, 40, 28, scheme.paper, true);
+      text(row, entry.objective, 91, 48, 426, 29, 21, scheme.muted);
       const state = stars ? '★'.repeat(stars) : lab ? 'Practice ›' : entry.playable ? 'Play ›' : 'Coming soon';
-      text(row, state, 527, 9, 125, entry.playable ? 41 : 66, 24, entry.playable ? palette.green : palette.muted, true, true);
+      text(row, state, 527, 9, 125, entry.playable ? 41 : 66, 24, entry.playable ? scheme.accent : scheme.muted, true, true);
       if (entry.playable) {
         const count = Object.keys(this.progress.history(this.level, id).cleared).length;
         const marks = '●'.repeat(count) + '○'.repeat(Math.max(0, entry.locations.length - count));
-        text(row, marks, 527, 53, 125, 22, 17, palette.muted, true, true);
+        text(row, marks, 527, 53, 125, 22, 17, scheme.muted, true, true);
       }
       row.on(Node.EventType.TOUCH_END, () => {
         if (entry.playable) this.loadScene(this.level, id);
         else this.menuNote(`Planned settings: ${entry.locations.join(' / ')}`);
       });
     });
-    button(root, 'Previous', 40, 1128, 156, 104, this.indexPage > 0 ? () => { this.indexPage--; this.menu(); } : undefined);
-    button(root, 'Echo Isles', 218, 1128, 314, 104, () => this.voyageHome());
-    button(root, 'Next', 554, 1128, 156, 104, this.indexPage + 1 < pages ? () => { this.indexPage++; this.menu(); } : undefined);
+    stageButton(root, 'Previous', 40, 1128, 156, 104, scheme, this.indexPage > 0 ? () => { this.indexPage--; this.menu(); } : undefined);
+    stageButton(root, 'Echo Isles', 218, 1128, 314, 104, scheme, () => this.voyageHome());
+    stageButton(root, 'Next', 554, 1128, 156, 104, scheme, this.indexPage + 1 < pages ? () => { this.indexPage++; this.menu(); } : undefined);
     const score = this.progress.totals();
     const note = this.progress.storageFailed ? 'Progress could not be saved.' : `${score.cleared}/${STAGE_COUNT} cleared · ${score.variants}/${VARIANT_COUNT} variants`;
-    this.status = text(root, note, 45, 1240, 660, 58, 23, palette.muted, false, true);
+    this.status = text(root, note, 45, 1240, 660, 58, 23, scheme.paper, false, true);
   }
 
   private selectPage(): void {
     this.screenGeneration++;
-    const root = this.surface();
+    const theme = this.catalog![this.level][this.indexPage * 5].themes[0];
+    const venue = venueDesign(theme), scheme = stageColors(venue);
+    const root = this.surface(scheme.background, undefined, venue.coast);
     const total = STAGES_PER_LEVEL[this.level];
-    button(root, '‹ Stages', 40, 65, 130, 60, () => this.menu());
-    text(root, `${this.level} stages`, 40, 156, 670, 83, 49, palette.ink, true);
+    stageButton(root, '‹ Stages', 40, 65, 148, 68, scheme, () => this.menu());
+    voyageTitle(root, `${this.level} stages`, 40, 156, 670, 83, 67, scheme.paper);
     for (let page = 0; page < Math.ceil(total / 5); page++) {
       const low = page * 5 + 1;
       const high = Math.min(total, low + 4);
-      button(root, `${low}–${high}`, 40 + (page % 4) * 171, 279 + Math.floor(page / 4) * 96, 157, 71,
+      stageButton(root, `${low}–${high}`, 40 + (page % 4) * 171, 279 + Math.floor(page / 4) * 96, 157, 71, scheme,
         () => { this.indexPage = page; this.menu(); }, page === this.indexPage);
     }
   }
@@ -515,14 +553,20 @@ export class Quest extends Component {
       this.missionPicker(scene, tasks);
       return;
     }
-    const root = this.surface();
-    button(root, '‹ Stages', 40, 66, 130, 60, () => this.leave());
-    text(root, `${scene.level}  /  Stage ${scene.id}`, 43, 177, 660, 54, 29, palette.muted, true);
-    text(root, scene.title, 42, 237, 665, 96, 62, palette.ink, true);
-    text(root, this.weeklyWeek === undefined ? scene.objective : `${this.weeklyWeek === -1 ? 'Stage trial' : 'Weekly challenge'} · ${scene.objective}`, 45, 339, 660, 80, 31, palette.muted);
-    const panel = card(root, 40, 456, 670, 240, palette.ink, 28);
-    text(panel, 'Locations', 26, 18, 590, 55, 27, '#CEDCE9', true);
-    text(panel, scene.variants.map(({ location }) => location).join('  ·  '), 27, 80, 612, 107, 34, palette.white, true);
+    const theme = scene.variants[0].theme;
+    const venue = venueDesign(theme), scheme = stageColors(venue);
+    const root = this.surface(scheme.background, undefined, venue.coast);
+    stageButton(root, '‹ Stages', 38, 46, 148, 74, scheme, () => this.leave());
+    text(root, `${scene.level} · Stage ${scene.id}`, 484, 54, 226, 55, 23, scheme.paper, true, true);
+    const hero = card(root, 40, 168, 670, 303, scheme.glass, 28, scheme.edge);
+    stagePostcard(hero, theme, 410, 28, 216, scheme);
+    voyageTitle(hero, scene.title, 25, 23, 370, 155, 66, scheme.paper);
+    const objective = this.weeklyWeek === undefined ? scene.objective
+      : `${this.weeklyWeek === -1 ? 'Stage trial' : 'Weekly challenge'} · ${scene.objective}`;
+    text(hero, objective, 28, 185, 361, 90, 26, scheme.muted);
+    const panel = card(root, 40, 505, 670, 184, scheme.glass, 24, scheme.edge);
+    text(panel, 'Locations', 29, 17, 607, 43, 23, scheme.accent, true);
+    text(panel, scene.variants.map(({ location }) => location).join('  ·  '), 28, 68, 612, 88, 31, scheme.paper);
 
     const official = this.voice.canRecognize && (this.weeklyWeek !== undefined || this.progress.unlocked(scene.level, scene.id));
     const saved = this.weeklyWeek === undefined && this.progress.resume?.scene === sceneKey(scene.level, scene.id) ? this.progress.resume : undefined;
@@ -530,53 +574,56 @@ export class Quest extends Component {
       const description = this.voice.provider === 'browser'
         ? 'Your browser may send speech to its recognition service.'
         : 'Your microphone audio is processed by WeChat.';
-      text(root, description, 43, 727, 664, 74, 24, palette.muted);
-      button(root, saved ? 'Resume stage' : 'Play stage', 40, 808, 670, 84,
+      text(root, description, 56, 717, 638, 74, 23, scheme.paper, false, true);
+      stageButton(root, saved ? 'Resume stage' : 'Play stage', 40, 808, 670, 91, scheme,
         () => void this.authorize(scene, 'official', saved), true);
-      if (saved) button(root, 'Restart', 40, 910, 670, 67,
+      if (saved) stageButton(root, 'Restart', 40, 920, 670, 67, scheme,
         () => void this.authorize(scene, 'official', undefined, saved.variant));
     } else {
       const note = this.voice.canRecognize ? 'Clear earlier stages to unlock ranked play.' : 'Speech recognition is unavailable on this device.';
-      text(root, note, 43, 728, 664, 74, 25, palette.muted);
+      text(root, note, 53, 725, 644, 70, 25, scheme.paper, false, true);
     }
     if (this.voice.canRecognize) {
-      button(root, 'Speaking practice', 40, 1001, 670, 76, () => void this.authorize(scene, 'practice'), !official);
+      stageButton(root, 'Speaking practice', 40, 1001, 670, 87, scheme,
+        () => void this.authorize(scene, 'practice'), !official);
     }
-    this.status = text(root, this.message, 42, 1190, 666, 96, 24, palette.error);
+    this.status = text(root, this.message, 42, 1190, 666, 96, 24, scheme.alert);
     if (this.message && this.voice.provider !== 'browser') {
-      button(root, 'Permissions', 540, 865, 170, 63, () => openVoiceSettings());
+      stageButton(root, 'Permissions', 540, 1107, 170, 63, scheme, () => openVoiceSettings());
     }
   }
 
   private missionPicker(scene: Scene, ids: readonly MissionId[]): void {
-    const root = this.surface('#192F37');
-    button(root, '‹ Stages', 39, 59, 127, 56, () => this.leave());
-    text(root, `${scene.level} · Stage ${scene.id}`, 42, 166, 666, 47, 26, '#C8DFD4', true);
-    text(root, scene.title, 39, 215, 666, 91, 62, '#FFF0CC', true);
-    text(root, 'Walk around, listen, and speak to complete the mission.', 42, 321, 666, 55, 26, '#DADBC4');
+    const venue = venueDesign(ids[0]), scheme = stageColors(venue);
+    const root = this.surface(scheme.background, undefined, venue.coast);
+    stageButton(root, '‹ Stages', 38, 46, 148, 74, scheme, () => this.leave());
+    text(root, `${scene.level} · Stage ${scene.id}`, 484, 54, 226, 55, 23, scheme.paper, true, true);
+    voyageTitle(root, scene.title, 41, 151, 668, 115, 76, scheme.paper, true);
+    voyageRule(root, 375, 272, 124);
     const official = this.voice.canRecognize && this.progress.unlocked(scene.level, scene.id);
     ids.forEach((id, i) => {
-      const y = 432 + i * 234;
-      const panel = card(root, 39, y, 672, 203, '#F0DEB7', 25);
-      text(panel, MAPS[id].title, 23, 15, 510, 52, 33, '#203A42', true);
+      const y = 342 + i * 245;
+      const colors = stageColors(venueDesign(id));
+      const panel = card(root, 39, y, 672, 215, colors.glass, 23, colors.edge);
+      stagePostcard(panel, id, 20, 22, 145, colors);
       const best = this.missionStore.best(id, 'official');
-      if (best) text(panel, '★'.repeat(best), 519, 22, 131, 42, 24, '#3C5E45', true, true);
-      const resumable = this.missionStore.resume(id, 'practice');
+      voyageTitle(panel, MAPS[id].title, 209, 15, 428, 75, 46, colors.paper);
+      if (best) text(panel, '★'.repeat(best), 211, 165, 398, 37, 22, colors.accent, true);
       if (this.voice.canRecognize) {
-        button(panel, resumable ? 'Resume practice' : 'Speaking practice', 23, 90, 297, 76,
+        const resumable = this.missionStore.resume(id, 'practice');
+        stageButton(panel, resumable ? 'Resume practice' : 'Speaking practice', 209, 97, 212, 70, colors,
           () => void this.authorizeMission(scene, id, 'practice'), !official);
       }
       if (official) {
         const saved = this.missionStore.resume(id, 'official');
-        button(panel, saved ? 'Resume mission' : 'Play mission', 352, 90, 297, 76,
+        stageButton(panel, saved ? 'Resume mission' : 'Play mission', 431, 97, 212, 70, colors,
           () => void this.authorizeMission(scene, id, 'official'), true);
       }
     });
-    button(root, `Dialogue stage · ${scene.variants[0].rounds} turns`, 39, 1029, 283, 64, () => this.chooseMode(scene, true));
-    text(root, this.message || (this.voice.canRecognize
-      ? 'Listen to the characters, then answer through your microphone.'
-      : 'Speech recognition is unavailable here. Open the game in a supported browser with a microphone.'),
-      42, 1120, 665, 89, 23, '#DCE3D1');
+    stageButton(root, `Dialogue stage · ${scene.variants[0].rounds} turns`, 129, 1005, 492, 84, scheme, () => this.chooseMode(scene, true));
+    if (this.message || !this.voice.canRecognize) text(root, this.message ||
+      'Speech recognition is unavailable here. Open the game in a supported browser with a microphone.',
+      42, 1117, 665, 96, 23, scheme.paper, false, true);
   }
 
   private async authorizeMission(scene: Scene, id: MissionId, mode: MissionMode): Promise<void> {
@@ -606,7 +653,9 @@ export class Quest extends Component {
     this.session = undefined;
     this.message = '';
     const camera = this.progress.settings.presentation === 'overview' ? undefined : this.node.getComponent(Canvas)?.cameraComponent;
-    const root = this.surface(id === 'cafe' ? '#15291F' : '#192F37', camera ? isImmersiveMission(id) ? [199, 1229] : [215, 943] : undefined);
+    const venue = venueDesign(id);
+    const root = this.surface(stageColors(venue).background, camera ? isImmersiveMission(id) ? [199, 1229] : [215, 943] : undefined,
+      camera ? undefined : venue.coast);
     const session = new MissionSession(id, mode, restart ? undefined : this.missionStore.resume(id, mode));
     const sourceVariant = scene.variants.find((item) => item.id === session.map.variant);
     const replies = new Map<string, string>();
@@ -747,8 +796,10 @@ export class Quest extends Component {
   private encounterLayer(session: Session): Node {
     if (this.stagedSession !== session) {
       const camera = this.progress.settings.presentation === 'overview' ? undefined : this.node.getComponent(Canvas)?.cameraComponent;
-      const root = this.surface('#0C1320', camera ? [199, 824] : undefined);
       const { character, theme, id } = session.variant;
+      const venue = venueDesign(theme);
+      const root = this.surface(stageColors(venue).background, camera ? [FIELD_VIEW_TOP, FIELD_VIEW_TOP + FIELD_VIEW_HEIGHT] : undefined,
+        camera ? undefined : venue.coast);
       const canWalk = () => this.phase === 'explore';
       const interact = (target: FieldTarget) => this.reachFieldTarget(target);
       const describeTask = () => {
@@ -794,32 +845,33 @@ export class Quest extends Component {
     const session = this.session!;
     const root = this.encounterLayer(session);
     const { scene, variant } = session;
+    const scheme = stageColors(venueDesign(variant.theme));
     const snapshot = session.snapshot();
-    button(root, '‹ Stages', 31, 57, 116, 56, () => this.leave());
-    text(root, `${scene.level} · Stage ${scene.id}`, 169, 58, 290, 54, 25, palette.white, true);
+    stageButton(root, '‹ Stages', 31, 49, 127, 68, scheme, () => this.leave());
+    text(root, `${scene.level} · Stage ${scene.id}`, 169, 56, 290, 54, 22, scheme.muted, true);
     text(root, this.mode === 'official' ? 'Stage' : 'Speaking practice',
-      548, 60, 169, 53, 24, '#FFF1D9', true, true);
-    text(root, variant.location, 36, 118, 472, 60, 41, palette.white, true);
+      548, 60, 169, 53, 22, scheme.accent, false, true);
+    voyageTitle(root, variant.location, 38, 111, 470, 75, 60, scheme.paper);
     const progress = Math.min(variant.rounds, snapshot.responses.length + 1);
-    text(root, `Turn ${progress} / ${variant.rounds}`, 533, 133, 183, 47, 25, palette.white, true, true);
+    text(root, `Turn ${progress} / ${variant.rounds}`, 533, 133, 183, 47, 23, scheme.paper, false, true);
     const gap = variant.rounds > 8 ? 4 : 8;
     const stepWidth = (194 - (variant.rounds - 1) * gap) / variant.rounds;
     for (let i = 0; i < variant.rounds; i++) {
-      const tint = i < snapshot.responses.length ? palette.gold : i < progress ? palette.coral : '#718095';
+      const tint = i < snapshot.responses.length ? scheme.accent : i < progress ? '#F0A87C' : scheme.edge;
       card(root, 523 + i * (stepWidth + gap), 183, stepWidth, 6, tint, 3);
     }
 
     if (this.phase === 'explore') {
-      const panel = card(root, 39, this.field instanceof FirstPersonField ? 844 : 740, 672, 252, '#1B2E38', 23, '#516B69');
-      text(panel, `Talk to ${variant.character}`, 28, 22, 610, 60, 38, '#FFEABD', true);
-      text(panel, this.fieldMessage || scene.objective, 28, 96, 610, 104, 30, '#E3ECD9', true);
-      if (!this.fieldMessage) text(panel, `${this.field!.plan.brief} · Optional context`, 28, 202, 610, 33, 22, '#BBCDC5');
+      const panel = card(root, 39, this.field instanceof FirstPersonField ? 909 : 740, 672, 233, scheme.glass, 25, scheme.edge);
+      voyageTitle(panel, `Talk to ${variant.character}`, 28, 16, 610, 76, 51, scheme.accent);
+      text(panel, this.fieldMessage || scene.objective, 28, 93, 610, 92, 30, scheme.paper);
+      if (!this.fieldMessage) text(panel, `${this.field!.plan.brief} · Optional context`, 28, 183, 610, 33, 22, scheme.muted);
       return;
     }
 
-    const caption = card(root, 32, 722, 686, 186, '#131E2F', 27, '#435069');
-    const speaker = card(root, 51, 698, 171, 52, '#FFDAA0', 18);
-    text(speaker, variant.character, 12, 0, 147, 52, 28, '#253145', true, true);
+    const caption = card(root, 32, 722, 686, 186, scheme.glass, 28, scheme.edge);
+    const speaker = card(root, 51, 698, 171, 52, scheme.accent, 22);
+    voyageTitle(speaker, variant.character, 10, 0, 151, 52, 37, scheme.ink, true);
     const onScreenPrompt = this.lastNpc?.briefing === this.lastNpc?.line ? this.lastNpc?.line : undefined;
     const hideTranscript = this.mode === 'official' && LEVELS.indexOf(scene.level) >= 3 &&
       !this.npcAudioUnavailable && !this.voiceBriefing && !onScreenPrompt;
@@ -835,7 +887,7 @@ export class Quest extends Component {
     const node = session.node;
     const canRetry = this.phase === 'waiting' && Boolean(this.lastNpc);
     if (canRetry) {
-      button(root, 'Replay audio', 528, 695, 170, 55, () => {
+      stageButton(root, 'Replay audio', 528, 690, 170, 66, scheme, () => {
         if (this.phase !== 'waiting' || !this.lastNpc) return;
         this.playNpc(this.lastNpc, () => this.updateMic());
         this.updateMic();
@@ -844,15 +896,15 @@ export class Quest extends Component {
     const upcoming = node?.speaker === 'npc' && node.next ? session.graph.nodes[node.next] : node;
     const extra = upcoming?.speaker === 'player' && this.help ? 89 : 0;
     if (upcoming?.speaker === 'player') {
-      const help = card(root, 40, 922, 670, 74 + extra, '#1D3639', 18, '#49665A');
+      const help = card(root, 40, 922, 670, 74 + extra, scheme.panel, 22, scheme.edge);
       const toggle = (kind: 'hint' | 'example') => {
         if (this.phase !== 'waiting' && this.phase !== 'npc') return;
         this.help = this.help === kind ? undefined : kind;
         this.game();
       };
-      button(help, this.help === 'hint' ? 'Hide hint' : 'Hint', 20, 9, 304, 56, () => toggle('hint'));
+      stageButton(help, this.help === 'hint' ? 'Hide hint' : 'Hint', 20, 9, 304, 56, scheme, () => toggle('hint'));
       if (upcoming.example) {
-        button(help, this.help === 'example' ? 'Hide example' : 'Example', 346, 9, 304, 56, () => toggle('example'));
+        stageButton(help, this.help === 'example' ? 'Hide example' : 'Example', 346, 9, 304, 56, scheme, () => toggle('example'));
       }
       if (this.help === 'hint') text(help, upcoming.hint, 20, 75, 630, 80, 25, '#F5EFDC', true);
       if (this.help === 'example') {
@@ -860,14 +912,14 @@ export class Quest extends Component {
         text(help, examples, 20, 75, 630, 80, 26, '#FFE2AA').node.name = 'Spoken example';
       }
     }
-    this.status = text(root, this.message, 42, 1123 + extra, 666, 61, 24, '#FFBDA7');
+    this.status = text(root, this.message, 42, 1123 + extra, 666, 61, 24, scheme.alert);
     if (this.phase === 'npc' && !this.canInterrupt()) {
-      const listen = card(root, 40, 1008 + extra, 670, 102, '#26364E', 31);
+      const listen = card(root, 40, 1008 + extra, 670, 102, scheme.panel, 44, scheme.edge);
       text(listen, 'Listen…', 9, 4, 652, 94, 31, '#E5ECF7', true, true);
       return;
     }
-    this.microphone = card(root, 40, 1008 + extra, 670, 102, '#FFA379', 34);
-    this.microphoneText = text(this.microphone, '', 9, 4, 652, 94, 34, '#172231', true, true);
+    this.microphone = card(root, 63, 1008 + extra, 624, 102, scheme.accent, 46);
+    this.microphoneText = text(this.microphone, '', 9, 4, 606, 94, 32, scheme.ink, true, true);
     this.updateMic();
     if (this.heard) text(root, this.heard, 42, 1186 + extra, 666, 47, 22, '#CAD5E6', false, true);
     if (this.progress.settings.recordMode === 'hold') {
@@ -1082,52 +1134,53 @@ export class Quest extends Component {
       return reply?.speaker === 'player' && reply.alternate;
     });
     const reaction = choice && result ? session.graph.nodes[result.path[result.path.indexOf(choice.node) + 1]] : this.lastNpc;
-    const root = this.surface();
-    button(root, '‹ Stages', 40, 64, 129, 60, () => this.leave());
-    const hero = card(root, 40, 173, 670, 248, palette.ink, 34);
-    doorway(hero, 440, 10);
+    const venue = venueDesign(variant.theme), scheme = stageColors(venue);
+    const root = this.surface(scheme.background, undefined, venue.coast);
+    stageButton(root, '‹ Stages', 40, 62, 143, 72, scheme, () => this.leave());
+    const hero = card(root, 40, 177, 670, 254, scheme.glass, 28, scheme.edge);
+    stagePostcard(hero, variant.theme, 460, 20, 198, scheme);
     if (!this.reducedMotion()) {
       hero.setScale(0.94, 0.94, 1);
       tween(hero).to(0.5, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
     }
-    text(hero, this.mode === 'official' ? 'Stage cleared' : 'Dialogue finished', 27, 50, 400, 84, 52, palette.white, true);
-    text(hero, variant.location, 30, 153, 390, 55, 29, '#CEDCE9');
+    voyageTitle(hero, this.mode === 'official' ? 'Stage cleared' : 'Dialogue finished', 27, 31, 407, 122, 71, scheme.paper);
+    text(hero, variant.location, 30, 162, 390, 55, 28, scheme.muted);
     if (reaction?.speaker === 'npc') {
-      const quote = card(root, 40, 538, 670, 129, palette.soft, 18);
-      text(quote, variant.character, 20, 10, 620, 31, 22, palette.green, true);
-      text(quote, `“${reaction.line}”`, 20, 44, 630, 74, 26, palette.ink);
+      const quote = card(root, 40, 538, 670, 129, scheme.glass, 22, scheme.edge);
+      text(quote, variant.character, 20, 10, 620, 31, 22, scheme.accent, true);
+      text(quote, `“${reaction.line}”`, 20, 44, 630, 74, 26, scheme.paper);
     }
     if (this.mode === 'official' && result) {
       text(root, '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars), 42, 434, 666, 90, 61,
-        palette.ink, true, true);
+        scheme.accent, true, true);
       const matches = Array.from(new Set(result.responses.flatMap((item) => item.matches))).join(' · ');
-      if (matches) text(root, `Replies used: ${matches}`, 46, 680, 656, 110, 27, palette.ink);
+      if (matches) text(root, `Replies used: ${matches}`, 46, 680, 656, 110, 27, scheme.paper);
       const branches = result.path.filter((id) => /hard|challenge|n1h/.test(id)).length;
-      if (branches) text(root, `Answered ${branches} follow-up questions`, 45, 791, 660, 37, 23, palette.muted);
+      if (branches) text(root, `Answered ${branches} follow-up questions`, 45, 791, 660, 37, 23, scheme.paper);
       const history = this.progress.history(scene.level, scene.id);
       const left = scene.variants.filter(({ id }) => !(id in history.cleared)).length;
       const note = this.weeklyWeek !== undefined
         ? this.weeklyWeek === -1 ? 'Stage trial finished' : 'Weekly result saved'
         : left ? `${left} more dialogues to clear here.` : 'All dialogues cleared.';
-      text(root, note, 44, 832, 662, 72, 29, palette.muted);
+      text(root, note, 44, 832, 662, 72, 29, scheme.paper);
     } else {
-      text(root, 'Earn stars by completing speaking stages.', 45, 696, 660, 83, 26, palette.muted);
+      text(root, 'Earn stars by completing speaking stages.', 45, 696, 660, 83, 26, scheme.paper);
     }
-    button(root, 'Try another dialogue', 40, 921, 670, 88, () => this.begin(scene, this.mode, undefined, undefined, variant.id), true);
-    button(root, 'Share challenge', 40, 1128, 670, 69, () => {
+    stageButton(root, 'Try another dialogue', 40, 921, 670, 88, scheme, () => this.begin(scene, this.mode, undefined, undefined, variant.id), true);
+    stageButton(root, 'Share challenge', 40, 1128, 670, 69, scheme, () => {
       const text = `Speaking Quest · ${scene.level} Stage ${scene.id} · ${scene.title}`;
       if (!share(text, `level=${scene.level}&scene=${scene.id}`)) {
         this.message = 'Sharing is unavailable on this device.';
         this.result();
       }
     });
-    if (this.message) text(root, this.message, 40, 1210, 670, 65, 24, palette.muted, false, true);
+    if (this.message) text(root, this.message, 40, 1210, 670, 65, 24, scheme.paper, false, true);
     const lastInLevel = scene.id === STAGES_PER_LEVEL[scene.level];
     const nextLevel = lastInLevel ? LEVELS[LEVELS.indexOf(scene.level) + 1] : scene.level;
     const nextId = lastInLevel ? 1 : scene.id + 1;
     if (this.mode === 'official' && this.weeklyWeek === undefined && nextLevel && this.catalog?.[nextLevel][nextId - 1]?.playable &&
       this.progress.unlocked(nextLevel, nextId)) {
-      button(root, 'Next stage', 40, 1029, 670, 79, () => {
+      stageButton(root, 'Next stage', 40, 1029, 670, 79, scheme, () => {
         this.level = nextLevel;
         this.indexPage = Math.floor((nextId - 1) / 5);
         this.message = '';

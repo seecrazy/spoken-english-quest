@@ -3,6 +3,8 @@ import type { Node } from 'cc';
 import type { CoffeeState } from '../../domain/mission/coffee';
 import { card, color, frame, text } from '../draw';
 import { placeCafeSprite } from '../scene-art';
+import { venueDesign } from '../venue-design';
+import { paintPlan } from './plan-surface';
 
 const W = 672;
 const H = 728;
@@ -53,13 +55,12 @@ export class CafeStage {
   private firstUpdate = true;
 
   constructor(root: Node) {
+    const venue = venueDesign('cafe');
+    paintPlan(root, 12, 13, W / 12, venue);
     const p = painter(root, 'Cafe architecture and floor');
-    p.rect(0, 0, W, H, '#162923', 24);
-    p.rect(5, 5, W - 10, H - 10, '#375648', 20);
-    p.rect(12, 12, W - 24, H - 24, '#203C32', 17);
     p.rect(45, 56, 582, 485, '#A6744B');
     p.rect(56, 85, 560, 448, '#B27C4F');
-    const wood = ['#B78154', '#BC8959', '#BD8B5D', '#C29163', '#B98455'];
+    const wood = ['#BA9477', '#C49D7C', '#D0AA85', '#CBA483', '#CA9E7E'];
     for (let row = 0; row < 23; row++) {
       const y = 79 + row * 19;
       p.rect(58, y, 555, 18, wood[(row * 7) % wood.length]);
@@ -72,7 +73,7 @@ export class CafeStage {
     p.rect(55, 88, 549, 125, '#523A30');
     p.rect(55, 88, 549, 111, '#704D3C');
     p.rect(56, 193, 560, 8, '#996248');
-    p.rect(56, 49, 560, 51, '#284C3F');
+    p.rect(56, 49, 560, 51, venue.trim);
     p.rect(56, 96, 560, 6, '#192D28');
     p.rect(45, 54, 11, 475, '#6A4737');
     p.rect(616, 54, 10, 475, '#6A4737');
@@ -87,8 +88,8 @@ export class CafeStage {
     for (const x of [81, 245, 410]) {
       p.rect(x, 116, 145, 62, '#3E3029', 8);
       p.rect(x + 4, 117, 137, 53, '#A08C66', 6);
-      p.rect(x + 8, 121, 129, 45, '#395B50', 4);
-      p.rect(x + 10, 150, 125, 14, '#5D735D', 3);
+      p.rect(x + 8, 121, 129, 45, '#526E80', 4);
+      p.rect(x + 10, 150, 125, 14, '#788A9E', 3);
       p.rect(x + 47, 122, 3, 42, '#896F50');
       p.rect(x + 93, 122, 3, 42, '#896F50');
     }

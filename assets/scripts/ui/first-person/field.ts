@@ -7,6 +7,9 @@ import { fieldObjects } from '../../domain/mission/world-props';
 import type { ObjectId } from '../../domain/mission/world-props';
 import { FirstPersonStage } from './stage';
 
+export const FIELD_VIEW_TOP = 199;
+export const FIELD_VIEW_HEIGHT = 695;
+
 export class FirstPersonField {
   readonly plan;
   private readonly stage: FirstPersonStage<FieldTarget | ObjectId>;
@@ -18,7 +21,7 @@ export class FirstPersonField {
     const props = fieldObjects(theme, this.plan, variant);
     const host = this.plan.spots.find(({ id }) => id === 'speak');
     this.stage = new FirstPersonStage<FieldTarget | ObjectId>(parent, {
-      uiCamera: camera, grid: this.plan, start: this.plan.start, face: host, theme, top: 199, height: 625,
+      uiCamera: camera, grid: this.plan, start: this.plan.start, face: host, theme, top: FIELD_VIEW_TOP, height: FIELD_VIEW_HEIGHT,
       reduced, sensitivity: settings.lookSensitivity ?? 'normal', sound: settings.sound,
       canWalk, moved: () => {}, interact: (spot) => { if (!spot.prop) interact(spot.id as FieldTarget); }, guideList: true,
       exploration: { scope: variant, read: (prop) => {
