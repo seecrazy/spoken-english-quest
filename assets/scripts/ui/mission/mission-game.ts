@@ -12,6 +12,7 @@ import { missionObjects, roadworksNotice } from '../../domain/mission/world-prop
 import type { ObjectId, WorldProp } from '../../domain/mission/world-props';
 import type { Settings } from '../../domain/progress';
 import type { Stars } from '../../domain/session';
+import { MISSION_BRIEFS } from '../../domain/scenario';
 import type { Voice } from '../../voice/voice';
 import { heardReply } from '../../voice/voice';
 import { button, card, frame, text } from '../draw';
@@ -24,6 +25,7 @@ import { mixColor, venueDesign } from '../venue-design';
 import { stageButton, stageColors } from '../venue-ui';
 import type { StageColors } from '../venue-ui';
 import { voyageRule, voyageTitle } from '../voyage-presentation';
+import { scenarioCopy } from '../scenario-panel';
 
 const dark = '#182D34';
 const clueIds = {
@@ -62,6 +64,7 @@ export class MissionGame {
   private readonly clues: WorldProp[];
   private reading?: { prop: WorldProp; discovered: boolean };
   private showingClues = false;
+  private showingScenario = false;
   private travel = 0;
   private firstStep = true;
   private clock = 0;
@@ -96,9 +99,17 @@ export class MissionGame {
 
     stageButton(root, '‹ Island', 36, 37, 134, 66, colors, options.leave);
     const task = { meeting: 'B2 · Meeting', coffee: 'A1 · Coffee order', navigation: 'A1 · Directions', shopping: 'A1 · Shopping' };
-    text(root, task[session.world.kind], 188, 46, 338, 47, 22, colors.muted, true);
+    text(root, task[session.world.kind], 188, 46, 202, 47, 22, colors.muted, true);
+    stageButton(root, 'Task', 400, 37, 141, 66, colors, () => {
+      if (this.recording || this.completed) return;
+      this.showingClues = false;
+      this.reading = undefined;
+      this.showingScenario = !this.showingScenario;
+      this.render();
+    });
     stageButton(root, 'Clues', 555, 37, 155, 66, colors, () => {
       if (this.recording || this.completed) return;
+      this.showingScenario = false;
       this.reading = undefined;
       this.showingClues = !this.showingClues;
       this.render();
@@ -120,7 +131,7 @@ export class MissionGame {
         })), ...props.map((prop) => ({ ...prop, label: prop.title, prop }))],
         reduced: options.reducedMotion, sensitivity: options.settings.lookSensitivity ?? 'normal',
         sound: options.settings.sound, guideList: true,
-        canWalk: () => this.live && !this.completed && !this.recording,
+        canWalk: () => this.live && !this.completed && !this.recording && !this.showingScenario,
         canInteract: (spot) => this.session.target !== spot.id || Boolean(this.actionLabel()),
         action: (spot) => this.session.target === spot.id ? this.actionMotion(this.session.target) : undefined,
         exploration: {
@@ -195,7 +206,7 @@ export class MissionGame {
       else this.render();
     }
 
-    if (!this.world) return;
+    if (!this.world || this.showingScenario) return;
     const next = this.route[0];
     const from = session.position;
     if (!next) {
@@ -253,7 +264,7 @@ export class MissionGame {
   }
 
   private go(tile: Tile, spot?: Hotspot | WorldProp): void {
-    if (!this.live || this.completed || this.recording) return;
+    if (!this.live || this.completed || this.recording || this.showingScenario) return;
     if (spot && this.session.target === spot.id && !this.route.length &&
       this.session.world.kind === 'coffee' && spot.id === 'pickup' &&
       this.session.world.ticket?.phase === 'claimed') {
@@ -450,6 +461,16 @@ export class MissionGame {
       this.hud.destroy();
     }
     this.mic = undefined;
+    if (this.showingScenario) {
+      const panel = this.hud = card(this.root, 40, 756, 670, 544, this.colors.glass, 26, this.colors.edge);
+      voyageTitle(panel, this.session.map.title, 26, 12, 620, 76, 45, this.colors.paper);
+      const after = scenarioCopy(panel, MISSION_BRIEFS[this.session.id], 29, 98, 612, this.colors.paper, this.colors.accent);
+      stageButton(panel, 'Back to mission', 27, after, 616, 98, this.colors, () => {
+        this.showingScenario = false;
+        this.render();
+      }, true);
+      return;
+    }
     if (this.reading || this.showingClues) { this.renderClues(); return; }
     const guidance = this.route.length ? undefined : this.session.guidance()[0];
     const action = this.actionLabel();

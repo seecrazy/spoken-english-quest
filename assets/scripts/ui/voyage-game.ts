@@ -6,6 +6,8 @@ import { ease } from '../domain/mission/performance';
 import type { WorldProp } from '../domain/mission/world-props';
 import { LEVELS, ROUND_LIMIT } from '../domain/model';
 import type { NpcNode, Scene, Variant } from '../domain/model';
+import { scenarioBrief } from '../domain/scenario';
+import type { ScenarioBrief } from '../domain/scenario';
 import { Session } from '../domain/session';
 import type { Settings } from '../domain/progress';
 import type { Voice } from '../voice/voice';
@@ -14,6 +16,7 @@ import { card, frame, text } from './draw';
 import { between, IslandArt } from './voyage-art';
 import type { Hit, WorkMarker } from './voyage-art';
 import { dialogueRepair } from './voice-lines';
+import { scenarioCopy } from './scenario-panel';
 import { voyageRule, voyageTitle } from './voyage-presentation';
 
 export const voyagePaper = '#FFF3E4';
@@ -54,7 +57,7 @@ export interface VoyageOptions {
   speak(node: NpcNode, ended: () => void, failed: () => void): void;
   lesson?: {
     stage: string;
-    objective: string;
+    scenario: ScenarioBrief;
     ranked: boolean;
     variant: Variant;
     notes: readonly WorldProp[];
@@ -62,7 +65,7 @@ export interface VoyageOptions {
     share(): boolean;
   };
   lessons?(): void;
-  destination?: { title: string; arrive(): void };
+  destination?: { title: string; scenario: ScenarioBrief; arrive(): void };
   silence(): void;
   effect(name: Cue): void;
   leave(): void;
@@ -74,6 +77,9 @@ interface Shift { mechanism: Mechanism; old: number; next: number; progress: num
 interface Conversation {
   station: Station;
   session: Session;
+  scenario: ScenarioBrief;
+  started: boolean;
+  showingScenario: boolean;
   prompt?: NpcNode;
   shadow: boolean;
   couldUseShadow: boolean;
@@ -85,7 +91,7 @@ interface Conversation {
   heard: string;
 }
 interface StationLoad { station: Station; failed: boolean }
-interface OpenWork { station: Station; briefing: boolean; message?: string }
+interface OpenWork { station: Station; briefing: boolean; scenario?: ScenarioBrief; message?: string }
 type Capture = 'starting' | 'listening' | 'checking';
 
 export class VoyageGame {
@@ -138,7 +144,7 @@ export class VoyageGame {
       } catch { /* Notes remain available when storage is unavailable. */ }
       text(header, options.lesson.stage, 250, 34, 250, 68, 24, voyagePaper, true, true);
       voyageButton(header, 'Notebook', 527, 22, 184, 96, () => {
-        if (this.recording || this.pending || this.motion || this.shift || this.lit) return;
+        if (this.recording || this.pending || this.motion || this.shift || this.lit || this.talking?.showingScenario) return;
         this.notebook = 'index';
         this.renderHud();
       }, false, 'plain');
@@ -194,7 +200,7 @@ export class VoyageGame {
   }
 
   resumeAudio(): void {
-    if (this.talking?.session.node?.speaker === 'npc') this.advanceDialogue(this.talking);
+    if (this.talking?.started && this.talking.session.node?.speaker === 'npc') this.advanceDialogue(this.talking);
   }
 
   dispose(): void {
@@ -351,6 +357,12 @@ export class VoyageGame {
         const work = this.state.work ??= {};
         (work[next.station.at] ??= {}).briefed = true;
         this.save();
+        if (this.options.destination) next.scenario = this.options.destination.scenario;
+        else void this.options.load(next.station).then(({ scene, variant }) => {
+          if (!this.live || this.openWork !== next) return;
+          next.scenario = scenarioBrief(scene, variant);
+          this.renderHud();
+        }).catch(() => { /* The island notice is still readable. */ });
       }
       this.options.effect('tap');
       this.renderHud();
@@ -393,17 +405,25 @@ export class VoyageGame {
       const previous = [...path].reverse().map((id) => session.graph.nodes[id]).find((node): node is NpcNode => node.speaker === 'npc');
       const talk: Conversation = {
         station, session, prompt: previous, shadow: !this.options.voice.canRecognize && !this.options.lesson?.ranked,
+        scenario: scenarioBrief(scene, variant), started: Boolean(saved), showingScenario: !saved,
         couldUseShadow: false, audioPending: false, audioUnavailable: false, message: '', heard: '',
       };
       this.pending = undefined;
       this.talking = talk;
-      if (session.node?.speaker === 'player' && previous) this.playPrompt(talk, previous, false);
-      else this.advanceDialogue(talk);
+      if (talk.started) this.beginTalking(talk);
+      else this.renderHud();
     } catch {
       if (!this.live || this.pending !== loading) return;
       loading.failed = true;
       this.renderHud();
     }
+  }
+
+  private beginTalking(talk: Conversation): void {
+    talk.showingScenario = false;
+    talk.started = true;
+    if (talk.session.node?.speaker === 'player' && talk.prompt) this.playPrompt(talk, talk.prompt, false);
+    else this.advanceDialogue(talk);
   }
 
   private closeTalk(): void {
@@ -623,7 +643,11 @@ export class VoyageGame {
       } else voyageButton(panel, this.options.last ? 'Back to the isles' : 'Next island', 124, 173, 442, 104, this.options.advance, true);
       return;
     }
-    if (this.talking) { this.dialogue(this.hud, this.talking); return; }
+    if (this.talking) {
+      if (this.talking.showingScenario) this.conversationBrief(this.hud, this.talking);
+      else this.dialogue(this.hud, this.talking);
+      return;
+    }
     if (this.pending) {
       const { station, failed } = this.pending;
       const loading = card(this.hud, 26, 1040, 698, 266, surface, 36, '#EDC9B66D');
@@ -656,6 +680,13 @@ export class VoyageGame {
     const { station, briefing } = opened;
     const { work, speaker } = station;
     const progress = this.state.work?.[station.at];
+    if (opened.scenario) {
+      this.briefPanel(root, 'Island notice', opened.scenario, 'Back to the island', () => {
+        this.openWork = undefined;
+        this.renderHud();
+      }, undefined, this.options.destination ? undefined : work.clue);
+      return;
+    }
     const sheet = card(root, 26, 824, 698, 488, surface, 34, '#EDC9B66D');
     voyageTitle(sheet, briefing ? 'Island notice' : work.item, 29, 12, 490, 73, 51, gold);
     const close = () => {
@@ -703,6 +734,31 @@ export class VoyageGame {
     }
   }
 
+  private briefPanel(root: Node, title: string, brief: ScenarioBrief, action: string, next: () => void,
+    close?: () => void, islandStep?: string): void {
+    const height = 560 + (brief.reference ? 108 : 0) + (islandStep ? 92 : 0);
+    const panel = card(root, 26, 1312 - height, 698, height, surface, 36, '#EDC9B66D');
+    voyageTitle(panel, title, 30, 14, close ? 480 : 637, 76, 48, gold);
+    if (close) voyageButton(panel, 'Close', 532, 7, 138, 90, close, false, 'plain');
+    voyageRule(panel, 349, 101, 628);
+    const after = scenarioCopy(panel, brief, 30, 117, 638, voyagePaper, gold);
+    if (islandStep) {
+      text(panel, 'On the island', 30, after, 638, 29, 21, gold, true);
+      text(panel, islandStep, 30, after + 29, 638, 62, 23, secondary);
+    }
+    voyageButton(panel, action, 58, height - 109, 582, 95, next, true);
+  }
+
+  private conversationBrief(root: Node, talk: Conversation): void {
+    this.briefPanel(root, talk.session.variant.location, talk.scenario, talk.started ? 'Back to dialogue' : 'Start conversation', () => {
+      if (!talk.started) this.beginTalking(talk);
+      else {
+        talk.showingScenario = false;
+        this.renderHud();
+      }
+    }, talk.started ? undefined : () => this.closeTalk());
+  }
+
   private notesKey(variant: string): string { return `eqg_scene_notes_v1:${variant}`; }
 
   private renderNotebook(root: Node, lesson: NonNullable<VoyageOptions['lesson']>, opened: 'index' | WorldProp): void {
@@ -726,8 +782,8 @@ export class VoyageGame {
       return;
     }
     const followUp = typeof lesson.variant.followUp === 'object' ? lesson.variant.followUp : undefined;
-    const textForNote = opened.task === 'objective' ? lesson.objective : opened.task === 'evidence'
-      ? [this.talking?.prompt?.briefing || followUp?.topic || lesson.objective, followUp?.action].filter(Boolean).join('\n')
+    const textForNote = opened.task === 'objective' ? `${lesson.scenario.situation}\n${lesson.scenario.task}` : opened.task === 'evidence'
+      ? [this.talking?.prompt?.briefing || followUp?.topic || lesson.scenario.task, followUp?.action].filter(Boolean).join('\n')
       : opened.fact;
     text(sheet, textForNote ?? '', 36, 142, 626, 331, 34, voyagePaper);
     if (opened.phrase) text(sheet, opened.phrase, 36, 497, 626, 137, 31, gold);
@@ -743,8 +799,13 @@ export class VoyageGame {
     const { node } = session;
     const reply = node?.speaker === 'player' ? node : node?.speaker === 'npc' && node.next ? session.graph.nodes[node.next] : undefined;
     const turn = Math.min(session.variant.rounds, session.snapshot().responses.length + 1);
-    voyageTitle(panel, session.variant.character, 30, 18, 273, 59, 45, gold);
-    text(panel, `Turn ${turn} / ${session.variant.rounds}`, 305, 18, 189, 55, 24, secondary, false, true);
+    voyageTitle(panel, session.variant.character, 30, 18, 212, 59, 45, gold);
+    text(panel, `Turn ${turn} / ${session.variant.rounds}`, 239, 18, 138, 55, 23, secondary, false, true);
+    voyageButton(panel, 'Task', 386, 7, 134, 83, () => {
+      if (this.recording) return;
+      talk.showingScenario = true;
+      this.renderHud();
+    }, false, 'plain');
     voyageButton(panel, 'Close', 532, 7, 138, 83, () => this.closeTalk(), false, 'plain');
     voyageRule(panel, 349, 90, 630, '#F2CBA754');
     const prompt = talk.prompt;

@@ -8,6 +8,8 @@ const run = promisify(execFile);
 const { contentBundle } = await import('../assets/scripts/domain/asset-layout.ts');
 const { judge } = await import('../assets/scripts/domain/judge.ts');
 const { loadDialog } = await import('../assets/scripts/domain/dialog.ts');
+const { MISSION_BRIEFS, scenarioBrief } = await import('../assets/scripts/domain/scenario.ts');
+const { MAPS } = await import('../assets/scripts/domain/mission/maps.ts');
 const { LEVELS, ROUND_LIMIT, STAGES_PER_LEVEL, STAGE_COUNT } = await import('../assets/scripts/domain/model.ts');
 const { dialogueVoiceFallback, RECORDED_CUES } = await import('../assets/scripts/ui/voice-lines.ts');
 const { PILOT_VOICES } = await import('../assets/scripts/domain/follow-up-prompts.ts');
@@ -51,6 +53,7 @@ let reusablePrompts = 0;
 let scenes = 0;
 let variants = 0;
 let responseNodes = 0;
+const scenarios = new Set();
 
 function validatePath(graph, id, roundCount, path, visited) {
   assert(!path.includes(id), `Cycle at ${id}: ${path.join(' -> ')}`);
@@ -100,6 +103,17 @@ for (const level of LEVELS) {
       assert.equal(variant.location, entry.locations[offset]);
       const graph = loadDialog(variant);
       assert.equal(graph.nodes[graph.entry]?.speaker, 'npc');
+      const brief = scenarioBrief(scene, variant);
+      assert(brief.situation.length >= 32 && brief.situation.length <= 220 && brief.task.length >= 28 &&
+        brief.task.length <= 170 && !/\p{Script=Han}/u.test(brief.situation + brief.task), `Missing or unreadable scenario in ${variant.id}`);
+      assert.notEqual(brief.situation, `You are at ${variant.location}, speaking with ${variant.character}.`, `No authored case for ${variant.id}`);
+      assert.notEqual(brief.task, scene.objective, `No concrete task in ${variant.id}`);
+      if (level >= 'B1' && variant.id.split('_').slice(0, 2).join('_') !== 'B2_01') {
+        const opening = graph.nodes[graph.entry];
+        assert(brief.situation.startsWith(opening.briefing ?? opening.line.split('Here is the situation. ')[1]));
+        assert.equal(brief.reference?.detail, variant.followUp.action, `Missing proposal information for ${variant.id}`);
+      }
+      scenarios.add(variant.id);
       const visited = new Set();
       const rounds = validatePath(graph, graph.entry, 0, [], visited);
       assert.equal(visited.size, Object.keys(graph.nodes).length, `Unreachable nodes in ${variant.id}`);
@@ -168,6 +182,11 @@ for (const level of LEVELS) {
     });
   });
 }
+assert.deepEqual(Object.keys(MISSION_BRIEFS).sort(), Object.keys(MAPS).sort());
+for (const id of Object.keys(MAPS)) {
+  const brief = MISSION_BRIEFS[id];
+  assert(brief.situation.length >= 32 && brief.task.length >= 28, `Missing mission brief for ${id}`);
+}
 assert.deepEqual(new Set([root, ...packages.map((name) => new URL(name + '/', assets))].flatMap((folder) => readdirSync(folder).filter((name) => name.endsWith('.json')))), expected);
 for (const { fallback, character, source } of borrowed) {
   const original = originals.get(fallback.audio);
@@ -204,4 +223,4 @@ if (requireAudio) {
     }));
   }
 }
-console.log(`${STAGE_COUNT} English stages · ${scenes} playable scenes · ${variants} variants · ${responseNodes} response nodes · ${availableClips.size}/${clips.size} original NPC clips · ${reusablePrompts} original cue fallbacks · ${availableFollowUpAudio.size}/${followUpAudio.size} dedicated follow-up clips · ${availablePilotAudio.length}/${pilotAudio.length} dedicated pilot clips`);
+console.log(`${STAGE_COUNT} English stages · ${scenes} playable scenes · ${scenarios.size}/${variants} scenario briefs · ${Object.keys(MISSION_BRIEFS).length} mission briefs · ${responseNodes} response nodes · ${availableClips.size}/${clips.size} original NPC clips · ${reusablePrompts} original cue fallbacks · ${availableFollowUpAudio.size}/${followUpAudio.size} dedicated follow-up clips · ${availablePilotAudio.length}/${pilotAudio.length} dedicated pilot clips`);

@@ -290,6 +290,7 @@ def compile_catalog():
     catalog_path = ROOT / "assets/catalog/catalog.json"
     catalog = json.loads(catalog_path.read_text())
     compile_follow_up_prompts()
+    compile_scenario_briefs()
     update_authored()
     count = 0
     for level in TIERS:
@@ -330,6 +331,23 @@ def compile_catalog():
     count += compile_expansion(catalog)
     write_json(catalog_path, catalog)
     print(f"{count} compiled scene files; {sum(STAGES.values())} stages in the catalog.")
+
+
+def compile_scenario_briefs():
+    authored = {}
+    for row in (SOURCES / "scenario-briefs.tsv").read_text().splitlines():
+        key, situation, task = row.split("|")
+        assert key not in authored and situation.strip() and task.strip(), key
+        authored[key] = {"situation": situation, "task": task}
+    expected = {f"{level}_{stage:02}_{letter}" for level in ("A1", "A2")
+                for stage in range(1, STAGES[level] + 1) for letter in "AB"}
+    expected.update(f"B2_01_{letter}" for letter in "ABC")
+    assert authored.keys() == expected
+    output = ROOT / "assets/scripts/domain/scenario-starts.ts"
+    content = ("// Generated from content/scenario-briefs.tsv by tools/compile-dialogs.py.\n"
+               "export const SCENARIO_STARTS = " + json.dumps(authored, ensure_ascii=False, indent=2) + ";\n")
+    if not output.exists() or output.read_text() != content:
+        output.write_text(content)
 
 
 EXPANSION_OBJECTIVES = {

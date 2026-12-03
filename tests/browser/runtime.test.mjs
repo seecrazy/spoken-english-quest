@@ -338,6 +338,7 @@ test('the six-island journey requires all 44 spoken replies and restores convers
   };
   const talk = async (id, rounds) => {
     await tap(page, `Keeper · ${id}`, true);
+    await tap(page, 'Start conversation', true);
     await finishDialogue(id, rounds);
   };
   const finish = async (island) => {
@@ -363,11 +364,19 @@ test('the six-island journey requires all 44 spoken replies and restores convers
     await tap(page, 'Land · light', true);
     await target(page, 'Meet the keeper before heading for the light.');
     await tap(page, 'Keeper · keeper', true);
+    await target(page, 'You are Jamie. You have just met Lily');
+    await target(page, 'Introduce yourself and tell Lily a little about where you are from.');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_voyage_v1')).islands[0].dialogue), undefined);
+    await tap(page, 'Start conversation', true);
     await target(page, 'What’s your name?');
     await islandAudio(page);
     await speak(page, 'Good morning.', 390);
     await target(page, 'Heard: “Good morning.”');
     await speak(page, 'My name is Jamie.', 390);
+    await target(page, 'Turn 2 / 6');
+    await tap(page, 'Task', true);
+    await target(page, 'You are from Canada');
+    await tap(page, 'Back to dialogue', true);
     await target(page, 'Turn 2 / 6');
     const part = await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_voyage_v1')).islands[0]);
     assert.deepEqual(part.seals, []);
@@ -402,6 +411,7 @@ test('the six-island journey requires all 44 spoken replies and restores convers
     await shift(2, 'lift', 1);
     await talk('cafe', 6);
     await doIslandWork(page, 'cafe', 'Take it');
+    await land(2, 'balcony');
     await doIslandWork(page, 'cafe', 'Hand it over');
     await finish(2);
 
@@ -442,6 +452,7 @@ test('the six-island journey requires all 44 spoken replies and restores convers
     await tap(page, 'Island 1', true);
     await tap(page, 'Replay island', true);
     await tap(page, 'Keeper · keeper', true);
+    await tap(page, 'Start conversation', true);
     await islandAudio(page);
     await speak(page, 'My name is Jamie.', 390);
     await target(page, 'Turn 2 / 6');
@@ -491,6 +502,9 @@ test('every island offers its lessons and even a C2 practice resumes without rec
     await move('Land · roof-lift', { at: 'roof-lift' });
     await move('Control · roof-lift', { stop: 'roof-lift' });
     await tap(page, 'Keeper · chart', true);
+    await target(page, 'Check to consider');
+    await target(page, 'limit your conclusion to what it can support');
+    await tap(page, 'Start conversation', true);
     await islandAudio(page);
     await target(page, 'Turn 1 / 15');
     await target(page, (await islandReply(page)).example);
@@ -586,7 +600,12 @@ test('all seven missions open with the new environment in both views', { timeout
       for (const { theme, variant, query } of plans) {
         await open(page, query);
         await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
-        await enterIslandMission(page, variant);
+        await tap(page, `${variant}/Mission ›`, true);
+        await reachIslandKeeper(page, variant.slice(0, 2));
+        await target(page, 'Situation');
+        await target(page, 'Your task');
+        if (theme === 'cafe') await target(page, 'Avery is waiting outside and asks you to collect a small iced latte');
+        await tap(page, 'Speaking practice', true);
         if (overview) await target(page, 'Illustrated plan surfaces', true);
         else await page.waitForFunction((theme) => {
           const scene = window.questTest.director.getScene();
@@ -594,6 +613,11 @@ test('all seven missions open with the new environment in both views', { timeout
           return room?.getChildByName('Venue architecture and lighting details')?.activeInHierarchy &&
             room?.getChildByName('Painted coast beyond the windows')?.activeInHierarchy;
         }, theme);
+        if (theme === 'cafe') {
+          await tap(page, 'Task', true);
+          await target(page, 'Bring it to Avery.');
+          await tap(page, 'Back to mission', true);
+        }
         if (overview && theme === 'street') {
           await tap(page, 'Clues', true);
           await tap(page, 'Mission clues/Roadworks notice', true);
@@ -624,6 +648,7 @@ test('ranked A1 scores six spoken replies only after the island beacon is reache
     await target(page, 'What sizes do you have?');
     await tap(page, 'Close', true);
     await reachIslandKeeper(page, 'A1');
+    await tap(page, 'Start conversation', true);
     for (let turn = 1; turn <= 6; turn++) {
       await islandAudio(page);
       await target(page, `Turn ${turn} / 6`);
@@ -911,6 +936,7 @@ test('story travel opens its own island lessons and returns to the saved landing
     await page.evaluate(async () => { window.questTest = await window.System.import('cc'); });
     await tap(page, 'Begin journey', true);
     await reachIslandKeeper(page, 'A1');
+    await tap(page, 'Start conversation', true);
     await islandAudio(page);
     await tap(page, 'Close', true);
     await tap(page, 'Lessons', true);
@@ -968,6 +994,7 @@ test('a weekly challenge opens a ranked island lesson', async () => {
     await tap(page, 'Play weekly challenge', true);
     await tap(page, 'Play weekly', true);
     await reachIslandKeeper(page, 'A1');
+    await tap(page, 'Start conversation', true);
     await islandAudio(page);
     await target(page, 'Tap to speak');
   } finally { await page.close(); }

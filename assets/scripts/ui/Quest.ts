@@ -11,6 +11,7 @@ import { loadDialog } from '../domain/dialog';
 import { LEVELS, STAGE_COUNT, STAGES_PER_LEVEL, validStage, VARIANT_COUNT } from '../domain/model';
 import type { Catalog, DialogueEmotion, Level, Scene, Variant } from '../domain/model';
 import { Progress } from '../domain/progress';
+import { MISSION_BRIEFS, scenarioBrief } from '../domain/scenario';
 import { sceneKey, Session } from '../domain/session';
 import { ISLANDS, newIsland, practiceIsland, readIsland, readVoyage, VOYAGE_KEY } from '../domain/voyage';
 import type { Island, IslandState, Station } from '../domain/voyage';
@@ -30,6 +31,7 @@ import { VoyageBackdrop, voyageRule, voyageTitle } from './voyage-presentation';
 import { mixColor, venueDesign } from './venue-design';
 import type { Coast } from './venue-design';
 import { stageButton, stageColors, stagePostcard } from './venue-ui';
+import { scenarioCopy } from './scenario-panel';
 
 const { ccclass, property } = _decorator;
 type Challenge = { week: number; preference?: 'last' };
@@ -448,7 +450,7 @@ export class Quest extends Component {
     this.openIsland(island, state, index, {
       lit: false, last: false, leave: back, advance: back,
       lesson: {
-        stage: `${scene.level} · ${scene.id}`, objective: scene.objective, ranked,
+        stage: `${scene.level} · ${scene.id}`, scenario: scenarioBrief(scene, variant), ranked,
         variant, notes: fieldObjects(variant.theme, fieldPlan(variant.theme, variant.id), variant.id),
         finish: (position) => {
           const checkpoint = position.dialogue?.[station];
@@ -489,7 +491,7 @@ export class Quest extends Component {
     const index = LEVELS.indexOf(scene.level);
     const land = () => this.openIsland(island, state, index, {
       lit: false, last: false, leave: back, advance: back, save: () => {},
-      destination: { title: MAPS[id].title, arrive: () => this.missionDoor(scene, id, land) },
+      destination: { title: MAPS[id].title, scenario: MISSION_BRIEFS[id], arrive: () => this.missionDoor(scene, id, land) },
     }, venueDesign(id).coast);
     this.message = '';
     land();
@@ -501,23 +503,23 @@ export class Quest extends Component {
     const root = this.surface(scheme.background, undefined, venue.coast);
     stageButton(root, '‹ Island', 40, 47, 161, 104, scheme, back);
     voyageTitle(root, MAPS[id].title, 42, 154, 666, 140, 74, scheme.paper, true);
-    const panel = card(root, 40, 341, 670, 587, scheme.glass, 30, scheme.edge);
-    stagePostcard(panel, id, 231, 27, 192, scheme);
-    text(panel, scene.objective, 32, 253, 606, 77, 28, scheme.paper, false, true);
+    const panel = card(root, 40, 310, 670, 756, scheme.glass, 30, scheme.edge);
+    stagePostcard(panel, id, 249, 22, 156, scheme);
+    const after = scenarioCopy(panel, MISSION_BRIEFS[id], 30, 211, 610, scheme.paper, scheme.accent);
     if (this.voice.canRecognize) {
       const enter = (mode: MissionMode) => {
         this.message = '';
         void this.authorizeMission(scene, id, mode, back, () => this.missionDoor(scene, id, back));
       };
       const practice = this.missionStore.resume(id, 'practice');
-      stageButton(panel, practice ? 'Resume practice' : 'Speaking practice', 29, 342, 612, 102, scheme, () => enter('practice'));
+      stageButton(panel, practice ? 'Resume practice' : 'Speaking practice', 29, after, 612, 94, scheme, () => enter('practice'));
       if (this.progress.unlocked(scene.level, scene.id)) {
         const saved = this.missionStore.resume(id, 'official');
-        stageButton(panel, saved ? 'Resume mission' : 'Play mission', 29, 457, 612, 102, scheme, () => enter('official'), true);
+        stageButton(panel, saved ? 'Resume mission' : 'Play mission', 29, after + 104, 612, 94, scheme, () => enter('official'), true);
       }
     } else text(panel, 'This mission needs speech recognition. The island lesson also supports reading replies aloud.',
-      35, 361, 600, 124, 27, scheme.paper, false, true);
-    if (this.message) text(root, this.message, 44, 976, 662, 100, 25, scheme.alert, false, true);
+      35, after, 600, 124, 27, scheme.paper, false, true);
+    if (this.message) text(root, this.message, 44, 1091, 662, 100, 25, scheme.alert, false, true);
   }
 
   private activities(back: () => void): void {
