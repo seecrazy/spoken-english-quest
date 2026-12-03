@@ -16,16 +16,18 @@
 
 点击平台沿当前连通的路步行。站在机关连接的岸边或机关上，点按铜色控件可切换方向。拖动控件可以正向或反向切换。渡船和升降台可载人移动，抵达后再点平台登岸。
 
-找到守灯人后，可重听 NPC 录音并用麦克风回答。当设备没有转写功能时，可直接选择英文回复。守灯人接受答复后，通道会展开或灯塔会进入待点亮状态。离开后可从最后保存的落脚点、机关位置和已完成的对话继续。
+守灯人采用口语库的完整原台本，六章有七场对话，共 44 轮。听完 NPC 后用麦克风回答，可重听、查看提示或例句。完成整场对话后，通道才会展开或灯塔才会进入待点亮状态。没有语音识别时，可以听录音并逐轮开口跟读后自行确认。岛上保存落脚点、机关位置以及对话的具体轮次和分支。
+
+**Stage library** 的 400 关都提供 **Practice on an island**。玩家可以选择其中任意一套情景，在岛上完成该情景的原始问答、分支和追问。
 
 | 岛屿 | 玩法 |
 | --- | --- |
 | The First Light | 认识守灯人，登上渡船，点亮港口 |
 | The Compass Court | 根据问路提示转动桥面，接通书屋的阶梯 |
 | The Upper Café | 乘升降台上楼，按值夜人的订单点饮料 |
-| The Tidal Market | 在三个码头之间航行，听懂水的价格 |
+| The Tidal Market | 在三个码头之间航行，询问并确认价格 |
 | The Rain Garden | 转桥接通花园，协商聚餐日期，再用升降台到高处 |
-| The Last Light | 联动渡船、升降台和转桥，帮来访者指路，点亮观测站 |
+| The Last Light | 确认时间和路线，再联动渡船、升降台和转桥，点亮观测站 |
 
 ## 关卡与玩法
 
@@ -81,7 +83,7 @@ npm run preview
 | `npm run test:runtime` | 用真实状态机走完 400 关的 2,122 条路径，核对续玩、结算、解锁及各布局的 3D 避障和目标可达性 |
 | `npm run check:content` | 台本、英文例句、分支长度和 NPC 录音覆盖 |
 | `npm run check:types` | TypeScript 与 Cocos 类型 |
-| `npm run test:browser` | 在 Chromium 中完成六章岛屿旅程，检验开口解锁和船上续玩，并回归关卡语音、3D 交互、A1 通关和 C2 续玩 |
+| `npm run test:browser` | 在 Chromium 中完成六章岛屿旅程的 44 次回复，检验对话与船上续玩、15 轮 C2 岛上练习，并回归关卡语音和 3D 交互 |
 | `npm run test:browser:fresh` | 重建网页产物，并通过独立的本地预览服务运行浏览器回归 |
 
 先运行 `npx playwright install chromium`。可以用 `EQG_CHROME` 指定本机 Chromium 或 Chrome 路径。`test:browser` 使用已启动的 `npm run preview`，`test:browser:fresh` 自动启动预览。测试通过模拟麦克风转写提交回答，并加载和播放实际 NPC 录音。

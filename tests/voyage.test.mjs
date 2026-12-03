@@ -1,10 +1,22 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { canLight, canShift, connections, ISLANDS, newIsland, nextStop, readVoyage, voyagePath, voyageReply } from '../assets/scripts/domain/voyage.ts';
+import { contentBundle } from '../assets/scripts/domain/asset-layout.ts';
+import { LEVELS, ROUND_LIMIT, STAGES_PER_LEVEL } from '../assets/scripts/domain/model.ts';
+import { Session } from '../assets/scripts/domain/session.ts';
+import { canLight, canShift, connections, ISLANDS, newIsland, nextStop, practiceIsland, readIsland, readVoyage, voyagePath } from '../assets/scripts/domain/voyage.ts';
 
-test('all six islands can be solved from every reachable combination of landings and controls', () => {
-  for (const island of ISLANDS) {
+function readScene(level, id) {
+  const bundle = contentBundle(level, id) ?? 'resources/levels';
+  return JSON.parse(readFileSync(new URL(`../assets/${bundle}/${level}_${String(id).padStart(2, '0')}.json`, import.meta.url), 'utf8'));
+}
+
+test('all campaign and practice layouts can be solved from every reachable combination of landings and controls', () => {
+  const practice = LEVELS.map((level) => {
+    const scene = readScene(level, 1);
+    return practiceIsland(scene, scene.variants[0]);
+  });
+  for (const island of [...ISLANDS, ...practice]) {
     const controls = island.mechanisms.map(({ id }) => id);
     const key = (state) => [state.at, ...controls.map((id) => state.stops[id] ?? 0), ...[...state.seals].sort()].join('|');
     const todo = [newIsland()];
@@ -53,21 +65,60 @@ test('the passenger stays on the ferry while the far quay becomes reachable', ()
   assert.equal(voyagePath(island, { ...after, seals: [] }, 'light'), undefined);
 });
 
-test('every keeper uses a packaged voice and accepts the intended spoken meaning', () => {
-  const index = JSON.parse(readFileSync('assets/resources/npc-voices.json', 'utf8'));
+test('the seven keepers play the complete source conversations before earning their seals', () => {
+  let turns = 0;
   for (const { stations } of ISLANDS) for (const station of stations) {
-    for (const [turn, item] of station.turns.entries()) {
-      assert.ok(index[item.audio], item.audio);
-      assert.ok(voyageReply(station, turn, { text: item.example, duration: 3 }), item.example);
-      assert.equal(voyageReply(station, turn, { text: item.other, duration: 3 }), false, item.other);
+    const { level, id, variant: name } = station.lesson;
+    const scene = readScene(level, id);
+    const variant = scene.variants.find(({ id }) => id === name);
+    assert.equal(variant.character, station.speaker);
+    const session = new Session(scene, variant);
+    while (session.node) {
+      assert.equal(session.result, undefined);
+      const node = session.node;
+      if (node.speaker === 'npc') session.advanceNpc();
+      else assert.ok(session.respond({ text: node.example, duration: ROUND_LIMIT[level] }).pass, name);
     }
+    assert.equal(session.result.responses.length, variant.rounds);
+    turns += variant.rounds;
   }
-  const [station] = ISLANDS[1].stations;
-  assert.ok(voyageReply(station, 0, { text: 'Right, actually I turn left.', duration: 2 }));
-  assert.equal(voyageReply(station, 0, { text: 'Not left. I turn right.', duration: 2 }), false);
+  assert.equal(turns, 44);
 });
 
-test('voyage restores a moving platform by its saved stop and only trusts finished islands', () => {
+test('all 1,160 stage variants resolve to the same complete original dialogue in island practice', () => {
+  let count = 0;
+  for (const level of LEVELS) for (let id = 1; id <= STAGES_PER_LEVEL[level]; id++) {
+    const scene = readScene(level, id);
+    for (const variant of scene.variants) {
+      const island = practiceIsland(scene, variant);
+      const [station] = island.stations;
+      assert.equal(island.stations.length, 1);
+      assert.deepEqual(station.lesson, { level, id, variant: variant.id });
+      assert.equal(station.speaker, variant.character);
+      assert.equal(island.terraces.find(({ id }) => id === station.at).name, variant.location);
+      assert.ok(island.passages.every(({ seal }) => !seal || seal === station.at));
+      count++;
+    }
+  }
+  assert.equal(count, 1160);
+});
+
+test('an island restores the exact dialogue node and accepted replies after reloading', () => {
+  const scene = readScene('A1', 1);
+  const [variant] = scene.variants;
+  const island = practiceIsland(scene, variant);
+  const session = new Session(scene, variant);
+  session.advanceNpc();
+  session.respond({ text: 'My name is Jamie.', duration: 2 });
+  session.advanceNpc();
+  const checkpoint = session.snapshot();
+  const state = { ...newIsland(), at: 'keeper', dialogue: { keeper: checkpoint } };
+  const restored = readIsland(island, JSON.parse(JSON.stringify(state)));
+  assert.deepEqual(new Session(scene, variant, restored.dialogue.keeper).snapshot(), checkpoint);
+  assert.equal(voyagePath(island, { ...restored, at: 'landing' }, 'light'), undefined);
+});
+
+test('voyage preserves legacy lit islands and reopens unfinished short dialogues', () => {
   const saves = { version: 1, islands: {
     0: { at: 'light', stops: { ferry: 40 }, seals: ['keeper', 'junk'] },
     1: { at: 'compass', stops: { compass: 1 }, seals: ['bakery'] },
@@ -75,9 +126,13 @@ test('voyage restores a moving platform by its saved stop and only trusts finish
   }, lit: [0, 1, 2], last: 1 };
   const restored = readVoyage(JSON.stringify(saves));
   assert.deepEqual(restored.islands[0], { at: 'light', stops: { ferry: 0 }, seals: ['keeper'] });
-  assert.deepEqual(restored.islands[1], saves.islands[1]);
+  assert.deepEqual(restored.islands[1], newIsland());
+  assert.equal(restored.version, 2);
   assert.equal(restored.islands[2], undefined);
   assert.deepEqual(restored.lit, [0]);
   assert.equal(restored.last, 1);
+  const replay = readVoyage(JSON.stringify({ ...restored, replays: { 0: { at: 'keeper', stops: {}, seals: [] } } }));
+  assert.equal(replay.replays[0].at, 'keeper');
+  assert.deepEqual(replay.lit, [0]);
   assert.deepEqual(readVoyage('corrupt'), readVoyage(null));
 });

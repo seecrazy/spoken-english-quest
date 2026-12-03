@@ -1,5 +1,7 @@
-import { judge } from './judge';
-import type { Expectation, Level, VoiceSample } from './model';
+import { LEVELS, validStage } from './model';
+import type { Level, Scene, Variant } from './model';
+import { sceneKey } from './session';
+import type { Checkpoint } from './session';
 
 export type Point = readonly [east: number, south: number, height: number];
 type Architecture = 'quay' | 'house' | 'garden' | 'tower' | 'market';
@@ -18,19 +20,10 @@ export interface Mechanism {
   stops: readonly Mooring[];
   controls: readonly string[];
 }
-export interface Exchange {
-  audio: string;
-  line: string;
-  example: string;
-  other: string;
-  expect: Expectation;
-}
 export interface Station {
   at: string;
   speaker: string;
-  level: Level;
-  clue?: string;
-  turns: readonly Exchange[];
+  lesson: { level: Level; id: number; variant: string };
 }
 export interface Island {
   title: string;
@@ -45,35 +38,8 @@ const place = (id: string, name: string, at: Point, size: Terrace['size'], style
 const way = (a: string, b: string, seal?: string): Passage => ({ ends: [a, b], seal });
 const dock = (at: Point, ...links: string[]): Mooring => ({ at, links });
 const pivot = (at: Point, angle: number, ...links: string[]): Mooring => ({ at, links, angle });
-const exchange = (audio: string, line: string, example: string, other: string, ...answers: string[]): Exchange => ({
-  audio, line, example, other,
-  expect: { minSeconds: audio.startsWith('B1_') ? 1.5 : 0.65,
-    phrases: [{ label: 'Include the key detail', any: answers, affirmative: true }] },
-});
-
-const greeting = exchange('A1_01_A_1', 'Hi! I’m Lily. What’s your name?',
-  'My name is Jamie.', 'I’m from Canada.', 'my name is', 'i am', "i'm", 'call me', 'this is');
-Object.assign(greeting.expect.phrases![0], { followingWords: 1 });
-const directions = exchange('A1_03_A_2',
-  'The library is just past the bakery. Go straight, then turn left. Which way do you turn?',
-  'I turn left.', 'I turn right.', 'left');
-const coffee = exchange('A1_04_A_1', 'Hi there! What would you like to drink?',
-  'I’d like a latte, please.', 'I’d like an espresso, please.', 'latte');
-const size = exchange('A1_04_A_2', 'Sure. What size would you like?',
-  'Small, please.', 'Large, please.', 'small');
-const price = exchange('A1_05_A_2', 'It’s two dollars. Did you hear the price?',
-  'Two dollars.', 'Three dollars.', 'two dollars', '2 dollars', 'two bucks', '$2');
-const dinner = exchange('A2_12_A_1', 'Can you come to dinner on Friday?',
-  'I’m sorry, I can’t come on Friday.', 'Yes, Friday works.', 'friday');
-dinner.expect = { minSeconds: 0.65, phrases: [
-  { label: 'Politely decline Friday', any: ['cannot', 'can not', 'can’t', "can't", 'unavailable', 'busy', 'does not work', "doesn't work"] },
-  { label: 'Mention the day', any: ['friday'] },
-] };
-const saturday = exchange('A2_12_A_2', 'When would work for you?',
-  'Could we have dinner on Saturday?', 'Can we keep Friday?', 'saturday');
-const route = exchange('B1_05_A_3', 'How would you handle the situation? One suggestion is to show the route.',
-  'We could show the route to the meeting room.', 'We should cancel the meeting.', 'show the route', 'show route', 'guide the visitor', 'walk them there');
-route.expect.structures = [{ label: 'Make a suggestion', any: ['we could', 'we should', 'i suggest', "let's", 'why not', 'how about'] }];
+const lesson = (at: string, speaker: string, level: Level, id: number, variant: string): Station =>
+  ({ at, speaker, lesson: { level, id, variant } });
 
 export const ISLANDS: readonly Island[] = [
   {
@@ -88,7 +54,7 @@ export const ISLANDS: readonly Island[] = [
     passages: [way('start', 'keeper'), way('landing', 'light', 'keeper')],
     mechanisms: [{ id: 'ferry', kind: 'ferry', controls: ['keeper', 'landing'],
       stops: [dock([1.96, 0, 0], 'keeper'), dock([3.96, 0, 0], 'landing')] }],
-    stations: [{ at: 'keeper', speaker: 'Lily', level: 'A1', turns: [greeting] }],
+    stations: [lesson('keeper', 'Lily', 'A1', 1, 'A1_01_A')],
   },
   {
     title: 'The Compass Court', finish: 'The library can be found again.',
@@ -102,7 +68,7 @@ export const ISLANDS: readonly Island[] = [
     passages: [way('library', 'light', 'bakery')],
     mechanisms: [{ id: 'compass', kind: 'bridge', controls: ['start', 'bakery', 'library'],
       stops: [pivot([0, 0, 0], 0.7, 'start', 'bakery'), pivot([0, 0, 0], -0.65, 'library', 'bakery')] }],
-    stations: [{ at: 'bakery', speaker: 'Maya', level: 'A1', turns: [directions] }],
+    stations: [lesson('bakery', 'Maya', 'A1', 3, 'A1_03_A')],
   },
   {
     title: 'The Upper Café', finish: 'The night watch has a warm cup.',
@@ -116,7 +82,7 @@ export const ISLANDS: readonly Island[] = [
     passages: [way('cafe', 'balcony', 'cafe'), way('balcony', 'light')],
     mechanisms: [{ id: 'lift', kind: 'lift', controls: ['start', 'cafe'],
       stops: [dock([0, 1.86, 0], 'start'), dock([0, 1.86, 2.4], 'cafe')] }],
-    stations: [{ at: 'cafe', speaker: 'Lily', level: 'A1', clue: 'The watchkeeper ordered a small latte.', turns: [coffee, size] }],
+    stations: [lesson('cafe', 'Lily', 'A1', 4, 'A1_04_A')],
   },
   {
     title: 'The Tidal Market', finish: 'The ferries can follow the market light.',
@@ -130,7 +96,7 @@ export const ISLANDS: readonly Island[] = [
     passages: [way('jetty', 'light', 'market')],
     mechanisms: [{ id: 'tide', kind: 'ferry', controls: ['start', 'market', 'jetty'],
       stops: [dock([-1.8, 1.65, 0], 'start'), dock([-1.35, -0.65, 0], 'market'), dock([2.18, 1, 0], 'jetty')] }],
-    stations: [{ at: 'market', speaker: 'Sam', level: 'A1', turns: [price] }],
+    stations: [lesson('market', 'Maya', 'A1', 5, 'A1_05_B')],
   },
   {
     title: 'The Rain Garden', finish: 'There will be a supper under the lanterns.',
@@ -149,7 +115,7 @@ export const ISLANDS: readonly Island[] = [
       { id: 'cistern-lift', kind: 'lift', controls: ['east', 'upper'],
         stops: [dock([3.65, -1.8, 0], 'east'), dock([3.65, -1.8, 2.4], 'upper')] },
     ],
-    stations: [{ at: 'host', speaker: 'Tom', level: 'A2', clue: 'Friday is full. Saturday is free.', turns: [dinner, saturday] }],
+    stations: [lesson('host', 'Tom', 'A2', 12, 'A2_12_A')],
   },
   {
     title: 'The Last Light', finish: 'Across the islands, every light replies.',
@@ -172,16 +138,40 @@ export const ISLANDS: readonly Island[] = [
         stops: [pivot([1.9, 0, 2.3], 1.57, 'chart'), pivot([1.9, 0, 2.3], 0, 'chart', 'roof')] },
     ],
     stations: [
-      { at: 'watch', speaker: 'Sam', level: 'A1', turns: [price] },
-      { at: 'chart', speaker: 'Tom', level: 'B1', clue: 'A visitor is looking for the meeting room.', turns: [route] },
+      lesson('watch', 'Avery', 'A1', 6, 'A1_06_A'),
+      lesson('chart', 'Tom', 'B1', 5, 'B1_05_A'),
     ],
   },
 ];
 
-export interface IslandState { at: string; stops: Record<string, number>; seals: string[] }
-export interface VoyageSave { version: 1; islands: Record<number, IslandState>; lit: number[]; last: number }
+export function practiceIsland(scene: Scene, variant: Variant): Island {
+  const template = ISLANDS[LEVELS.indexOf(scene.level)];
+  const at = template.stations[template.stations.length - 1].at;
+  return {
+    ...template, title: scene.title, finish: variant.location,
+    terraces: template.terraces.map((terrace) =>
+      terrace.id === at ? { ...terrace, name: variant.location } : terrace),
+    stations: [lesson(at, variant.character, scene.level, scene.id, variant.id)],
+  };
+}
+
+export interface IslandState {
+  at: string;
+  stops: Record<string, number>;
+  seals: string[];
+  dialogue?: Record<string, Checkpoint>;
+}
+export interface VoyageSave {
+  version: 2;
+  islands: Record<number, IslandState>;
+  replays: Record<number, IslandState>;
+  lit: number[];
+  last: number;
+  practice: Record<string, unknown>;
+}
 export const VOYAGE_KEY = 'eqg_voyage_v1';
 export function newIsland(): IslandState { return { at: 'start', stops: {}, seals: [] }; }
+
 export function canLight(island: Island, state: IslandState): boolean {
   return state.at === 'light' && island.stations.every((station) => state.seals.includes(station.at));
 }
@@ -216,30 +206,51 @@ export function canShift(mechanism: Mechanism, state: IslandState): boolean {
 export function nextStop(mechanism: Mechanism, state: IslandState, direction: number): number {
   return ((state.stops[mechanism.id] ?? 0) + Math.sign(direction) + mechanism.stops.length) % mechanism.stops.length;
 }
-export function voyageReply(station: Station, turn: number, reply: VoiceSample): boolean {
-  const item = station.turns[turn];
-  if (item === greeting && /^\s*(?:i am|i['’]m)\s+(?:from|here|ready)\b/i.test(reply.text) &&
-    !/\b(?:my name is|call me)\b/i.test(reply.text)) return false;
-  return Boolean(item && judge(station.level, reply, item.expect, {}).pass);
+export function readIsland(island: Island, value: unknown): IslandState | undefined {
+  const saved = value as Partial<IslandState> | null;
+  if (!saved || ![...island.terraces, ...island.mechanisms].some(({ id }) => id === saved.at)) return;
+  const stops = Object.fromEntries(island.mechanisms.map(({ id, stops }) => {
+    const stop = saved.stops?.[id] ?? 0;
+    return [id, Number.isInteger(stop) && stop >= 0 && stop < stops.length ? stop : 0];
+  }));
+  const state: IslandState = { at: saved.at!, stops,
+    seals: island.stations.filter(({ at }) => Array.isArray(saved.seals) && saved.seals.includes(at)).map(({ at }) => at) };
+  for (const { at, lesson: { level, id, variant } } of island.stations) {
+    const checkpoint = saved.dialogue?.[at];
+    if (checkpoint?.scene === sceneKey(level, id) && checkpoint.variant === variant &&
+      Array.isArray(checkpoint.path) && Array.isArray(checkpoint.responses)) {
+      (state.dialogue ??= {})[at] = checkpoint;
+    }
+  }
+  return state;
 }
+
 export function readVoyage(raw: string | null): VoyageSave {
-  const result: VoyageSave = { version: 1, islands: {}, lit: [], last: 0 };
+  const result: VoyageSave = { version: 2, islands: {}, replays: {}, lit: [], last: 0, practice: {} };
   try {
-    const parsed = JSON.parse(raw ?? 'null') as Partial<VoyageSave> | null;
-    if (!parsed || parsed.version !== 1) return result;
+    const parsed = JSON.parse(raw ?? 'null') as (Partial<Omit<VoyageSave, 'version'>> & { version?: number }) | null;
+    if (!parsed || (parsed.version !== 1 && parsed.version !== 2)) return result;
     ISLANDS.forEach((island, index) => {
-      const value = parsed.islands?.[index];
-      if (!value || ![...island.terraces, ...island.mechanisms].some(({ id }) => id === value.at)) return;
-      const stops = Object.fromEntries(island.mechanisms.map(({ id, stops }) => {
-        const stop = value.stops?.[id];
-        return [id, Number.isInteger(stop) && stop >= 0 && stop < stops.length ? stop : 0];
-      }));
-      const seals = island.stations.filter(({ at }) => Array.isArray(value.seals) && value.seals.includes(at)).map(({ at }) => at);
-      result.islands[index] = { at: value.at, stops, seals };
-      if (Array.isArray(parsed.lit) && parsed.lit.includes(index) && canLight(island, result.islands[index])) result.lit.push(index);
+      const saved = readIsland(island, parsed.islands?.[index]);
+      if (!saved) return;
+      const lit = Array.isArray(parsed.lit) && parsed.lit.includes(index) && canLight(island, saved);
+      // A legacy seal could be earned in one reply. Resume that unfinished chapter from a reachable landing.
+      result.islands[index] = parsed.version === 1 && saved.seals.length && !lit ? newIsland() : saved;
+      if (lit) {
+        result.lit.push(index);
+        const replay = readIsland(island, parsed.replays?.[index]);
+        if (replay) result.replays[index] = replay;
+      }
     });
+    if (parsed.practice && typeof parsed.practice === 'object' && !Array.isArray(parsed.practice)) {
+      for (const [variant, value] of Object.entries(parsed.practice)) {
+        const match = /^([A-C][12])_(\d{2,3})_[ABC]$/.exec(variant);
+        if (match && validStage(match[1] as Level, Number(match[2]))) result.practice[variant] = value;
+      }
+    }
     const last = parsed.last;
-    if (typeof last === 'number' && Number.isInteger(last) && last >= 0 && last < ISLANDS.length) result.last = last;
+    if (typeof last === 'number' && Number.isInteger(last) && last >= 0 && last < ISLANDS.length &&
+      (last === 0 || result.lit.includes(last - 1))) result.last = last;
   } catch { /* Resume from a new voyage if the saved data cannot be read. */ }
   return result;
 }

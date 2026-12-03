@@ -1,8 +1,11 @@
 import { Label, Node, UITransform, Vec3 } from 'cc';
 import type { EventTouch } from 'cc';
-import { canLight, canShift, nextStop, voyagePath, voyageReply } from '../domain/voyage';
-import type { Exchange, Island, IslandState, Mechanism, Point, Station } from '../domain/voyage';
+import { canLight, canShift, nextStop, voyagePath } from '../domain/voyage';
+import type { Island, IslandState, Mechanism, Point, Station } from '../domain/voyage';
 import { ease } from '../domain/mission/performance';
+import { ROUND_LIMIT } from '../domain/model';
+import type { NpcNode, Scene, Variant } from '../domain/model';
+import { Session } from '../domain/session';
 import type { Settings } from '../domain/progress';
 import type { Voice } from '../voice/voice';
 import { heardReply } from '../voice/voice';
@@ -36,7 +39,7 @@ export function voyageButton(parent: Node, label: string, x: number, y: number, 
   return node;
 }
 
-interface Options {
+export interface VoyageOptions {
   index: number;
   island: Island;
   state: IslandState;
@@ -45,7 +48,9 @@ interface Options {
   settings: Settings;
   voice: Voice;
   save(state: IslandState, lit: boolean): void;
-  speak(exchange: Exchange): void;
+  load(station: Station): Promise<{ scene: Scene; variant: Variant }>;
+  speak(node: NpcNode, ended: () => void, failed: () => void): void;
+  practice?: { stage: string };
   silence(): void;
   effect(name: Cue): void;
   leave(): void;
@@ -54,7 +59,18 @@ interface Options {
 }
 interface Motion { from: Point; to: string; progress: number; seconds: number }
 interface Shift { mechanism: Mechanism; old: number; next: number; progress: number }
-interface Conversation { station: Station; turn: number; choices: boolean; message: string }
+interface Conversation {
+  station: Station;
+  session: Session;
+  prompt?: NpcNode;
+  shadow: boolean;
+  couldUseShadow: boolean;
+  audioPending: boolean;
+  help?: 'hint' | 'example';
+  message: string;
+  heard: string;
+}
+interface StationLoad { station: Station; failed: boolean }
 type Capture = 'starting' | 'listening' | 'checking';
 
 export class VoyageGame {
@@ -75,12 +91,14 @@ export class VoyageGame {
   private live = true;
   private notice = '';
   private talking?: Conversation;
+  private pending?: StationLoad;
   private recording?: Capture;
   private utterance = 0;
   private releaseEarly = false;
+  private listenTimer?: ReturnType<typeof setTimeout>;
   private touch?: { id: number; x: number; y: number; hit?: Hit };
 
-  constructor(private readonly root: Node, private readonly options: Options) {
+  constructor(private readonly root: Node, private readonly options: VoyageOptions) {
     this.island = options.island;
     this.state = options.state;
     this.lit = options.lit;
@@ -90,8 +108,8 @@ export class VoyageGame {
     gestures.on(Node.EventType.TOUCH_END, (event: EventTouch) => this.touchEnd(event));
     gestures.on(Node.EventType.TOUCH_CANCEL, () => { this.touch = undefined; });
     const header = frame(root, 'Island heading', 0, 0, 750, 255);
-    voyageButton(header, '‹ Isles', 35, 22, 152, 96, options.leave, false, 'plain');
-    text(header, `I S L A N D   ${options.index + 1}`, 528, 30, 178, 78, 19, voyagePaper, true, true);
+    voyageButton(header, options.practice ? '‹ Stage' : '‹ Isles', 35, 22, 152, 96, options.leave, false, 'plain');
+    text(header, options.practice?.stage ?? `I S L A N D   ${options.index + 1}`, 528, 30, 178, 78, 19, voyagePaper, true, true);
     voyageTitle(header, this.island.title, 38, 109, 674, 100, 75, voyagePaper, true);
     voyageRule(header, 375, 228, 107);
     this.paint();
@@ -136,12 +154,18 @@ export class VoyageGame {
   suspend(): void {
     this.interrupt();
     this.options.silence();
+    if (this.talking) this.talking.audioPending = false;
     this.save();
     if (this.live) this.renderHud();
   }
 
+  resumeAudio(): void {
+    if (this.talking?.session.node?.speaker === 'npc') this.advanceDialogue(this.talking);
+  }
+
   dispose(): void {
     this.live = false;
+    this.pending = undefined;
     this.interrupt();
     this.options.silence();
   }
@@ -197,7 +221,7 @@ export class VoyageGame {
   }
 
   private touchStart(event: EventTouch): void {
-    if (this.touch || this.talking || this.motion || this.shift || this.lit) return;
+    if (this.touch || this.talking || this.pending || this.motion || this.shift || this.lit) return;
     const id = event.getID();
     if (id === null) return;
     const [x, y] = this.touchPoint(event);
@@ -208,7 +232,7 @@ export class VoyageGame {
     const touch = this.touch;
     if (touch?.id !== event.getID()) return;
     this.touch = undefined;
-    if (!touch.hit || this.talking || this.motion || this.shift || this.lit) return;
+    if (!touch.hit || this.talking || this.pending || this.motion || this.shift || this.lit) return;
     const [x, y] = this.touchPoint(event);
     const dx = x - touch.x, dy = touch.y - y;
     if (touch.hit.kind === 'control') {
@@ -266,74 +290,154 @@ export class VoyageGame {
       this.options.effect('light');
     } else {
       const station = this.island.stations.find(({ at }) => at === this.state.at && !this.state.seals.includes(at));
-      if (station) {
-        this.talking = { station, turn: 0, choices: !this.options.voice.canRecognize, message: '' };
-        this.options.speak(station.turns[0]);
-      } else if (this.state.at === 'light') this.notice = 'The light is waiting for the harbor watch.';
+      if (station) void this.openStation(station);
+      else if (this.state.at === 'light') this.notice = 'Finish the remaining dialogue to light the beacon.';
     }
     this.renderHud();
+  }
+
+  private async openStation(station: Station): Promise<void> {
+    const loading: StationLoad = { station, failed: false };
+    this.pending = loading;
+    this.renderHud();
+    try {
+      const { scene, variant } = await this.options.load(station);
+      if (!this.live || this.pending !== loading) return;
+      this.pending = undefined;
+      const saved = this.state.dialogue?.[station.at];
+      const session = new Session(scene, variant, saved);
+      const path = session.snapshot().path;
+      const previous = [...path].reverse().map((id) => session.graph.nodes[id]).find((node): node is NpcNode => node.speaker === 'npc');
+      const talk: Conversation = {
+        station, session, prompt: previous, shadow: !this.options.voice.canRecognize,
+        couldUseShadow: false, audioPending: false, message: '', heard: '',
+      };
+      this.talking = talk;
+      if (session.node?.speaker === 'player' && previous) this.playPrompt(talk, previous, false);
+      else this.advanceDialogue(talk);
+    } catch {
+      if (!this.live || this.pending !== loading) return;
+      loading.failed = true;
+      this.renderHud();
+    }
   }
 
   private closeTalk(): void {
+    this.pending = undefined;
     this.interrupt();
     this.options.silence();
     this.talking = undefined;
-    this.dirty = true;
     this.renderHud();
   }
 
-  private answer(success: boolean, message = ''): void {
-    const talk = this.talking;
-    if (!talk) return;
-    if (!success) {
-      talk.message = message || 'Listen again and reply with the detail the keeper needs.';
-      this.renderHud();
-      return;
-    }
-    this.options.silence();
-    if (talk.turn + 1 < talk.station.turns.length) {
-      talk.turn++;
-      talk.message = '';
-      this.options.speak(talk.station.turns[talk.turn]);
-      this.renderHud();
-      return;
-    }
-    this.state.seals.push(talk.station.at);
+  private saveDialogue(talk: Conversation): void {
+    (this.state.dialogue ??= {})[talk.station.at] = talk.session.snapshot();
     this.save();
+  }
+
+  private playPrompt(talk: Conversation, prompt: NpcNode, advance: boolean): void {
+    talk.prompt = prompt;
+    talk.audioPending = true;
+    this.renderHud();
+    this.options.speak(prompt, () => {
+      if (!this.live || this.talking !== talk) return;
+      talk.audioPending = false;
+      if (advance) {
+        talk.session.advanceNpc();
+        this.advanceDialogue(talk);
+      } else this.renderHud();
+    }, () => {
+      if (this.talking === talk) talk.message = 'Replay to try the recording again, or read the caption.';
+    });
+  }
+
+  private advanceDialogue(talk: Conversation): void {
+    const node = talk.session.node;
+    if (node) {
+      this.saveDialogue(talk);
+      if (node.speaker === 'npc') this.playPrompt(talk, node, true);
+      else this.renderHud();
+      return;
+    }
+    const result = talk.session.result;
+    if (!result) return;
+    this.state.seals.push(talk.station.at);
+    this.saveDialogue(talk);
     if (!this.options.reduced) this.reveal = { seal: talk.station.at, elapsed: 0 };
-    this.notice = this.island.stations.every(({ at }) => this.state.seals.includes(at))
-      ? 'The path to the light is open.' : 'The harbor watch is ready. Find the next keeper.';
+    const done = this.island.stations.every(({ at }) => this.state.seals.includes(at));
+    this.notice = `Dialogue complete · ${result.responses.length} replies. ${done ? 'The path to the light is open.' : 'Find the next keeper.'}`;
     this.options.effect('seal');
     this.closeTalk();
   }
 
+  private shadowReply(talk: Conversation): void {
+    if (talk.audioPending || talk.session.node?.speaker !== 'player') return;
+    talk.session.advancePractice();
+    talk.message = '';
+    talk.heard = '';
+    this.advanceDialogue(talk);
+  }
+
+  private canInterrupt(talk: Conversation): boolean {
+    const node = talk.session.node;
+    return !talk.shadow && talk.audioPending && node?.speaker === 'npc' && Boolean(node.interruptible);
+  }
+
   private async capture(): Promise<void> {
     const talk = this.talking;
-    if (!talk || this.recording || !this.options.voice.canRecognize) return;
+    if (!talk || talk.shadow || this.recording) return;
+    const interruptible = this.canInterrupt(talk);
+    if (!interruptible && (talk.audioPending || talk.session.node?.speaker !== 'player')) return;
     this.releaseEarly = false;
     this.options.silence();
+    if (interruptible) {
+      talk.audioPending = false;
+      talk.session.advanceNpc();
+      this.saveDialogue(talk);
+    }
     this.recording = 'starting';
     this.micLabel();
     const token = ++this.utterance;
+    const limit = ROUND_LIMIT[talk.session.scene.level];
     try {
       await this.options.voice.requestAccess();
       if (!this.live || token !== this.utterance) return;
-      const work = this.options.voice.capture(12, () => {
+      const work = this.options.voice.capture(limit, () => {
         if (token !== this.utterance) return;
         this.recording = 'listening';
+        this.listenTimer = setTimeout(() => this.stop(), limit * 1000);
         this.micLabel();
       });
       if (this.releaseEarly) this.stop();
       const reply = await work;
       if (!this.live || token !== this.utterance) return;
       this.recording = undefined;
-      this.answer(voyageReply(talk.station, talk.turn, reply),
-        heardReply(reply.text) || 'No speech was recognized. Listen again or choose a reply.');
+      if (reply.text.trim()) {
+        const verdict = talk.session.respond(reply);
+        if (verdict.pass) {
+          talk.message = '';
+          talk.heard = '';
+          talk.help = undefined;
+          this.advanceDialogue(talk);
+          return;
+        }
+        this.saveDialogue(talk);
+        talk.message = verdict.message;
+        talk.heard = heardReply(reply.text);
+      } else {
+        talk.message = 'No English was recognized. Listen and try again.';
+        talk.heard = '';
+      }
+      this.renderHud();
     } catch (failure) {
       if (!this.live || token !== this.utterance) return;
       this.recording = undefined;
-      talk.message = failure instanceof Error ? failure.message : 'Microphone unavailable. You can choose a reply.';
+      talk.message = failure instanceof Error ? failure.message : 'Microphone unavailable.';
+      talk.heard = '';
+      talk.couldUseShadow = true;
       this.renderHud();
+    } finally {
+      if (token === this.utterance) clearTimeout(this.listenTimer);
     }
   }
 
@@ -349,6 +453,7 @@ export class VoyageGame {
 
   private interrupt(): void {
     this.utterance++;
+    clearTimeout(this.listenTimer);
     if (this.recording) this.options.voice.cancel();
     this.recording = undefined;
   }
@@ -358,7 +463,9 @@ export class VoyageGame {
     this.mic.string = this.recording === 'starting' ? 'Opening microphone…' : this.recording === 'checking'
       ? 'Checking reply…' : this.recording === 'listening'
         ? this.options.settings.recordMode === 'hold' ? 'Listening · Release to send' : 'Listening · Tap to send'
-        : this.options.settings.recordMode === 'hold' ? 'Hold to reply' : 'Tap to speak';
+        : this.talking && this.canInterrupt(this.talking)
+          ? this.options.settings.recordMode === 'hold' ? 'Hold to jump in' : 'Tap to jump in'
+          : this.options.settings.recordMode === 'hold' ? 'Hold to speak' : 'Tap to speak';
   }
 
   private renderHud(): void {
@@ -369,19 +476,31 @@ export class VoyageGame {
     if (this.lit) {
       const panel = frame(this.hud, 'Island complete', 30, 1014, 690, 300);
       voyageRule(panel, 345, 3, 113);
-      voyageTitle(panel, this.options.last ? 'The isles are lit' : 'Light restored', 22, 21, 646, 76, 61, gold, true);
-      text(panel, this.island.finish, 23, 103, 644, 47, 26, secondary, false, true);
-      voyageButton(panel, this.options.last ? 'Back to the isles' : 'Next island', 124, 173, 442, 104, this.options.advance, true);
+      voyageTitle(panel, this.options.practice ? 'Practice complete' : this.options.last ? 'The isles are lit' : 'Light restored', 22, 21, 646, 76, 61, gold, true);
+      text(panel, this.island.finish, 23, 98, 644, 38, 25, secondary, false, true);
+      const saved = Object.values(this.state.dialogue ?? {});
+      const turns = saved.reduce((total, dialogue) => total + dialogue.responses.length, 0);
+      if (turns) text(panel, `${turns} replies completed`, 23, 136, 644, 34, 21, gold, false, true);
+      voyageButton(panel, this.options.practice ? 'Back to stage' : this.options.last ? 'Back to the isles' : 'Next island', 124, 173, 442, 104, this.options.advance, true);
       return;
     }
     if (this.talking) { this.dialogue(this.hud, this.talking); return; }
+    if (this.pending) {
+      const { station, failed } = this.pending;
+      const loading = card(this.hud, 26, 1040, 698, 266, surface, 36, '#EDC9B66D');
+      voyageTitle(loading, station.speaker, 25, 15, 647, 62, 42, gold);
+      text(loading, failed ? 'The dialogue could not load.' : 'Opening the dialogue…', 26, 83, 646, 55, 28, voyagePaper);
+      if (failed) voyageButton(loading, 'Retry', 27, 155, 309, 93, () => void this.openStation(station), true);
+      voyageButton(loading, 'Close', 361, 155, 309, 93, () => this.closeTalk());
+      return;
+    }
     const panel = frame(this.hud, 'Island directions', 31, 1122, 688, 190);
     voyageRule(panel, 344, 6, 102);
     const landing = this.island.terraces.find(({ id }) => id === this.state.at)?.name;
     const mechanism = this.island.mechanisms.find(({ id }) => id === this.state.at);
     const action = this.shift ? 'The landing is moving…' : this.motion ? 'On the way…' : landing ?? (mechanism?.kind === 'lift' ? 'On the lift' : mechanism?.kind === 'bridge' ? 'On the turnbridge' : 'On the ferry');
     voyageTitle(panel, action, 24, 23, 640, 58, 43, voyagePaper, true);
-    const first = this.options.index === 0;
+    const first = !this.options.practice && this.options.index === 0;
     const note = this.notice || (this.motion || this.shift ? ''
       : mechanism ? 'Tap the brass control to move. Tap the stone to step off.'
       : first && this.state.at === 'start' ? 'Tap Lily’s house across the walkway.'
@@ -391,32 +510,56 @@ export class VoyageGame {
   }
 
   private dialogue(root: Node, talk: Conversation): void {
-    const panel = card(root, 26, 920, 698, 391, surface, 36, '#EDC9B66D');
-    const turn = talk.station.turns[talk.turn];
-    voyageTitle(panel, talk.station.speaker, 31, 18, 283, 59, 45, gold);
-    voyageButton(panel, 'Replay', 348, 7, 144, 86, () => { if (!this.recording) this.options.speak(turn); }, false, 'plain');
-    voyageButton(panel, 'Close', 510, 7, 160, 86, () => this.closeTalk(), false, 'plain');
-    voyageRule(panel, 349, 93, 630, '#F2CBA754');
-    text(panel, turn.line, 31, 113, 634, 84, 30, voyagePaper);
-    const detail = talk.message || talk.station.clue;
-    if (detail) text(panel, detail, 25, 198, 646, 49, 22, secondary);
-    if (talk.choices) {
-      const choices = talk.turn % 2 ? [turn.other, turn.example] : [turn.example, turn.other];
-      for (const [i, reply] of choices.entries()) {
-        voyageButton(panel, reply, 24 + i * 329, 259, 316, 111, () => this.answer(reply === turn.example));
-      }
+    const panel = card(root, 26, 769, 698, 542, surface, 36, '#EDC9B66D');
+    const { session } = talk;
+    const { node } = session;
+    const reply = node?.speaker === 'player' ? node : node?.speaker === 'npc' && node.next ? session.graph.nodes[node.next] : undefined;
+    const turn = Math.min(session.variant.rounds, session.snapshot().responses.length + 1);
+    voyageTitle(panel, session.variant.character, 30, 18, 273, 59, 45, gold);
+    text(panel, `Turn ${turn} / ${session.variant.rounds}`, 305, 18, 189, 55, 24, secondary, false, true);
+    voyageButton(panel, 'Close', 532, 7, 138, 83, () => this.closeTalk(), false, 'plain');
+    voyageRule(panel, 349, 90, 630, '#F2CBA754');
+    const prompt = talk.prompt;
+    const caption = prompt ? [prompt.line, prompt.briefing !== prompt.line ? prompt.briefing : undefined].filter(Boolean).join('\n') : '…';
+    text(panel, caption, 30, 106, 638, 141, 31, voyagePaper);
+    const detail = talk.help === 'hint' && reply?.speaker === 'player' ? reply.hint
+      : (talk.help === 'example' || talk.shadow) && reply?.speaker === 'player' ? reply.example
+        : talk.message;
+    if (detail) text(panel, detail, 30, 253, 638, 76, 25, gold);
+    if (talk.heard) text(panel, talk.heard, 30, 331, 638, 27, 19, secondary);
+    const replay = () => {
+      if (prompt && !this.recording && !talk.audioPending) this.playPrompt(talk, prompt, false);
+    };
+    const toggleHelp = (kind: 'hint' | 'example') => {
+      if (this.recording) return;
+      talk.help = talk.help === kind ? undefined : kind;
+      this.renderHud();
+    };
+    voyageButton(panel, 'Replay', 25, 358, 186, 66, replay, false, 'plain');
+    if (reply?.speaker === 'player') {
+      voyageButton(panel, talk.help === 'hint' ? 'Hide hint' : 'Hint', 221, 358, 215, 66, () => toggleHelp('hint'), false, 'plain');
+      if (reply.example) voyageButton(panel, talk.help === 'example' ? 'Hide example' : 'Example', 449, 358, 223, 66,
+        () => toggleHelp('example'), false, 'plain');
+    }
+    if (!this.canInterrupt(talk) && (node?.speaker !== 'player' || talk.audioPending)) {
+      text(panel, 'Listen…', 28, 433, 642, 91, 27, secondary, false, true);
+    } else if (talk.shadow) {
+      text(panel, 'Say the reply aloud and continue.', 27, 416, 642, 29, 18, secondary, false, true);
+      voyageButton(panel, 'I said it aloud', 26, 451, 646, 78, () => this.shadowReply(talk), true);
     } else {
       const hold = this.options.settings.recordMode === 'hold';
-      const mic = voyageButton(panel, hold ? 'Hold to reply' : 'Tap to speak', 24, 259, 394, 111, undefined, true);
+      const width = talk.couldUseShadow ? 383 : 646;
+      const mic = voyageButton(panel, hold ? 'Hold to speak' : 'Tap to speak', 26, 432, width, 95, undefined, true);
       this.mic = mic.getComponentInChildren(Label)!;
       if (hold) {
         mic.on(Node.EventType.TOUCH_START, () => { void this.capture(); });
         mic.on(Node.EventType.TOUCH_END, () => this.stop());
         mic.on(Node.EventType.TOUCH_CANCEL, () => this.stop());
       } else mic.on(Node.EventType.TOUCH_END, () => { if (this.recording) this.stop(); else void this.capture(); });
-      voyageButton(panel, 'Choose reply', 434, 259, 236, 111, () => {
+      if (talk.couldUseShadow) voyageButton(panel, 'Without mic', 424, 432, 248, 95, () => {
         this.interrupt();
-        talk.choices = true;
+        talk.shadow = true;
+        talk.help = undefined;
         talk.message = '';
         this.renderHud();
       });

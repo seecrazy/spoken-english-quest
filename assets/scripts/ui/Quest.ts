@@ -11,8 +11,8 @@ import type { Catalog, DialogueEmotion, Level, NpcNode, Scene, Variant, VoiceSam
 import { Progress } from '../domain/progress';
 import { sceneKey, Session } from '../domain/session';
 import type { Checkpoint } from '../domain/session';
-import { ISLANDS, newIsland, readVoyage, VOYAGE_KEY } from '../domain/voyage';
-import type { IslandState } from '../domain/voyage';
+import { ISLANDS, newIsland, practiceIsland, readIsland, readVoyage, VOYAGE_KEY } from '../domain/voyage';
+import type { Island, IslandState, Station } from '../domain/voyage';
 import { heardReply, onSuspended, openVoiceSettings, Voice } from '../voice/voice';
 import { launchQuery, publishRank, rankingContext, reward, share, supportsReward, wechatOptions } from '../voice/wechat-platform';
 import type { FieldTarget } from '../domain/mission/field';
@@ -28,6 +28,7 @@ import { button, card, color, frame, palette, text } from './draw';
 import { dialogueRepair, dialogueVoiceFallback, missionVoice, pilotVoice } from './voice-lines';
 import { IslandArt } from './voyage-art';
 import { VoyageGame, voyageButton, voyagePaper } from './voyage-game';
+import type { VoyageOptions } from './voyage-game';
 import { VoyageBackdrop, voyageRule, voyageTitle } from './voyage-presentation';
 import { mixColor, venueDesign } from './venue-design';
 import type { Coast } from './venue-design';
@@ -271,18 +272,28 @@ export class Quest extends Component {
     const unlocked = index === 0 || this.voyageSave.lit.includes(index - 1);
     const lit = this.voyageSave.lit.includes(index);
     const art = new IslandArt(root, island, 0, 1054);
-    const state = this.voyageSave.islands[index] ?? newIsland();
-    art.draw(state, art.point(state.at, state), 0, undefined, lit);
-    this.voyageCover = { state, art, lit, seconds: 0, drawn: 0 };
+    const replay = this.voyageSave.replays[index];
+    const state = replay ?? this.voyageSave.islands[index] ?? newIsland();
+    art.draw(state, art.point(state.at, state), 0, undefined, lit && !replay);
+    this.voyageCover = { state, art, lit: lit && !replay, seconds: 0, drawn: 0 };
     text(root, 'S P E A K I N G   Q U E S T', 49, 48, 652, 34, 19, '#FFF0D9', true, true);
     voyageTitle(root, 'Echo Isles', 45, 87, 660, 146, 119, voyagePaper, true);
     voyageRule(root, 375, 256, 137);
     const panel = frame(root, 'Navigate the isles', 32, 856, 686, 456);
     voyageTitle(panel, island.title, 22, 6, 642, 66, 54, voyagePaper, true);
     if (!unlocked) text(panel, 'Restore the previous island’s light to continue.', 24, 80, 638, 42, 23, '#F4E6DC', false, true);
-    else if (lit) text(panel, 'Light restored', 24, 75, 638, 38, 21, '#F8D6A5', true, true);
+    else if (lit && !replay) text(panel, 'Light restored', 24, 75, 638, 38, 21, '#F8D6A5', true, true);
+    else {
+      const length = text(panel, '', 24, 75, 638, 36, 22, '#F4E6DC', false, true);
+      void Promise.all(island.stations.map((station) => this.loadIslandDialogue(station))).then((lessons) => {
+        if (!length.isValid || !length.node.activeInHierarchy) return;
+        const turns = lessons.reduce((total, { variant }) => total + variant.rounds, 0);
+        length.string = `${turns} speaking turns`;
+      }).catch(() => {});
+    }
     if (unlocked) {
-      const label = lit ? 'Replay island' : this.voyageSave.islands[index] ? 'Continue journey' : 'Begin journey';
+      const label = lit ? replay ? 'Continue replay' : 'Replay island'
+        : this.voyageSave.islands[index] ? 'Continue journey' : 'Begin journey';
       voyageButton(panel, label, 107, 110, 472, 104, () => this.playVoyage(index, lit), true);
     }
     ISLANDS.forEach((_, n) => {
@@ -298,38 +309,102 @@ export class Quest extends Component {
   private playVoyage(index: number, restart = false): void {
     const island = ISLANDS[index];
     if (!island || (index > 0 && !this.voyageSave.lit.includes(index - 1))) return;
-    this.screenGeneration++;
-    this.stopAudio();
-    this.session = undefined;
     this.voyageSave.last = index;
-    const root = this.surface(island.palette[0], undefined, index);
-    this.soundtrack.music(this.progress.settings.sound ? 'isles' : undefined);
-    const state = restart ? newIsland() : this.voyageSave.islands[index] ?? newIsland();
+    const replay = restart || Boolean(this.voyageSave.replays[index]);
+    const state = (replay ? this.voyageSave.replays[index] : this.voyageSave.islands[index]) ?? newIsland();
     const wasLit = this.voyageSave.lit.includes(index);
     // Completed islands stay unlocked when replayed.
     const save = (position: IslandState, lit: boolean) => {
-      if (!wasLit || lit) this.voyageSave.islands[index] = position;
+      if (replay && !lit) this.voyageSave.replays[index] = position;
+      else {
+        delete this.voyageSave.replays[index];
+        this.voyageSave.islands[index] = position;
+      }
       if (lit && !this.voyageSave.lit.includes(index)) {
         this.voyageSave.lit.push(index);
         this.voyageSave.last = Math.min(index + 1, ISLANDS.length - 1);
       }
       this.saveVoyage();
     };
-    save(state, wasLit && !restart);
-    this.voyage = new VoyageGame(root, {
-      island, state, index, lit: wasLit && !restart,
-      reduced: this.reducedMotion(), settings: this.progress.settings, voice: this.voice,
-      save,
-      speak: ({ audio, line }) => {
-        this.stopAudio();
-        this.playVoice(async () => ({ clip: await fetchVoice(audio), key: audio, emotion: expressionFor(line) }), () => {}, () => {});
-      },
-      silence: () => this.stopAudio(),
-      effect: (effect) => { if (this.progress.settings.sound) this.soundtrack.play(effect); },
+    save(state, wasLit && !replay);
+    this.openIsland(island, state, index, {
+      lit: wasLit && !replay, save,
       leave: () => this.voyageHome(index),
       advance: () => index + 1 < ISLANDS.length ? this.playVoyage(index + 1) : this.voyageHome(index),
       last: index === ISLANDS.length - 1,
     });
+  }
+
+  private openIsland(island: Island, state: IslandState, index: number,
+    controls: Pick<VoyageOptions, 'lit' | 'practice' | 'save' | 'leave' | 'advance' | 'last'>, coast?: Coast): void {
+    this.screenGeneration++;
+    this.stopAudio();
+    this.session = undefined;
+    const root = this.surface(island.palette[0], undefined, coast ?? index);
+    this.soundtrack.music(this.progress.settings.sound ? 'isles' : undefined);
+    this.voyage = new VoyageGame(root, {
+      island, state, index, ...controls,
+      reduced: this.reducedMotion(), settings: this.progress.settings, voice: this.voice,
+      load: (station) => this.loadIslandDialogue(station),
+      speak: (node, ended, failed) => {
+        this.stopAudio();
+        const emotion = expressionFor(node.line, node.expression);
+        this.playVoice(async () => {
+          try { return { clip: await fetchVoice(node.audio), key: node.audio, emotion }; }
+          catch (error) {
+            const fallback = dialogueVoiceFallback(node);
+            if (!fallback) throw error;
+            return { clip: await fetchVoice(fallback.audio), key: fallback.audio, emotion };
+          }
+        }, ended, failed);
+      },
+      silence: () => this.stopAudio(),
+      effect: (effect) => { if (this.progress.settings.sound) this.soundtrack.play(effect); },
+    });
+  }
+
+  private async loadIslandDialogue({ lesson }: Station): Promise<{ scene: Scene; variant: Variant }> {
+    const key = sceneKey(lesson.level, lesson.id);
+    const scene = this.scenes.get(key) ?? await fetchScene(lesson.level, lesson.id);
+    this.scenes.set(key, scene);
+    const variant = scene.variants.find(({ id }) => id === lesson.variant);
+    if (!variant) throw new Error('This dialogue could not be found.');
+    return { scene, variant };
+  }
+
+  private chooseIslandPractice(scene: Scene): void {
+    this.screenGeneration++;
+    const venue = venueDesign(scene.variants[0].theme), scheme = stageColors(venue);
+    const root = this.surface(scheme.background, undefined, venue.coast);
+    stageButton(root, '‹ Stage', 38, 46, 148, 74, scheme, () => this.chooseMode(scene));
+    text(root, `${scene.level} · Stage ${scene.id}`, 484, 54, 226, 55, 23, scheme.paper, true, true);
+    voyageTitle(root, scene.title, 43, 146, 664, 123, 74, scheme.paper, true);
+    text(root, 'Choose a location for the full dialogue.', 49, 272, 652, 65, 26, scheme.paper, false, true);
+    scene.variants.forEach((variant, index) => {
+      const colors = stageColors(venueDesign(variant.theme));
+      const panel = card(root, 40, 375 + index * 240, 670, 211, colors.glass, 24, colors.edge);
+      stagePostcard(panel, variant.theme, 18, 22, 149, colors);
+      voyageTitle(panel, variant.location, 207, 12, 431, 73, 43, colors.paper);
+      text(panel, `${variant.character} · ${variant.rounds} turns`, 210, 83, 428, 33, 22, colors.muted);
+      const label = this.voyageSave.practice[variant.id] ? 'Resume island practice' : 'Start island practice';
+      stageButton(panel, label, 209, 125, 429, 71, colors, () => this.playIslandPractice(scene, variant), true);
+    });
+  }
+
+  private playIslandPractice(scene: Scene, variant: Variant): void {
+    const island = practiceIsland(scene, variant);
+    const index = LEVELS.indexOf(scene.level);
+    const state = readIsland(island, this.voyageSave.practice[variant.id]) ?? newIsland();
+    const leave = () => this.chooseIslandPractice(scene);
+    this.scenes.set(sceneKey(scene.level, scene.id), scene);
+    this.openIsland(island, state, index, {
+      lit: false, last: false, practice: { stage: `${scene.level} · ${scene.id}` }, leave, advance: leave,
+      save: (position, lit) => {
+        if (lit) delete this.voyageSave.practice[variant.id];
+        else this.voyageSave.practice[variant.id] = position;
+        this.saveVoyage();
+      },
+    }, venueDesign(variant.theme).coast);
   }
 
   private menu(): void {
@@ -587,9 +662,11 @@ export class Quest extends Component {
       stageButton(root, 'Speaking practice', 40, 1001, 670, 87, scheme,
         () => void this.authorize(scene, 'practice'), !official);
     }
-    this.status = text(root, this.message, 42, 1190, 666, 96, 24, scheme.alert);
+    stageButton(root, 'Practice on an island', 40, 1104, 670, 88, scheme,
+      () => this.chooseIslandPractice(scene), !this.voice.canRecognize);
+    this.status = text(root, this.message, 42, 1206, 666, 81, 24, scheme.alert);
     if (this.message && this.voice.provider !== 'browser') {
-      stageButton(root, 'Permissions', 540, 1107, 170, 63, scheme, () => openVoiceSettings());
+      stageButton(root, 'Permissions', 540, 932, 170, 63, scheme, () => openVoiceSettings());
     }
   }
 
@@ -620,7 +697,8 @@ export class Quest extends Component {
           () => void this.authorizeMission(scene, id, 'official'), true);
       }
     });
-    stageButton(root, `Dialogue stage · ${scene.variants[0].rounds} turns`, 129, 1005, 492, 84, scheme, () => this.chooseMode(scene, true));
+    stageButton(root, `Dialogue stage · ${scene.variants[0].rounds} turns`, 40, 1005, 326, 84, scheme, () => this.chooseMode(scene, true));
+    stageButton(root, 'Practice on an island', 384, 1005, 326, 84, scheme, () => this.chooseIslandPractice(scene), true);
     if (this.message || !this.voice.canRecognize) text(root, this.message ||
       'Speech recognition is unavailable here. Open the game in a supported browser with a microphone.',
       42, 1117, 665, 96, 23, scheme.paper, false, true);
@@ -1201,7 +1279,10 @@ export class Quest extends Component {
   }
 
   private resumeAudio(): void {
-    if (this.voyage) this.soundtrack.music(this.progress.settings.sound ? 'isles' : undefined);
+    if (this.voyage) {
+      this.soundtrack.music(this.progress.settings.sound ? 'isles' : undefined);
+      this.voyage.resumeAudio();
+    }
     else if (this.mission) this.mission.resumeAudio();
     else if (this.session?.node?.speaker === 'npc' && this.phase === 'npc') this.step();
     else if (this.phase === 'waiting') this.updateMic();
