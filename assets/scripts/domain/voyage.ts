@@ -24,6 +24,21 @@ export interface Station {
   at: string;
   speaker: string;
   lesson: { level: Level; id: number; variant: string };
+  work: IslandWork;
+}
+export interface IslandWork {
+  kind: 'carry' | 'sign' | 'record';
+  at: string;
+  item: string;
+  clue: string;
+  destination?: string;
+  turns?: readonly [correct: string, other: string];
+}
+export interface WorkProgress {
+  briefed?: true;
+  step?: 'ready' | 'carrying' | 'done';
+  choice?: 'send' | 'review';
+  quote?: string;
 }
 export interface Island {
   title: string;
@@ -38,8 +53,8 @@ const place = (id: string, name: string, at: Point, size: Terrace['size'], style
 const way = (a: string, b: string, seal?: string): Passage => ({ ends: [a, b], seal });
 const dock = (at: Point, ...links: string[]): Mooring => ({ at, links });
 const pivot = (at: Point, angle: number, ...links: string[]): Mooring => ({ at, links, angle });
-const lesson = (at: string, speaker: string, level: Level, id: number, variant: string): Station =>
-  ({ at, speaker, lesson: { level, id, variant } });
+const lesson = (at: string, speaker: string, level: Level, id: number, variant: string, work: IslandWork): Station =>
+  ({ at, speaker, lesson: { level, id, variant }, work });
 
 export const ISLANDS: readonly Island[] = [
   {
@@ -54,7 +69,9 @@ export const ISLANDS: readonly Island[] = [
     passages: [way('start', 'keeper'), way('landing', 'light', 'keeper')],
     mechanisms: [{ id: 'ferry', kind: 'ferry', controls: ['keeper', 'landing'],
       stops: [dock([1.96, 0, 0], 'keeper'), dock([3.96, 0, 0], 'landing')] }],
-    stations: [lesson('keeper', 'Lily', 'A1', 1, 'A1_01_A')],
+    stations: [lesson('keeper', 'Lily', 'A1', 1, 'A1_01_A', {
+      kind: 'carry', at: 'landing', item: 'Visitor pass', clue: 'Introduce yourself to Lily. Take your pass to the far quay.',
+    })],
   },
   {
     title: 'The Compass Court', finish: 'The library can be found again.',
@@ -68,7 +85,11 @@ export const ISLANDS: readonly Island[] = [
     passages: [way('library', 'light', 'bakery')],
     mechanisms: [{ id: 'compass', kind: 'bridge', controls: ['start', 'bakery', 'library'],
       stops: [pivot([0, 0, 0], 0.7, 'start', 'bakery'), pivot([0, 0, 0], -0.65, 'library', 'bakery')] }],
-    stations: [lesson('bakery', 'Maya', 'A1', 3, 'A1_03_A')],
+    stations: [lesson('bakery', 'Maya', 'A1', 3, 'A1_03_A', {
+      kind: 'sign', at: 'library', item: 'Courtyard sign', destination: 'Library stairs',
+      turns: ['Turn left', 'Turn right'],
+      clue: 'Ask Maya for directions. Once you find the library, turn the courtyard sign toward its stairs.',
+    })],
   },
   {
     title: 'The Upper Café', finish: 'The night watch has a warm cup.',
@@ -82,7 +103,9 @@ export const ISLANDS: readonly Island[] = [
     passages: [way('cafe', 'balcony', 'cafe'), way('balcony', 'light')],
     mechanisms: [{ id: 'lift', kind: 'lift', controls: ['start', 'cafe'],
       stops: [dock([0, 1.86, 0], 'start'), dock([0, 1.86, 2.4], 'cafe')] }],
-    stations: [lesson('cafe', 'Lily', 'A1', 4, 'A1_04_A')],
+    stations: [lesson('cafe', 'Lily', 'A1', 4, 'A1_04_A', {
+      kind: 'carry', at: 'balcony', item: 'Coffee', clue: 'Order from Lily, then carry your coffee to the watchkeeper’s delivery balcony.',
+    })],
   },
   {
     title: 'The Tidal Market', finish: 'The ferries can follow the market light.',
@@ -96,7 +119,9 @@ export const ISLANDS: readonly Island[] = [
     passages: [way('jetty', 'light', 'market')],
     mechanisms: [{ id: 'tide', kind: 'ferry', controls: ['start', 'market', 'jetty'],
       stops: [dock([-1.8, 1.65, 0], 'start'), dock([-1.35, -0.65, 0], 'market'), dock([2.18, 1, 0], 'jetty')] }],
-    stations: [lesson('market', 'Maya', 'A1', 5, 'A1_05_B')],
+    stations: [lesson('market', 'Maya', 'A1', 5, 'A1_05_B', {
+      kind: 'carry', at: 'jetty', item: 'Market order', clue: 'Confirm the market price with Maya. Take the order to the east pier for the ferry crew.',
+    })],
   },
   {
     title: 'The Rain Garden', finish: 'There will be a supper under the lanterns.',
@@ -115,7 +140,10 @@ export const ISLANDS: readonly Island[] = [
       { id: 'cistern-lift', kind: 'lift', controls: ['east', 'upper'],
         stops: [dock([3.65, -1.8, 0], 'east'), dock([3.65, -1.8, 2.4], 'upper')] },
     ],
-    stations: [lesson('host', 'Tom', 'A2', 12, 'A2_12_A')],
+    stations: [lesson('host', 'Tom', 'A2', 12, 'A2_12_A', {
+      kind: 'record', at: 'upper', item: 'Supper arrangements',
+      clue: 'Talk with Tom about Friday and the alternative. Leave the arrangements at the cistern walk for the next shift.',
+    })],
   },
   {
     title: 'The Last Light', finish: 'Across the islands, every light replies.',
@@ -138,20 +166,48 @@ export const ISLANDS: readonly Island[] = [
         stops: [pivot([1.9, 0, 2.3], 1.57, 'chart'), pivot([1.9, 0, 2.3], 0, 'chart', 'roof')] },
     ],
     stations: [
-      lesson('watch', 'Avery', 'A1', 6, 'A1_06_A'),
-      lesson('chart', 'Tom', 'B1', 5, 'B1_05_A'),
+      lesson('watch', 'Avery', 'A1', 6, 'A1_06_A', {
+        kind: 'carry', at: 'liftbase', item: 'Meeting reminder',
+        clue: 'Confirm the meeting time with Avery. Leave a reminder for the lift keeper on the far landing.',
+      }),
+      lesson('chart', 'Tom', 'B1', 5, 'B1_05_A', {
+        kind: 'record', at: 'roof', item: 'Visitor instructions',
+        clue: 'Talk through the visitor’s route with Tom. Leave a copy of your instructions on the high terrace.',
+      }),
     ],
   },
 ];
 
+const lessonWork: Record<string, readonly [IslandWork['kind'], string]> = {
+  cafe: ['carry', 'Counter order'], restaurant: ['carry', 'Table order'], shop: ['carry', 'Collection slip'],
+  street: ['sign', 'Street sign'], airport: ['sign', 'Terminal sign'], mall: ['sign', 'Directory arrow'], campus: ['sign', 'Campus sign'],
+  hotel: ['record', 'Guest note'], clinic: ['record', 'Visit note'], music: ['record', 'Session note'], home: ['record', 'Household note'],
+  meeting: ['record', 'Decision note'], office: ['record', 'Work note'],
+};
+
+const courseWork: Record<string, readonly [IslandWork['kind'], string]> = {
+  'Introduce Yourself': ['carry', 'Visitor pass'],
+  'Ask for Directions': ['sign', 'Direction sign'],
+  'Order Coffee': ['carry', 'Coffee order'],
+  'Ask the Price': ['carry', 'Price slip'],
+  'Tell the Time': ['record', 'Meeting reminder'],
+  'Decline an Invitation': ['record', 'Updated invitation'],
+  'Welcome a Visitor': ['carry', 'Visitor instructions'],
+};
+
 export function practiceIsland(scene: Scene, variant: Variant): Island {
   const template = ISLANDS[LEVELS.indexOf(scene.level)];
-  const at = template.stations[template.stations.length - 1].at;
+  const host = template.stations[template.stations.length - 1];
+  const at = host.at;
+  const [kind, item] = courseWork[scene.title] ?? lessonWork[variant.theme] ?? lessonWork.office;
+  const destination = template.terraces.find(({ id }) => id === host.work.at)!.name;
   return {
     ...template, title: scene.title, finish: variant.location,
     terraces: template.terraces.map((terrace) =>
       terrace.id === at ? { ...terrace, name: variant.location } : terrace),
-    stations: [lesson(at, variant.character, scene.level, scene.id, variant.id)],
+    stations: [lesson(at, variant.character, scene.level, scene.id, variant.id, {
+      kind, at: host.work.at, item, destination, clue: scene.objective,
+    })],
   };
 }
 
@@ -160,6 +216,7 @@ export interface IslandState {
   stops: Record<string, number>;
   seals: string[];
   dialogue?: Record<string, Checkpoint>;
+  work?: Record<string, WorkProgress>;
 }
 export interface VoyageSave {
   version: 2;
@@ -174,7 +231,38 @@ export const VOYAGE_KEY = 'eqg_voyage_v1';
 export function newIsland(): IslandState { return { at: 'start', stops: {}, seals: [] }; }
 
 export function canLight(island: Island, state: IslandState): boolean {
-  return state.at === 'light' && island.stations.every((station) => state.seals.includes(station.at));
+  return state.at === 'light' && island.stations.every((station) => state.seals.includes(station.at) && !needsWork(station, state));
+}
+
+export function needsWork(station: Station, state: IslandState): boolean {
+  const step = state.work?.[station.at]?.step;
+  return step === 'ready' || step === 'carrying';
+}
+
+export function workAt(station: Station, state: IslandState): string | undefined {
+  const step = state.work?.[station.at]?.step;
+  if (step === 'ready' && station.work.kind === 'carry') return station.at;
+  if (step === 'ready' || step === 'carrying') return station.work.at;
+}
+
+export function finishWork(station: Station, state: IslandState, action: 'take' | 'deliver' | 'point' | 'send' | 'review', direction?: string): boolean {
+  const work = state.work?.[station.at];
+  if (!work || workAt(station, state) !== state.at || !state.seals.includes(station.at)) return false;
+  switch (station.work.kind) {
+    case 'carry':
+      if (action === 'take' && work.step === 'ready') { work.step = 'carrying'; return true; }
+      if (action !== 'deliver' || work.step !== 'carrying') return false;
+      break;
+    case 'sign':
+      if (action !== 'point' || direction !== (station.work.turns?.[0] ?? station.work.destination)) return false;
+      break;
+    case 'record':
+      if (action !== 'send' && action !== 'review') return false;
+      work.choice = action;
+      break;
+  }
+  work.step = 'done';
+  return true;
 }
 export function connections(island: Island, state: IslandState): [string, string][] {
   return [
@@ -216,12 +304,23 @@ export function readIsland(island: Island, value: unknown): IslandState | undefi
   }));
   const state: IslandState = { at: saved.at!, stops,
     seals: island.stations.filter(({ at }) => Array.isArray(saved.seals) && saved.seals.includes(at)).map(({ at }) => at) };
-  for (const { at, lesson: { level, id, variant } } of island.stations) {
+  for (const { at, work, lesson: { level, id, variant } } of island.stations) {
     const checkpoint = saved.dialogue?.[at];
     if (checkpoint?.scene === sceneKey(level, id) && checkpoint.variant === variant &&
       Array.isArray(checkpoint.path) && Array.isArray(checkpoint.responses)) {
       (state.dialogue ??= {})[at] = checkpoint;
     }
+    const savedWork = saved.work?.[at];
+    if (!savedWork || typeof savedWork !== 'object') continue;
+    const restored: WorkProgress = {};
+    if (savedWork.briefed === true) restored.briefed = true;
+    if (state.seals.includes(at) && (savedWork.step === 'ready' || savedWork.step === 'done' ||
+      (savedWork.step === 'carrying' && work.kind === 'carry'))) {
+      restored.step = savedWork.step;
+      if (work.kind === 'record' && (savedWork.choice === 'send' || savedWork.choice === 'review')) restored.choice = savedWork.choice;
+      if (typeof savedWork.quote === 'string') restored.quote = savedWork.quote.slice(0, 280);
+    }
+    if (restored.step || restored.briefed) (state.work ??= {})[at] = restored;
   }
   return state;
 }

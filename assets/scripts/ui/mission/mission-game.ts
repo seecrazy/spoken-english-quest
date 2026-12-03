@@ -2,14 +2,14 @@ import { Node, UITransform, Vec3 } from 'cc';
 import type { Camera, EventTouch, Label } from 'cc';
 import { alternateCup, COFFEE, describe, exactOrder } from '../../domain/mission/coffee';
 import type { CoffeeId, Hotspot, Target, Tile } from '../../domain/mission/maps';
-import { isImmersiveMission, MAPS } from '../../domain/mission/maps';
+import { distance, isImmersiveMission, MAPS } from '../../domain/mission/maps';
 import { PLANS } from '../../domain/mission/meeting';
 import { NAVIGATION, navigationRoute } from '../../domain/mission/navigation';
 import { SHOPPING, shoppingTotal } from '../../domain/mission/shopping';
 import type { MissionSession, MissionStore } from '../../domain/mission/session';
 import { missionReading, takeMissionObject } from '../../domain/mission/object-readings';
 import { missionObjects, roadworksNotice } from '../../domain/mission/world-props';
-import type { ObjectId } from '../../domain/mission/world-props';
+import type { ObjectId, WorldProp } from '../../domain/mission/world-props';
 import type { Settings } from '../../domain/progress';
 import type { Stars } from '../../domain/session';
 import type { Voice } from '../../voice/voice';
@@ -26,6 +26,11 @@ import type { StageColors } from '../venue-ui';
 import { voyageRule, voyageTitle } from '../voyage-presentation';
 
 const dark = '#182D34';
+const clueIds = {
+  cafe: ['specials', 'receipt', 'other-cup'], airport: ['specials', 'receipt', 'departures'],
+  street: ['roadworks', 'directory', 'library-hours'], mall: ['directory', 'elevator-sign', 'cinema-times'],
+  meeting: ['staffing', 'client', 'calendar'], store: ['budget', 'price-card', 'receipt'], market: ['budget', 'stock', 'receipt'],
+};
 type Recording = 'starting' | 'listening' | 'transcribing';
 interface Options {
   voice: Voice;
@@ -53,7 +58,10 @@ export class MissionGame {
   private mic?: Label;
   private countdown?: ReturnType<typeof setTimeout>;
   private route: Tile[] = [];
-  private destination?: Hotspot;
+  private destination?: Hotspot | WorldProp;
+  private readonly clues: WorldProp[];
+  private reading?: { prop: WorldProp; discovered: boolean };
+  private showingClues = false;
   private travel = 0;
   private firstStep = true;
   private clock = 0;
@@ -79,20 +87,28 @@ export class MissionGame {
     this.options = options;
     this.cafe = session.id === 'cafe';
     this.immersive = Boolean(options.camera && isImmersiveMission(session.id));
+    const props = missionObjects(session.id);
+    const works = session.map.spots.find(({ id }) => id === 'roadworks');
+    const possible = works ? [roadworksNotice(works), ...props] : props;
+    this.clues = possible.filter((prop) => clueIds[session.id].includes(prop.id.slice(7)) && session.path(prop, true));
     this.colors = stageColors(venueDesign(session.id));
     const colors = this.colors;
 
     stageButton(root, '‹ Island', 36, 37, 134, 66, colors, options.leave);
     const task = { meeting: 'B2 · Meeting', coffee: 'A1 · Coffee order', navigation: 'A1 · Directions', shopping: 'A1 · Shopping' };
     text(root, task[session.world.kind], 188, 46, 338, 47, 22, colors.muted, true);
-    text(root, session.mode === 'practice' ? 'Practice' : 'Mission', 540, 46, 170, 45, 22, colors.accent, false, true);
+    stageButton(root, 'Clues', 555, 37, 155, 66, colors, () => {
+      if (this.recording || this.completed) return;
+      this.reading = undefined;
+      this.showingClues = !this.showingClues;
+      this.render();
+    });
     voyageTitle(root, session.map.title, 39, 95, 673, 69, 59, colors.paper);
     if (this.cafe) {
       const goal = card(root, 39, 163, 672, 36, colors.glass, 15, colors.edge);
       text(goal, session.goal, 13, 0, 645, 36, 23, colors.accent);
     } else text(root, session.goal, 39, 162, 668, 37, 24, colors.accent);
     if (options.camera) {
-      const props = missionObjects(session.id);
       this.firstPerson = new FirstPersonStage<Target | ObjectId>(root, {
         uiCamera: options.camera, grid: session.map, sceneryGrid: MAPS[session.id], start: session.position,
         face: session.map.face, top: this.immersive ? 199 : 215, height: this.immersive ? 1030 : 728,
@@ -137,6 +153,7 @@ export class MissionGame {
     } else {
       this.world = new MissionMap(root, session, (spot) => this.go(spot, spot), options.reducedMotion);
       this.world.root.on(Node.EventType.TOUCH_END, this.walkTap, this);
+      this.world.addClues(this.clues.filter(({ id }) => id !== 'object:roadworks'), (prop) => this.go(prop, prop));
     }
     this.note = session.reply.note || (this.firstPerson ? 'Tap nearby objects to explore, or follow the Guide.'
       : this.cafe ? 'Tap the counter to talk to Lily.' : 'Tap the ground to walk. Tap people or objects to interact.');
@@ -228,13 +245,14 @@ export class MissionGame {
   }
 
   private walkTap(event: EventTouch): void {
+    if (this.reading || this.showingClues) return;
     const point = event.getUILocation();
     const box = this.world!.root.getComponent(UITransform)!;
     const local = box.convertToNodeSpaceAR(new Vec3(point.x, point.y, 0));
     this.go({ x: Math.floor((local.x + box.width / 2) / CELL), y: Math.floor((box.height / 2 - local.y) / CELL) });
   }
 
-  private go(tile: Tile, spot?: Hotspot): void {
+  private go(tile: Tile, spot?: Hotspot | WorldProp): void {
     if (!this.live || this.completed || this.recording) return;
     if (spot && this.session.target === spot.id && !this.route.length &&
       this.session.world.kind === 'coffee' && spot.id === 'pickup' &&
@@ -255,6 +273,8 @@ export class MissionGame {
     this.heard = '';
     this.exampleOpen = false;
     this.showingNotes = false;
+    this.reading = undefined;
+    this.showingClues = false;
     this.rejected = false;
     this.session.clearInteraction();
     this.route = stride ? [stride, ...path] : path;
@@ -266,7 +286,7 @@ export class MissionGame {
     this.world?.cursor(this.route[this.route.length - 1], this.route);
     if (!this.route.length) this.arrive();
     else {
-      this.note = spot ? `Walking to ${spot.label}…` : 'Walk up to an object or person to interact.';
+      this.note = spot ? `Walking to ${'fixture' in spot ? spot.title : spot.label}…` : 'Walk up to an object or person to interact.';
       this.render();
     }
   }
@@ -291,6 +311,12 @@ export class MissionGame {
     const spot = this.destination;
     this.destination = undefined;
     this.world?.cursor();
+    if (spot && 'fixture' in spot) {
+      if (distance(this.session.position, spot) !== 1) return false;
+      this.reading = { prop: spot, discovered: true };
+      this.render();
+      return true;
+    }
     const accepted = Boolean(spot && this.session.interact(spot.id));
     if (accepted) {
       this.note = this.session.reply.note;
@@ -424,6 +450,7 @@ export class MissionGame {
       this.hud.destroy();
     }
     this.mic = undefined;
+    if (this.reading || this.showingClues) { this.renderClues(); return; }
     const guidance = this.route.length ? undefined : this.session.guidance()[0];
     const action = this.actionLabel();
     const example = !action && this.exampleOpen ? guidance : undefined;
@@ -537,6 +564,42 @@ export class MissionGame {
         }
       }
     }
+  }
+
+  private renderClues(): void {
+    const panel = this.hud = card(this.root, 40, 862, 670, 443, this.colors.glass, 23, this.colors.edge);
+    panel.name = 'Mission clues';
+    const close = () => {
+      this.reading = undefined;
+      this.showingClues = false;
+      this.render();
+    };
+    stageButton(panel, 'Close', 500, 12, 143, 84, this.colors, close);
+    if (this.reading) {
+      const { prop, discovered } = this.reading;
+      const result = missionReading(this.session, prop, discovered);
+      if (discovered) {
+        this.reading.discovered = false;
+        this.save();
+      }
+      voyageTitle(panel, result.title, 24, 23, 450, 64, 43, this.colors.paper);
+      text(panel, result.lines.join('\n'), 27, 111, 616, 148, 29, this.colors.paper);
+      if (result.phrase) text(panel, `“${result.phrase}”`, 27, 263, 616, 78, 27, this.colors.accent);
+      if (result.action) stageButton(panel, result.action, 27, 342, 616, 93, this.colors, () => {
+        if (!takeMissionObject(this.session, prop.id)) return;
+        this.note = this.session.reply.note;
+        this.save();
+        close();
+      }, true);
+      return;
+    }
+    voyageTitle(panel, 'Clues', 24, 23, 450, 64, 47, this.colors.paper);
+    if (!this.clues.length) text(panel, 'Walk to a person or an object on the map.', 26, 111, 612, 72, 26, this.colors.paper);
+    this.clues.forEach((prop, index) => stageButton(panel, prop.title, 26, 110 + index * 105, 618, 98, this.colors, () => {
+      close();
+      if (this.firstPerson) this.firstPerson.approach(prop.id);
+      else this.go(prop, prop);
+    }));
   }
 
   private readyMicLabel(): string {

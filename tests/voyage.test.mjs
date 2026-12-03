@@ -4,7 +4,7 @@ import test from 'node:test';
 import { contentBundle } from '../assets/scripts/domain/asset-layout.ts';
 import { LEVELS, ROUND_LIMIT, STAGES_PER_LEVEL } from '../assets/scripts/domain/model.ts';
 import { Session } from '../assets/scripts/domain/session.ts';
-import { canLight, canShift, connections, ISLANDS, newIsland, nextStop, practiceIsland, readIsland, readVoyage, voyagePath } from '../assets/scripts/domain/voyage.ts';
+import { canLight, canShift, connections, finishWork, ISLANDS, newIsland, nextStop, practiceIsland, readIsland, readVoyage, voyagePath, workAt } from '../assets/scripts/domain/voyage.ts';
 
 function readScene(level, id) {
   const bundle = contentBundle(level, id) ?? 'resources/levels';
@@ -18,7 +18,8 @@ test('all campaign and practice layouts can be solved from every reachable combi
   });
   for (const island of [...ISLANDS, ...practice]) {
     const controls = island.mechanisms.map(({ id }) => id);
-    const key = (state) => [state.at, ...controls.map((id) => state.stops[id] ?? 0), ...[...state.seals].sort()].join('|');
+    const key = (state) => [state.at, ...controls.map((id) => state.stops[id] ?? 0),
+      ...island.stations.map(({ at }) => state.work?.[at]?.step ?? '')].join('|');
     const todo = [newIsland()];
     const seen = new Map([[key(todo[0]), []]]);
     const lit = [];
@@ -33,7 +34,15 @@ test('all campaign and practice layouts can be solved from every reachable combi
         assert.deepEqual(voyagePath(island, state, at), [at], island.title);
         return { ...state, at };
       });
-      if (station) moves.push({ ...state, seals: [...state.seals, station.at] });
+      if (station) moves.push({ ...state, seals: [...state.seals, station.at], work: { ...state.work, [station.at]: { step: 'ready' } } });
+      for (const current of island.stations) if (state.at === workAt(current, state)) {
+        const work = current.work;
+        const next = { ...state, work: structuredClone(state.work) };
+        const action = work.kind === 'sign' ? 'point' : work.kind === 'record' ? 'send'
+          : next.work[current.at].step === 'ready' ? 'take' : 'deliver';
+        assert.ok(finishWork(current, next, action, work.turns?.[0] ?? work.destination));
+        moves.push(next);
+      }
       for (const mechanism of island.mechanisms) if (canShift(mechanism, state)) {
         for (const direction of [-1, 1]) {
           moves.push({ ...state, stops: { ...state.stops, [mechanism.id]: nextStop(mechanism, state, direction) } });
@@ -96,11 +105,37 @@ test('all 1,160 stage variants resolve to the same complete original dialogue in
       assert.deepEqual(station.lesson, { level, id, variant: variant.id });
       assert.equal(station.speaker, variant.character);
       assert.equal(island.terraces.find(({ id }) => id === station.at).name, variant.location);
+      assert.ok(island.terraces.some(({ id }) => id === station.work.at));
+      assert.notEqual(station.at, station.work.at);
       assert.ok(island.passages.every(({ seal }) => !seal || seal === station.at));
       count++;
     }
   }
   assert.equal(count, 1160);
+});
+
+test('island work is gated by dialogue and location, and carries over with a save', () => {
+  const island = ISLANDS[0];
+  const [host] = island.stations;
+  const state = { ...newIsland(), at: 'keeper', seals: ['keeper'], work: { keeper: { step: 'ready', briefed: true } } };
+  assert.equal(finishWork(host, state, 'deliver'), false);
+  assert.equal(finishWork(host, { ...state, seals: [] }, 'take'), false);
+  assert.equal(finishWork(host, state, 'take'), true);
+  assert.equal(finishWork(host, state, 'take'), false);
+  const saved = readIsland(island, JSON.parse(JSON.stringify(state)));
+  assert.equal(saved.work.keeper.step, 'carrying');
+  assert.equal(canLight(island, { ...saved, at: 'light' }), false);
+  assert.equal(finishWork(host, { ...saved, at: 'light' }, 'deliver'), false);
+  assert.equal(finishWork(host, { ...saved, at: 'landing' }, 'deliver'), true);
+  assert.equal(canLight(island, { ...saved, at: 'light' }), true);
+  const compass = ISLANDS[1].stations[0];
+  const sign = { ...newIsland(), at: 'library', seals: ['bakery'], work: { bakery: { step: 'ready' } } };
+  assert.equal(finishWork(compass, sign, 'point', 'Turn right'), false);
+  assert.equal(finishWork(compass, sign, 'point', 'Turn left'), true);
+  const garden = ISLANDS[4].stations[0];
+  const notes = { ...newIsland(), at: garden.work.at, seals: [garden.at], work: { [garden.at]: { step: 'ready' } } };
+  assert.equal(finishWork(garden, notes, 'review'), true);
+  assert.equal(readIsland(ISLANDS[4], notes).work[garden.at].choice, 'review');
 });
 
 test('an island restores the exact dialogue node and accepted replies after reloading', () => {

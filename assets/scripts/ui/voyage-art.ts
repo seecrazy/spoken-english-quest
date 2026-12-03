@@ -1,13 +1,20 @@
 import { Graphics } from 'cc';
 import type { Node } from 'cc';
-import type { Island, IslandState, Mechanism, Point, Terrace } from '../domain/voyage';
+import { needsWork } from '../domain/voyage';
+import type { Island, IslandState, IslandWork, Mechanism, Point, Terrace } from '../domain/voyage';
 import { color, frame } from './draw';
 
 type Pixel = readonly [x: number, y: number];
 type Projection = (point: Point) => Pixel;
 export interface ShiftArt { id: string; old: number; next: number; fraction: number }
 export interface RevealArt { seal: string; fraction: number }
-export interface Hit { id: string; point: Pixel; radius: number; kind: 'land' | 'control' | 'actor' }
+export interface Hit { id: string; point: Pixel; radius: number; kind: 'land' | 'control' | 'actor' | 'brief' | 'work' }
+export interface WorkMarker {
+  id: string;
+  at: string;
+  kind: IslandWork['kind'] | 'brief';
+  state?: 'send' | 'review' | 'done';
+}
 type DrawItem = { depth: number; draw(): void };
 
 const baseProjection: Projection = ([x, z, y]) => [(x - z) * 61, (x + z) * 38 - y * 93];
@@ -102,7 +109,8 @@ export class IslandArt {
     return mechanism.stops[state.stops[id] ?? 0].at;
   }
 
-  draw(state: IslandState, hero: Point, time: number, shift?: ShiftArt, lit = false, activeHost?: string, reveal?: RevealArt): void {
+  draw(state: IslandState, hero: Point, time: number, shift?: ShiftArt, lit = false, activeHost?: string, reveal?: RevealArt,
+    markers: readonly WorkMarker[] = [], carrying = false): void {
     this.art.pen.clear();
     this.hit.length = 0;
     const pieces: DrawItem[] = [];
@@ -157,7 +165,7 @@ export class IslandArt {
       const at = terrace.at;
       const host = this.island.stations.find((station) => station.at === terrace.id);
       const sealed = state.seals.includes(terrace.id);
-      const open = terrace.id === 'light' && this.island.stations.every(({ at }) => state.seals.includes(at));
+      const open = terrace.id === 'light' && this.island.stations.every((station) => state.seals.includes(station.at) && !needsWork(station, state));
       pieces.push({ depth: at[0] + at[1], draw: () => this.terrace(terrace, lit, open, time) });
       this.addHit(terrace.id, this.project(at), Math.max(40, (terrace.size[0] + terrace.size[1]) * 9 * this.scale), 'land');
       if (host) {
@@ -167,12 +175,19 @@ export class IslandArt {
         this.addHit(terrace.id, [x, y - 39 * this.scale], 40, 'actor');
       }
     }
-    pieces.push({ depth: hero[0] + hero[1] + 0.92, draw: () => this.person(hero, true, time) });
+    pieces.push({ depth: hero[0] + hero[1] + 0.92, draw: () => {
+      this.person(hero, true, time);
+      if (carrying) {
+        const [x, y] = this.project(hero);
+        this.workGlyph(x + 13 * this.scale, y - 27 * this.scale, 'carry', this.accent, 0.63 * this.scale);
+      }
+    } });
     pieces.sort((a, b) => a.depth - b.depth).forEach(({ draw }) => draw());
     for (const target of this.hit) if (target.kind === 'control') {
       const item = this.island.mechanisms.find(({ id }) => id === target.id)!;
       this.knob(item, target.point, state.at === item.id || item.controls.includes(state.at), time);
     }
+    for (const marker of markers) this.workMarker(marker, state.at === marker.at, time);
     if (reveal && reveal.fraction < 1) {
       const [x, y] = this.project(this.point(reveal.seal, state));
       for (let spark = 0; spark < 8; spark++) {
@@ -181,6 +196,35 @@ export class IslandArt {
         this.art.oval(x + Math.cos(angle) * spread, y + Math.sin(angle) * spread * 0.51 - 12,
           3.1 * (1 - reveal.fraction) + 0.2, 2.4 * (1 - reveal.fraction) + 0.2, this.accent);
       }
+    }
+  }
+
+  private workMarker(marker: WorkMarker, near: boolean, time: number): void {
+    const { at: [east, south, height], size: [width, depth] } = this.lookup.get(marker.at)!;
+    const s = this.scale;
+    const [x, base] = this.project([east + width * 0.26, south + depth * 0.29, height]);
+    const completion = marker.state;
+    const tint = completion === 'review' ? '#CAC6EE' : completion ? '#BAEDCF' : this.accent;
+    const y = base - 56 * s;
+    this.art.oval(x, base + 2 * s, 15 * s, 5 * s, '#261D3B66');
+    this.art.line('#352941', 4 * s, [x, base], [x, y + 12 * s]);
+    if (near && !completion) this.art.oval(x, y, (22 + Math.sin(time * 2) * 2) * s, 22 * s, '#FFE6BA50');
+    this.art.oval(x, y, 17 * s, 17 * s, tint);
+    this.workGlyph(x, y, marker.kind, '#392B46', s);
+    this.addHit(marker.id, [x, y], 33, marker.kind === 'brief' ? 'brief' : 'work');
+  }
+
+  private workGlyph(x: number, y: number, kind: WorkMarker['kind'], tint: string, s: number): void {
+    const p = (dx: number, dy: number): Pixel => [x + dx * s, y + dy * s];
+    if (kind === 'carry') {
+      this.art.poly(tint, p(-9, -7), p(9, -7), p(9, 7), p(-9, 7));
+      this.art.line('#E8C68D', 1.5 * s, p(-9, -2), p(9, -2));
+    } else if (kind === 'sign') {
+      this.art.poly(tint, p(-9, -4), p(1, -4), p(1, -8), p(9, 0), p(1, 8), p(1, 4), p(-9, 4));
+    } else {
+      this.art.line(tint, 2 * s, p(-6, 8), p(-6, -8), p(6, -8), p(6, 8), p(-6, 8));
+      this.art.line(tint, 1.6 * s, p(-3, -3), p(3, -3));
+      this.art.line(tint, 1.6 * s, p(-3, 1), p(3, 1));
     }
   }
 

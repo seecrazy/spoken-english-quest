@@ -2,6 +2,7 @@ import { Graphics, Node, Sprite, Vec3 } from 'cc';
 import type { Order } from '../../domain/mission/coffee';
 import type { Hotspot, MapSpec, Target, Tile } from '../../domain/mission/maps';
 import type { MissionSession } from '../../domain/mission/session';
+import type { WorldProp } from '../../domain/mission/world-props';
 import { PLANS } from '../../domain/mission/meeting';
 import { card, color, frame, text } from '../draw';
 import { placeCafeSprite, placeWorldSprite } from '../scene-art';
@@ -399,7 +400,6 @@ export class MissionMap {
     this.root = frame(root, 'Mission map', MAP_X, MAP_Y, W, H);
     if (session.id === 'cafe') {
       this.cafe = new CafeStage(this.root);
-      this.pathInk = frame(this.root, 'Walking route', 0, 0, W, H).addComponent(Graphics);
       this.suggestion = frame(this.root, 'Current objective', 0, 0, CELL, CELL);
       const halo = this.suggestion.addComponent(Graphics);
       halo.lineWidth = 3;
@@ -410,6 +410,7 @@ export class MissionMap {
       floor(this.root, session.map);
       specializedProps(this.root, session.id);
     }
+    this.pathInk = frame(this.root, 'Walking route', 0, 0, W, H).addComponent(Graphics);
     this.cursorNode = frame(this.root, 'Destination marker', 0, 0, CELL, CELL);
     const pen = this.cursorNode.addComponent(Graphics);
     pen.strokeColor = color('#FFE39A');
@@ -498,6 +499,18 @@ export class MissionMap {
       marker.on(Node.EventType.TOUCH_END, approach);
     }
     this.refresh(session);
+  }
+
+  addClues(props: readonly WorldProp[], inspect: (prop: WorldProp) => void): void {
+    for (const prop of props) {
+      const marker = frame(this.root, `Inspect · ${prop.title}`, prop.x * CELL - 2, prop.y * CELL - 26, 60, 60);
+      card(marker, 12, 10, 36, 36, '#F4D899', 18, '#FFF2C5');
+      text(marker, 'i', 12, 9, 36, 37, 23, '#30444B', true, true);
+      marker.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+        event.propagationStopped = true;
+        inspect(prop);
+      });
+    }
   }
 
   cursor(tile?: Tile, path: readonly Tile[] = []): void {

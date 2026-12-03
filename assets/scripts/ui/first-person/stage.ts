@@ -397,6 +397,11 @@ export class FirstPersonStage<T extends string> {
 
   setGuidance(target?: T): void { this.guidance = target; }
 
+  approach(target: T): void {
+    const place = this.places.find(({ spot, model }) => (spot.id === target || spot.prop?.id === target) && model.active);
+    if (place) this.go(place.spot);
+  }
+
   setControlInset(inset: number): void {
     [this.stickControl, this.sprintButton, this.assist].forEach((node, index) => {
       node.setPosition(node.position.x, this.controlY[index] + inset, node.position.z);

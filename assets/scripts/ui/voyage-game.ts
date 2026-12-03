@@ -1,6 +1,6 @@
 import { Label, Node, sys, UITransform, Vec3 } from 'cc';
 import type { EventTouch } from 'cc';
-import { canLight, canShift, nextStop, voyagePath } from '../domain/voyage';
+import { canLight, canShift, finishWork, needsWork, nextStop, voyagePath, workAt } from '../domain/voyage';
 import type { Island, IslandState, Mechanism, Point, Station } from '../domain/voyage';
 import { ease } from '../domain/mission/performance';
 import type { WorldProp } from '../domain/mission/world-props';
@@ -12,7 +12,7 @@ import type { Voice } from '../voice/voice';
 import { heardReply } from '../voice/voice';
 import { card, frame, text } from './draw';
 import { between, IslandArt } from './voyage-art';
-import type { Hit } from './voyage-art';
+import type { Hit, WorkMarker } from './voyage-art';
 import { dialogueRepair } from './voice-lines';
 import { voyageRule, voyageTitle } from './voyage-presentation';
 
@@ -85,6 +85,7 @@ interface Conversation {
   heard: string;
 }
 interface StationLoad { station: Station; failed: boolean }
+interface OpenWork { station: Station; briefing: boolean; message?: string }
 type Capture = 'starting' | 'listening' | 'checking';
 
 export class VoyageGame {
@@ -104,6 +105,8 @@ export class VoyageGame {
   private lit: boolean;
   private score?: string;
   private notebook?: 'index' | WorldProp;
+  private openWork?: OpenWork;
+  private workOnArrival?: OpenWork;
   private readonly readNotes = new Set<string>();
   private live = true;
   private notice = '';
@@ -219,10 +222,11 @@ export class VoyageGame {
     }
     this.art.draw(this.state, player, this.options.reduced ? 0 : this.time,
       shift && { id: shift.mechanism.id, old: shift.old, next: shift.next, fraction },
-      this.lit, this.talking?.station.at, this.reveal && { seal: this.reveal.seal, fraction: ease(this.reveal.elapsed / 0.74) });
+      this.lit, this.talking?.station.at, this.reveal && { seal: this.reveal.seal, fraction: ease(this.reveal.elapsed / 0.74) },
+      this.workMarkers(), this.island.stations.some(({ at }) => this.state.work?.[at]?.step === 'carrying'));
     for (const anchor of this.hitAnchors.values()) anchor.active = false;
     for (const hit of this.art.hit) {
-      const name = `${{ land: 'Land', control: 'Control', actor: 'Keeper' }[hit.kind]} · ${hit.id}`;
+      const name = `${{ land: 'Land', control: 'Control', actor: 'Keeper', brief: 'Briefing', work: 'Task' }[hit.kind]} · ${hit.id}`;
       let anchor = this.hitAnchors.get(name);
       if (!anchor) {
         anchor = frame(this.art.root, name, 0, 0, 1, 1);
@@ -233,6 +237,27 @@ export class VoyageGame {
     }
     this.dirty = false;
     this.drawnAt = this.time;
+  }
+
+  private workMarkers(): WorkMarker[] {
+    if (this.lit) return [];
+    const marks: WorkMarker[] = [];
+    const next = this.island.stations.find((station) => !this.state.seals.includes(station.at));
+    if (next) marks.push({ id: next.at, at: this.briefingAt(next), kind: 'brief',
+      state: this.state.work?.[next.at]?.briefed ? 'done' : undefined });
+    if (this.options.destination) return marks;
+    for (const station of this.island.stations) {
+      const progress = this.state.work?.[station.at];
+      const at = workAt(station, this.state);
+      if (at) marks.push({ id: station.at, at, kind: station.work.kind });
+      else if (progress?.step === 'done') marks.push({ id: station.at, at: station.work.at, kind: station.work.kind,
+        state: progress.choice ?? 'done' });
+    }
+    return marks;
+  }
+
+  private briefingAt(station: Station): string {
+    return this.island.stations[0] === station ? 'start' : station.at;
   }
 
   private hitAt(x: number, y: number): Hit | undefined {
@@ -252,7 +277,7 @@ export class VoyageGame {
   }
 
   private touchStart(event: EventTouch): void {
-    if (this.touch || this.talking || this.pending || this.notebook || this.motion || this.shift || this.lit) return;
+    if (this.touch || this.talking || this.pending || this.notebook || this.openWork || this.motion || this.shift || this.lit) return;
     const id = event.getID();
     if (id === null) return;
     const [x, y] = this.touchPoint(event);
@@ -263,16 +288,19 @@ export class VoyageGame {
     const touch = this.touch;
     if (touch?.id !== event.getID()) return;
     this.touch = undefined;
-    if (!touch.hit || this.talking || this.pending || this.notebook || this.motion || this.shift || this.lit) return;
+    if (!touch.hit || this.talking || this.pending || this.notebook || this.openWork || this.motion || this.shift || this.lit) return;
     const [x, y] = this.touchPoint(event);
     const dx = x - touch.x, dy = touch.y - y;
     if (touch.hit.kind === 'control') {
       const direction = Math.abs(dx) > Math.abs(dy) ? dx : dy;
       this.operate(touch.hit.id, Math.abs(direction) < 25 ? 1 : direction);
-    } else if (Math.hypot(dx, dy) < 42) this.go(touch.hit.id);
+    } else if (Math.hypot(dx, dy) < 42) {
+      if (touch.hit.kind === 'brief' || touch.hit.kind === 'work') this.visitWork(touch.hit.id, touch.hit.kind === 'brief');
+      else this.go(touch.hit.id);
+    }
   }
 
-  private go(target: string): void {
+  private go(target: string, visit?: OpenWork): void {
     const path = voyagePath(this.island, this.state, target);
     if (!path) {
       const mechanism = this.island.mechanisms.find(({ id }) => id === target);
@@ -282,6 +310,7 @@ export class VoyageGame {
       this.renderHud();
       return;
     }
+    this.workOnArrival = visit;
     this.notice = '';
     if (!path.length) { this.arrive(); return; }
     this.route = path;
@@ -315,6 +344,18 @@ export class VoyageGame {
   }
 
   private arrive(): void {
+    if (this.workOnArrival) {
+      const next = this.openWork = this.workOnArrival;
+      this.workOnArrival = undefined;
+      if (next.briefing) {
+        const work = this.state.work ??= {};
+        (work[next.station.at] ??= {}).briefed = true;
+        this.save();
+      }
+      this.options.effect('tap');
+      this.renderHud();
+      return;
+    }
     const station = this.island.stations.find(({ at }) => at === this.state.at && !this.state.seals.includes(at));
     if (station && this.options.destination) { this.options.destination.arrive(); return; }
     if (canLight(this.island, this.state)) {
@@ -324,9 +365,19 @@ export class VoyageGame {
       this.options.effect('light');
     } else {
       if (station) void this.openStation(station);
-      else if (this.state.at === 'light') this.notice = 'Finish the remaining dialogue to light the beacon.';
+      else if (this.state.at === 'light') this.notice = this.island.stations.some((item) => needsWork(item, this.state))
+        ? 'Finish the keeper’s task before lighting the beacon.' : 'Finish the remaining dialogue to light the beacon.';
     }
     this.renderHud();
+  }
+
+  private visitWork(id: string, briefing: boolean): void {
+    const station = this.island.stations.find(({ at }) => at === id);
+    if (!station) return;
+    const progress = this.state.work?.[id];
+    const destination = briefing ? this.briefingAt(station) : workAt(station, this.state) ??
+      (progress?.step === 'done' ? station.work.at : undefined);
+    if (destination) this.go(destination, { station, briefing });
   }
 
   private async openStation(station: Station): Promise<void> {
@@ -398,13 +449,48 @@ export class VoyageGame {
     }
     const result = talk.session.result;
     if (!result) return;
+    const { station } = talk;
+    const work = (this.state.work ??= {})[station.at] ??= {};
+    work.step = 'ready';
+    const alternative = result.responses.find((response) => response.alternate);
+    const remarks = result.path.map((id) => talk.session.graph.nodes[id])
+      .filter((candidate): candidate is NpcNode => candidate.speaker === 'npc' && candidate.next !== null);
+    const reaction = alternative ? talk.session.graph.nodes[result.path[result.path.indexOf(alternative.node) + 1]]
+      : station.work.turns ? remarks.find((remark) => remark.line.toLowerCase().includes(station.work.turns![0].toLowerCase()))
+        : remarks.find((remark) => remark.briefing) ?? remarks[1];
+    if (reaction?.speaker === 'npc') work.quote = (reaction.briefing || reaction.line).slice(0, 280);
     this.state.seals.push(talk.station.at);
     this.saveDialogue(talk);
     if (!this.options.reduced) this.reveal = { seal: talk.station.at, elapsed: 0 };
-    const done = this.island.stations.every(({ at }) => this.state.seals.includes(at));
-    this.notice = `Dialogue complete · ${result.responses.length} replies. ${done ? 'The path to the light is open.' : 'Find the next keeper.'}`;
+    this.notice = `Dialogue complete · ${result.responses.length} replies. ${this.workInstruction(station)}`;
     this.options.effect('seal');
     this.closeTalk();
+  }
+
+  private workInstruction(station: Station): string {
+    const { work, speaker } = station;
+    const target = this.island.terraces.find(({ id }) => id === work.at)?.name ?? work.at;
+    if (work.kind === 'carry') return this.state.work?.[station.at]?.step === 'ready' ? `Collect ${work.item.toLowerCase()} from ${speaker}.`
+      : `Carry ${work.item.toLowerCase()} to ${target}.`;
+    return work.kind === 'sign' ? `Set the sign at ${target}.` : `Leave your notes at ${target}.`;
+  }
+
+  private applyWork(opened: OpenWork, action: Parameters<typeof finishWork>[2], direction?: string): void {
+    const { station } = opened;
+    if (!finishWork(station, this.state, action, direction)) {
+      opened.message = station.work.turns ? 'That turn misses the library. Check Maya’s directions.'
+        : 'That points back to the keeper. Check the destination on your task.';
+      this.options.effect('tap');
+      this.renderHud();
+      return;
+    }
+    this.openWork = undefined;
+    this.notice = action === 'take' ? this.workInstruction(station) :
+      action === 'send' ? 'Notes posted for the next shift.' : action === 'review' ? 'Notes pinned for a second look.' :
+        action === 'point' ? `Sign set toward ${station.work.destination}.` : `${station.work.item} handed over.`;
+    this.save();
+    this.options.effect(action === 'take' ? 'tap' : 'seal');
+    this.renderHud();
   }
 
   private shadowReply(talk: Conversation): void {
@@ -517,6 +603,7 @@ export class VoyageGame {
     this.mic = undefined;
     this.hud = frame(this.root, 'Voyage overlay', 0, 0, 750, 1334);
     if (this.notebook && this.options.lesson) { this.renderNotebook(this.hud, this.options.lesson, this.notebook); return; }
+    if (this.openWork) { this.renderWork(this.hud, this.openWork); return; }
     if (this.lit) {
       const panel = frame(this.hud, 'Island complete', 30, 1014, 690, 300);
       voyageRule(panel, 345, 3, 113);
@@ -553,14 +640,67 @@ export class VoyageGame {
     const action = this.shift ? 'The landing is moving…' : this.motion ? 'On the way…' : landing ?? (mechanism?.kind === 'lift' ? 'On the lift' : mechanism?.kind === 'bridge' ? 'On the turnbridge' : 'On the ferry');
     voyageTitle(panel, action, 24, 23, 640, 58, 43, voyagePaper, true);
     const first = !this.options.lesson && !this.options.destination && this.options.index === 0;
+    const pendingWork = this.island.stations.find((station) => needsWork(station, this.state));
     const note = this.notice || (this.motion || this.shift ? ''
       : mechanism ? 'Tap the brass control to move. Tap the stone to step off.'
-      : first && this.state.at === 'start' ? 'Tap Lily’s house across the walkway.'
+      : pendingWork ? this.workInstruction(pendingWork)
+      : first && this.state.at === 'start' ? 'Read the notice at the landing, or walk across to Lily.'
       : first && this.state.at === 'keeper' ? 'Tap the deck to board the ferry.'
       : this.options.destination ? `Walk to ${this.options.destination.title} and tap the entrance.`
-      : this.options.lesson && this.state.at === 'start' ? this.options.lesson.objective
+      : this.state.at === 'start' ? 'Read the notice at the landing, or follow the path to the keeper.'
       : 'Tap a terrace to walk. Tap or drag a brass control to shift the path.');
     if (note) text(panel, note, 31, 95, 626, 67, 23, secondary, false, true);
+  }
+
+  private renderWork(root: Node, opened: OpenWork): void {
+    const { station, briefing } = opened;
+    const { work, speaker } = station;
+    const progress = this.state.work?.[station.at];
+    const sheet = card(root, 26, 824, 698, 488, surface, 34, '#EDC9B66D');
+    voyageTitle(sheet, briefing ? 'Island notice' : work.item, 29, 12, 490, 73, 51, gold);
+    const close = () => {
+      this.openWork = undefined;
+      this.renderHud();
+    };
+    voyageButton(sheet, 'Close', 532, 10, 140, 97, close, false, 'plain');
+    voyageRule(sheet, 349, 104, 616);
+    if (briefing) {
+      const destination = this.island.terraces.find(({ id }) => id === station.at)?.name;
+      text(sheet, work.clue, 31, 123, 635, 140, 32, voyagePaper);
+      text(sheet, `Find ${speaker} at ${destination}.`, 31, 271, 635, 63, 26, gold);
+      voyageButton(sheet, 'Back to the island', 70, 367, 558, 99, close, true);
+      return;
+    }
+    if (progress?.step === 'done') {
+      const outcome = work.kind === 'carry' ? 'Handed over.' : work.kind === 'sign' ? `Points toward ${work.destination}.`
+        : progress.choice === 'review' ? 'Flagged for a second look.' : 'Posted for the next shift.';
+      text(sheet, outcome, 31, 120, 635, 74, 32, voyagePaper);
+      if (progress.quote) text(sheet, `“${progress.quote}”`, 31, 207, 635, 151, 24, secondary);
+      voyageButton(sheet, 'Back to the island', 70, 367, 558, 99, close, true);
+      return;
+    }
+    const quote = progress?.quote;
+    const subtitle = work.kind === 'sign' ? work.turns ? `Which turn did ${speaker} give you for the library?`
+      : `The next visitor needs ${work.destination}. Which way should the sign point?`
+      : work.kind === 'record' ? 'Send this note to the next shift, or leave it flagged for review.' : this.workInstruction(station);
+    text(sheet, subtitle, 31, 123, 635, quote || opened.message ? 101 : 190, 28, voyagePaper);
+    if (quote) text(sheet, `“${quote}”`, 31, 224, 635, opened.message ? 80 : 121, 24, gold);
+    if (opened.message) text(sheet, opened.message, 31, 306, 635, 50, 22, gold);
+    if (work.kind === 'carry') {
+      const collect = progress?.step === 'ready';
+      voyageButton(sheet, collect ? 'Take it' : 'Hand it over', 67, 365, 563, 103,
+        () => this.applyWork(opened, collect ? 'take' : 'deliver'), true);
+    } else if (work.kind === 'sign') {
+      const previous = this.island.terraces.find(({ id }) => id === station.at)?.name;
+      const other = previous !== work.destination ? previous! : this.island.terraces[0].name;
+      const directions = work.turns ? [work.turns[0], work.turns[1]] : [other, work.destination!];
+      for (const [index, direction] of directions.entries()) {
+        voyageButton(sheet, direction, 28 + 326 * index, 365, 316, 103, () => this.applyWork(opened, 'point', direction));
+      }
+    } else {
+      voyageButton(sheet, 'Flag for review', 28, 365, 316, 103, () => this.applyWork(opened, 'review'));
+      voyageButton(sheet, 'Post to next shift', 354, 365, 316, 103, () => this.applyWork(opened, 'send'), true);
+    }
   }
 
   private notesKey(variant: string): string { return `eqg_scene_notes_v1:${variant}`; }

@@ -239,6 +239,11 @@ async function tap(page, label, byName = false) {
   await page.touchscreen.tap(...await target(page, label, byName));
 }
 
+async function doIslandWork(page, station, action) {
+  await tap(page, `Task · ${station}`, true);
+  await tap(page, action, true);
+}
+
 async function speak(page, line, duration) {
   await page.evaluate((value) => { window.spoken = value; }, line);
   await tap(page, 'Tap to speak');
@@ -352,6 +357,9 @@ test('the six-island journey requires all 44 spoken replies and restores convers
     await target(page, 'Restore the previous island');
     await tap(page, 'Island 1', true);
     await tap(page, 'Begin journey', true);
+    await tap(page, 'Briefing · keeper', true);
+    await target(page, 'Take your pass to the far quay.');
+    await tap(page, 'Back to the island', true);
     await tap(page, 'Land · light', true);
     await target(page, 'Meet the keeper before heading for the light.');
     await tap(page, 'Keeper · keeper', true);
@@ -369,30 +377,41 @@ test('the six-island journey requires all 44 spoken replies and restores convers
     await tap(page, 'Continue journey', true);
     await tap(page, 'Keeper · keeper', true);
     await finishDialogue('keeper', 6, 2);
-    await target(page, 'The path to the light is open.');
+    await target(page, 'Collect visitor pass from Lily.');
+    await doIslandWork(page, 'keeper', 'Take it');
     await land(0, 'ferry');
     await shift(0, 'ferry', 1);
     await openHome();
     await tap(page, 'Continue journey', true);
     await checkpoint(0, 'ferry', 'ferry', 1);
+    await land(0, 'light');
+    await target(page, 'Finish the keeper’s task before lighting the beacon.');
+    await doIslandWork(page, 'keeper', 'Hand it over');
     await finish(0);
 
     await talk('bakery', 6);
     await land(1, 'compass');
     await shift(1, 'compass', 1, true);
+    await doIslandWork(page, 'bakery', 'Turn right');
+    await target(page, 'That turn misses the library.');
+    await tap(page, 'Turn left', true);
     await finish(1);
     const tide = await painted('The Upper Café');
 
     await land(2, 'lift');
     await shift(2, 'lift', 1);
     await talk('cafe', 6);
+    await doIslandWork(page, 'cafe', 'Take it');
+    await doIslandWork(page, 'cafe', 'Hand it over');
     await finish(2);
 
     await land(3, 'tide');
     await shift(3, 'tide', 1);
     await talk('market', 6);
+    await doIslandWork(page, 'market', 'Take it');
     await land(3, 'tide');
     await shift(3, 'tide', 2);
+    await doIslandWork(page, 'market', 'Hand it over');
     await finish(3);
     const night = await painted('The Rain Garden');
     assert.equal(new Set([dawn, tide, night]).size, 3);
@@ -402,15 +421,20 @@ test('the six-island journey requires all 44 spoken replies and restores convers
     await talk('host', 6);
     await land(4, 'cistern-lift');
     await shift(4, 'cistern-lift', 1);
+    await doIslandWork(page, 'host', 'Flag for review');
+    await target(page, 'Notes pinned for a second look.');
     await finish(4);
 
     await talk('watch', 6);
+    await doIslandWork(page, 'watch', 'Take it');
     await land(5, 'night-ferry');
     await shift(5, 'night-ferry', 1);
+    await doIslandWork(page, 'watch', 'Hand it over');
     await land(5, 'roof-lift');
     await shift(5, 'roof-lift', 1);
     await talk('chart', 8);
     await shift(5, 'star-bridge', 1);
+    await doIslandWork(page, 'chart', 'Post to next shift');
     await land(5, 'light');
     await target(page, 'The isles are lit');
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_voyage_v1')).lit), [0, 1, 2, 3, 4, 5]);
@@ -486,6 +510,7 @@ test('every island offers its lessons and even a C2 practice resumes without rec
     await target(page, 'Dialogue complete · 15 replies');
     assert.equal((await storage()).dialogue.chart.responses.length, 15);
     await move('Control · star-bridge', { stop: 'star-bridge' });
+    await doIslandWork(page, 'chart', 'Post to next shift');
     await tap(page, 'Land · light', true);
     await target(page, 'Practice complete');
     assert.equal(await storage(), undefined);
@@ -569,6 +594,14 @@ test('all seven missions open with the new environment in both views', { timeout
           return room?.getChildByName('Venue architecture and lighting details')?.activeInHierarchy &&
             room?.getChildByName('Painted coast beyond the windows')?.activeInHierarchy;
         }, theme);
+        if (overview && theme === 'street') {
+          await tap(page, 'Clues', true);
+          await tap(page, 'Mission clues/Roadworks notice', true);
+          await target(page, 'Lane closed · Bakery');
+          const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_tasks_v1'))['street/practice'].state);
+          assert.equal(saved.world.works.seen, true);
+          assert.equal(await page.evaluate(() => window.micStarts), 0);
+        }
       }
       assert.equal(plans.length, 7);
       assert.deepEqual(errors, []);
@@ -610,8 +643,10 @@ test('ranked A1 scores six spoken replies only after the island beacon is reache
     await target(page, 'Dialogue complete · 6 replies');
     assert.equal((await data()).histories.A1_1, undefined);
     assert.equal(await page.evaluate(() => window.micStarts), 6);
+    await doIslandWork(page, 'keeper', 'Take it');
     await islandAction(page, 'Land · ferry', 'ferry');
     await islandAction(page, 'Control · ferry', undefined, 'ferry');
+    await doIslandWork(page, 'keeper', 'Hand it over');
     await tap(page, 'Land · light', true);
     await target(page, 'Lesson cleared');
     assert.equal((await data()).histories.A1_1.cleared.A1_01_A, 3);
@@ -668,6 +703,7 @@ test('C2 resumes on turn 15, retries a weak answer, then records the qualified c
     await islandAudio(page);
     await target(page, 'Dialogue complete · 15 replies');
     await islandAction(page, 'Control · star-bridge', undefined, 'star-bridge');
+    await doIslandWork(page, 'chart', 'Flag for review');
     await tap(page, 'Land · light', true);
     await target(page, 'Lesson cleared');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eqg_progress_v1')));
